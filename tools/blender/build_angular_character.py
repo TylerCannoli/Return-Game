@@ -91,8 +91,16 @@ def block(name, size, loc, top=(1.0, 1.0), bottom=(1.0, 1.0)):
     return new_object(name, bm)
 
 
+# Scale for the per-vertex jitter: 1.0 = slightly misshapen, 0.0 = clean and even.
+# Override from the command line: ... -- out.glb --jitter 0
+JITTER = 1.0
+
+
 def jitter(o, amount):
     """Seeded per-vertex nudge: the 'slightly misshapen' hand-cut look."""
+    amount *= JITTER
+    if amount <= 0.0:
+        return
     for v in o.data.vertices:
         v.co += Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1))) * amount
 
@@ -156,6 +164,9 @@ def build():
 
 def main():
     out = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else "angular.glb"
+    global JITTER
+    if "--jitter" in sys.argv:
+        JITTER = float(sys.argv[sys.argv.index("--jitter") + 1])
     clear()
     build()
     total = sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH")
