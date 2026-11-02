@@ -84,3 +84,5 @@ debug_surge_refill={
 [rendering]
 
 rendering_device/driver.windows="d3d12"
+anti_aliasing/quality/msaa_3d=2
+limits/global_shader_variables/buffer_size=262144
