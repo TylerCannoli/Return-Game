@@ -107,38 +107,41 @@ def join(name, objs, joint, smooth=True):
 
 def build():
     join("Head", [
-        sphere("Egg", (0.104, 0.118, 0.136), (0, 0.006, 1.78)),
-        *capsule("Neck", 0.06, 0.055, 1.56, 1.68),
+        sphere("Skull", (0.098, 0.112, 0.122), (0, -0.004, 1.79)),
+        rounded("Jaw", (0.15, 0.16, 0.13), (0, 0.022, 1.705), top_scale=(1.0, 1.0), bottom_scale=(0.62, 0.72)),
+        *capsule("Neck", 0.052, 0.05, 1.56, 1.68),
     ], "Head")
     join("Chest", [
-        rounded("Torso", (0.5, 0.29, 0.66), (0, 0, 1.33), top_scale=(1.12, 1.05), bottom_scale=(0.8, 0.92)),
-        sphere("ShoulderBallL", (0.085, 0.085, 0.08), (-0.235, 0, 1.5)),
-        sphere("ShoulderBallR", (0.085, 0.085, 0.08), (0.235, 0, 1.5)),
+        rounded("Ribcage", (0.42, 0.27, 0.42), (0, 0, 1.42), top_scale=(1.02, 0.98), bottom_scale=(0.86, 0.95)),
+        rounded("Waist", (0.32, 0.22, 0.3), (0, 0, 1.17), top_scale=(1.0, 1.0), bottom_scale=(0.98, 1.0)),
+        sphere("ShoulderBallL", (0.064, 0.066, 0.062), (-0.215, 0, 1.495)),
+        sphere("ShoulderBallR", (0.064, 0.066, 0.062), (0.215, 0, 1.495)),
     ], "Chest")
     join("Pelvis", [
-        rounded("Hips", (0.4, 0.26, 0.3), (0, 0, 0.97), top_scale=(0.92, 1.0), bottom_scale=(1.0, 0.95)),
+        rounded("Hips", (0.36, 0.24, 0.28), (0, 0, 0.98), top_scale=(0.9, 1.0), bottom_scale=(1.0, 0.95)),
     ], "Pelvis")
     for side, sx in (("L", -1), ("R", 1)):
         x = 0.25 * sx
         join(f"Arm{side}", [
-            *capsule(f"Upper{side}", 0.058, 0.072, 1.22, 1.47, x=x + 0.01 * sx),
-            *capsule(f"Fore{side}", 0.045, 0.058, 0.99, 1.21, x=x + 0.014 * sx),
-            rounded(f"Hand{side}", (0.075, 0.11, 0.14), (x + 0.016 * sx, 0.006, 0.915), top_scale=(1.0, 1.0),
-                    bottom_scale=(0.8, 0.85)),
+            *capsule(f"Upper{side}", 0.048, 0.058, 1.22, 1.47, x=x - 0.012 * sx),
+            *capsule(f"Fore{side}", 0.038, 0.05, 0.99, 1.21, x=x - 0.006 * sx),
+            rounded(f"Hand{side}", (0.058, 0.095, 0.12), (x - 0.004 * sx, 0.006, 0.918), top_scale=(1.0, 1.0),
+                    bottom_scale=(0.82, 0.85)),
+            *capsule(f"Thumb{side}", 0.016, 0.019, 0.9, 0.955, x=x - 0.028 * sx, y=0.04),
         ], f"Shoulder{side}")
         hx = 0.105 * sx
-        join(f"Thigh{side}", [*capsule(f"ThighC{side}", 0.08, 0.11, 0.52, 0.9, x=hx)], f"Hip{side}")
+        join(f"Thigh{side}", [*capsule(f"ThighC{side}", 0.072, 0.098, 0.52, 0.9, x=hx)], f"Hip{side}")
         join(f"Shin{side}", [
-            *capsule(f"Calf{side}", 0.056, 0.078, 0.1, 0.47, x=hx),
-            rounded(f"Foot{side}", (0.12, 0.3, 0.1), (hx, 0.05, 0.045), top_scale=(0.9, 0.8)),
+            *capsule(f"Calf{side}", 0.05, 0.07, 0.1, 0.47, x=hx),
+            rounded(f"Foot{side}", (0.105, 0.27, 0.09), (hx, 0.05, 0.042), top_scale=(0.9, 0.8)),
         ], f"Knee{side}")
     # Neon seam rings (rendered as light): neck, waist, wrists, ankles.
-    join("Glow_Chest_Neck", [ring("NeckRing", 0.066, 0.005, (0, 0.0, 1.585))], "Chest", smooth=False)
+    join("Glow_Chest_Neck", [ring("NeckRing", 0.058, 0.005, (0, 0.0, 1.585))], "Chest", smooth=False)
     join("Glow_Pelvis_Waist", [ring("WaistRing", 1.0, 0.004, (0, 0, 1.075))], "Pelvis", smooth=False)
-    bpy.context.active_object.scale = (0.19, 0.125, 1.0)
+    bpy.context.active_object.scale = (0.168, 0.118, 1.0)
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     for side, sx in (("L", -1), ("R", 1)):
-        join(f"Glow_Shoulder{side}_Wrist", [ring(f"Wrist{side}", 0.05, 0.005, (0.264 * sx, 0, 0.995))], f"Shoulder{side}", smooth=False)
+        join(f"Glow_Shoulder{side}_Wrist", [ring(f"Wrist{side}", 0.042, 0.005, (0.254 * sx, 0, 0.995))], f"Shoulder{side}", smooth=False)
         join(f"Glow_Knee{side}_Ankle", [ring(f"Ankle{side}", 0.062, 0.005, (0.105 * sx, 0, 0.13))], f"Knee{side}", smooth=False)
 
 
