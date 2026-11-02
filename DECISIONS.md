@@ -25,3 +25,6 @@ Locked decisions. Changing one requires an explicit, dated entry below.
 14. **Player:** a highly trained assassin with powerful cyberware (Surge is cyberware).
 15. **Prologue mission "The Last Job":** fight through a multi-room government complex and kill the target behind his desk; his last mission. Then cut to him and his family, where an event kickstarts the game. The prologue is the first playable mission (spec 09).
 16. **Inciting incident (from the user):** after the last job, he and his daughter enjoy a day at the park, then drive off having a good time. A huge vehicle hits them and the car rolls; he takes several blows to the head and blacks out. When he wakes, his daughter is gone. Visual and gameplay plan for review: `docs/family-scene-plan.html`.
+17. **Names and title:** the player is **Rhett**. Game title **"RHETT TURN HER"**.
+18. **Antagonists:** his former employers, the people who let him leave; they take his daughter. The organisation's name and logo are TBD and must be original.
+19. **Timing:** six months after the last job; he's a little rusty. The drive home becomes a chase (tail → speed-up → motorcycles over ramps → helicopter → armoured truck crash), with scripted Surge slow-motion beats. Simple first; polish with Blender later.
