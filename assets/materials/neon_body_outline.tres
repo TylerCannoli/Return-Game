@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/neon_body.gdshader" id="1"]
+[ext_resource type="Material" path="res://assets/materials/neon_outline.tres" id="2"]
+
+[resource]
+next_pass = ExtResource("2")
+shader = ExtResource("1")
+shader_parameter/fill_energy = 0.045
+shader_parameter/rim_energy = 0.1
+shader_parameter/rim_power = 3.0
+shader_parameter/line_energy = 0.0
