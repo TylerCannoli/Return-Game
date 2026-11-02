@@ -7,6 +7,11 @@
 [ext_resource type="PackedScene" path="res://scenes/world/static_batcher.tscn" id="5_r"]
 [ext_resource type="Script" path="res://scripts/world/ping_pong_mover.gd" id="6_r"]
 [ext_resource type="Script" path="res://scripts/world/color_cycler.gd" id="7_r"]
+[ext_resource type="PackedScene" path="res://scenes/world/wave_spawner.tscn" id="8_r"]
+[ext_resource type="PackedScene" path="res://scenes/world/area_zone.tscn" id="9_r"]
+[ext_resource type="Script" path="res://scripts/district/club_controller.gd" id="10_r"]
+[ext_resource type="Shader" path="res://shaders/dance_floor.gdshader" id="11_r"]
+[ext_resource type="Material" path="res://assets/materials/neon_line.tres" id="12_r"]
 
 [sub_resource type="ShaderMaterial" id="S1"]
 shader = ExtResource("2_r")
@@ -147,11 +152,80 @@ size = Vector3(0.1, 9, 17)
 [sub_resource type="BoxShape3D" id="S25"]
 size = Vector3(3, 0.2, 9.17878)
 
-[sub_resource type="BoxShape3D" id="S26"]
+[sub_resource type="BoxMesh" id="S26"]
+size = Vector3(0.03, 0.03, 18)
+
+[sub_resource type="BoxMesh" id="S27"]
+size = Vector3(0.03, 0.03, 18)
+
+[sub_resource type="SphereMesh" id="S28"]
+radius = 0.45
+height = 0.9
+radial_segments = 10
+rings = 6
+
+[sub_resource type="ShaderMaterial" id="S29"]
+shader = ExtResource("11_r")
+shader_parameter/color_a = Color(0.690196, 0.14902, 1, 1)
+shader_parameter/color_b = Color(1, 0.180392, 0.603922, 1)
+shader_parameter/color_c = Color(0.301961, 1, 0.415686, 1)
+
+[sub_resource type="PlaneMesh" id="S30"]
+material = SubResource("S29")
+size = Vector2(12, 12)
+
+[sub_resource type="FogMaterial" id="S31"]
+density = 0.05
+albedo = Color(0.75, 0.45, 1, 1)
+height_falloff = 0.15
+
+[sub_resource type="BoxShape3D" id="S32"]
 size = Vector3(7.5, 0.2, 2)
 
-[sub_resource type="BoxShape3D" id="S27"]
+[sub_resource type="BoxShape3D" id="S33"]
 size = Vector3(150, 3, 0.4)
+
+[sub_resource type="BoxShape3D" id="S34"]
+size = Vector3(9, 3, 4)
+
+[sub_resource type="BoxShape3D" id="S35"]
+size = Vector3(4, 3, 8)
+
+[sub_resource type="BoxShape3D" id="S36"]
+size = Vector3(18, 3, 18)
+
+[sub_resource type="BoxShape3D" id="S37"]
+size = Vector3(10, 3, 4)
+
+[sub_resource type="BoxShape3D" id="S38"]
+size = Vector3(34, 3, 7)
+
+[sub_resource type="BoxShape3D" id="S39"]
+size = Vector3(6, 3, 4)
+
+[sub_resource type="BoxShape3D" id="S40"]
+size = Vector3(140, 3, 12)
+
+[sub_resource type="BoxShape3D" id="S41"]
+size = Vector3(42, 8, 42)
+
+[sub_resource type="BoxShape3D" id="S42"]
+size = Vector3(42, 8, 42)
+
+[sub_resource type="BoxShape3D" id="S43"]
+size = Vector3(42, 8, 42)
+
+[sub_resource type="BoxShape3D" id="S44"]
+size = Vector3(42, 8, 42)
+
+[sub_resource type="BoxShape3D" id="S45"]
+size = Vector3(42, 8, 42)
+
+[sub_resource type="BoxShape3D" id="S46"]
+size = Vector3(42, 8, 42)
+
+[sub_resource type="BoxShape3D" id="S47"]
+size = Vector3(144, 8, 28)
 
 [node name="District" type="Node3D" groups=["navigation_source"]]
 
@@ -3291,21 +3365,150 @@ line_color = Color(0.301961, 1, 0.415686, 1)
 solid_glow = true
 collide = false
 
+[node name="ClubController" type="Node3D" parent="Nightclub"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 0, -52)
+script = ExtResource("10_r")
+
+[node name="Strobe" type="OmniLight3D" parent="Nightclub/ClubController"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 0)
+light_energy = 0.0
+omni_range = 24.0
+light_volumetric_fog_energy = 2.5
+shadow_enabled = false
+
+[node name="Pulse" type="Node3D" parent="Nightclub/ClubController"]
+
+[node name="Lasers" type="Node3D" parent="Nightclub/ClubController"]
+
+[node name="Fan0" type="Node3D" parent="Nightclub/ClubController/Lasers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 9.4, -6)
+
+[node name="Beam0" type="MeshInstance3D" parent="Nightclub/ClubController/Lasers/Fan0"]
+transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -4.5, 0, 7.79423)
+mesh = SubResource("S26")
+material_override = ExtResource("12_r")
+cast_shadow = 0
+instance_shader_parameters/line_color = Color(0.664314, 2.2, 0.91451, 1)
+
+[node name="Beam1" type="MeshInstance3D" parent="Nightclub/ClubController/Lasers/Fan0"]
+transform = Transform3D(0.951057, 0, -0.309017, 0, 1, 0, 0.309017, 0, 0.951057, -2.78115, 0, 8.55951)
+mesh = SubResource("S26")
+material_override = ExtResource("12_r")
+cast_shadow = 0
+instance_shader_parameters/line_color = Color(0.664314, 2.2, 0.91451, 1)
+
+[node name="Beam2" type="MeshInstance3D" parent="Nightclub/ClubController/Lasers/Fan0"]
+transform = Transform3D(0.994522, 0, -0.104528, 0, 1, 0, 0.104528, 0, 0.994522, -0.940756, 0, 8.9507)
+mesh = SubResource("S26")
+material_override = ExtResource("12_r")
+cast_shadow = 0
+instance_shader_parameters/line_color = Color(0.664314, 2.2, 0.91451, 1)
+
+[node name="Beam3" type="MeshInstance3D" parent="Nightclub/ClubController/Lasers/Fan0"]
+transform = Transform3D(0.994522, 0, 0.104528, 0, 1, 0, -0.104528, 0, 0.994522, 0.940756, 0, 8.9507)
+mesh = SubResource("S26")
+material_override = ExtResource("12_r")
+cast_shadow = 0
+instance_shader_parameters/line_color = Color(0.664314, 2.2, 0.91451, 1)
+
+[node name="Beam4" type="MeshInstance3D" parent="Nightclub/ClubController/Lasers/Fan0"]
+transform = Transform3D(0.951057, 0, 0.309017, 0, 1, 0, -0.309017, 0, 0.951057, 2.78115, 0, 8.55951)
+mesh = SubResource("S26")
+material_override = ExtResource("12_r")
+cast_shadow = 0
+instance_shader_parameters/line_color = Color(0.664314, 2.2, 0.91451, 1)
+
+[node name="Beam5" type="MeshInstance3D" parent="Nightclub/ClubController/Lasers/Fan0"]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 4.5, 0, 7.79423)
+mesh = SubResource("S26")
+material_override = ExtResource("12_r")
+cast_shadow = 0
+instance_shader_parameters/line_color = Color(0.664314, 2.2, 0.91451, 1)
+
+[node name="Fan1" type="Node3D" parent="Nightclub/ClubController/Lasers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 9.4, -6)
+
+[node name="Beam0" type="MeshInstance3D" parent="Nightclub/ClubController/Lasers/Fan1"]
+transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -4.5, 0, 7.79423)
+mesh = SubResource("S27")
+material_override = ExtResource("12_r")
+cast_shadow = 0
+instance_shader_parameters/line_color = Color(2.2, 0.396863, 1.32863, 1)
+
+[node name="Beam1" type="MeshInstance3D" parent="Nightclub/ClubController/Lasers/Fan1"]
+transform = Transform3D(0.951057, 0, -0.309017, 0, 1, 0, 0.309017, 0, 0.951057, -2.78115, 0, 8.55951)
+mesh = SubResource("S27")
+material_override = ExtResource("12_r")
+cast_shadow = 0
+instance_shader_parameters/line_color = Color(2.2, 0.396863, 1.32863, 1)
+
+[node name="Beam2" type="MeshInstance3D" parent="Nightclub/ClubController/Lasers/Fan1"]
+transform = Transform3D(0.994522, 0, -0.104528, 0, 1, 0, 0.104528, 0, 0.994522, -0.940756, 0, 8.9507)
+mesh = SubResource("S27")
+material_override = ExtResource("12_r")
+cast_shadow = 0
+instance_shader_parameters/line_color = Color(2.2, 0.396863, 1.32863, 1)
+
+[node name="Beam3" type="MeshInstance3D" parent="Nightclub/ClubController/Lasers/Fan1"]
+transform = Transform3D(0.994522, 0, 0.104528, 0, 1, 0, -0.104528, 0, 0.994522, 0.940756, 0, 8.9507)
+mesh = SubResource("S27")
+material_override = ExtResource("12_r")
+cast_shadow = 0
+instance_shader_parameters/line_color = Color(2.2, 0.396863, 1.32863, 1)
+
+[node name="Beam4" type="MeshInstance3D" parent="Nightclub/ClubController/Lasers/Fan1"]
+transform = Transform3D(0.951057, 0, 0.309017, 0, 1, 0, -0.309017, 0, 0.951057, 2.78115, 0, 8.55951)
+mesh = SubResource("S27")
+material_override = ExtResource("12_r")
+cast_shadow = 0
+instance_shader_parameters/line_color = Color(2.2, 0.396863, 1.32863, 1)
+
+[node name="Beam5" type="MeshInstance3D" parent="Nightclub/ClubController/Lasers/Fan1"]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 4.5, 0, 7.79423)
+mesh = SubResource("S27")
+material_override = ExtResource("12_r")
+cast_shadow = 0
+instance_shader_parameters/line_color = Color(2.2, 0.396863, 1.32863, 1)
+
+[node name="MirrorBall" type="MeshInstance3D" parent="Nightclub/ClubController"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.4, 0)
+mesh = SubResource("S28")
+material_override = ExtResource("12_r")
+cast_shadow = 0
+instance_shader_parameters/line_color = Color(0.9, 0.85, 1, 1)
+
+[node name="BallWire" parent="Nightclub/ClubController/MirrorBall" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+size = Vector3(0.02, 1.2, 0.02)
+line_color = Color(0.909804, 0.894118, 1, 1)
+collide = false
+line_thickness = 0.006
+
+[node name="DanceFloor" type="MeshInstance3D" parent="Nightclub/ClubController"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+mesh = SubResource("S30")
+cast_shadow = 0
+
+[node name="Haze" type="FogVolume" parent="Nightclub/ClubController"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
+size = Vector3(33, 10, 27)
+material = SubResource("S31")
+
 [node name="Speaker" parent="Nightclub" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.8, 0.9, -63.2)
 size = Vector3(1.6, 3.4, 1.4)
 line_color = Color(0.690196, 0.14902, 1, 1)
 panel_lines = 0.3
 
-[node name="Cone" parent="Nightclub" instance=ExtResource("1_r")]
-transform = Transform3D(0.707107, -0.707107, 0, 0.707107, 0.707107, 0, 0, 0, 1, 44.8, 2.45, -62.45)
+[node name="Cone" parent="Nightclub/ClubController/Pulse" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(0.707107, -0.707107, 0, 0.707107, 0.707107, 0, 0, 0, 1, -6.2, 2.45, -10.45)
 size = Vector3(0.7, 0.7, 0.06)
 line_color = Color(1, 0.180392, 0.603922, 1)
 collide = false
 line_thickness = 0.012
 
-[node name="Cone2" parent="Nightclub" instance=ExtResource("1_r")]
-transform = Transform3D(0.707107, -0.707107, 0, 0.707107, 0.707107, 0, 0, 0, 1, 44.8, 3.85, -62.45)
+[node name="Cone2" parent="Nightclub/ClubController/Pulse" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(0.707107, -0.707107, 0, 0.707107, 0.707107, 0, 0, 0, 1, -6.2, 3.85, -10.45)
 size = Vector3(0.7, 0.7, 0.06)
 line_color = Color(1, 0.180392, 0.603922, 1)
 collide = false
@@ -3317,15 +3520,15 @@ size = Vector3(1.6, 3.4, 1.4)
 line_color = Color(0.690196, 0.14902, 1, 1)
 panel_lines = 0.3
 
-[node name="Cone3" parent="Nightclub" instance=ExtResource("1_r")]
-transform = Transform3D(0.707107, -0.707107, 0, 0.707107, 0.707107, 0, 0, 0, 1, 57.2, 2.45, -62.45)
+[node name="Cone3" parent="Nightclub/ClubController/Pulse" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(0.707107, -0.707107, 0, 0.707107, 0.707107, 0, 0, 0, 1, 6.2, 2.45, -10.45)
 size = Vector3(0.7, 0.7, 0.06)
 line_color = Color(1, 0.180392, 0.603922, 1)
 collide = false
 line_thickness = 0.012
 
-[node name="Cone4" parent="Nightclub" instance=ExtResource("1_r")]
-transform = Transform3D(0.707107, -0.707107, 0, 0.707107, 0.707107, 0, 0, 0, 1, 57.2, 3.85, -62.45)
+[node name="Cone4" parent="Nightclub/ClubController/Pulse" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(0.707107, -0.707107, 0, 0.707107, 0.707107, 0, 0, 0, 1, 6.2, 3.85, -10.45)
 size = Vector3(0.7, 0.7, 0.06)
 line_color = Color(1, 0.180392, 0.603922, 1)
 collide = false
@@ -3656,7 +3859,7 @@ collide = false
 transform = Transform3D(0.8, 0.6, 0, -0.6, 0.8, 0, 0, 0, 1, 43.3, 2.15, -39.6)
 
 [node name="Shape" type="CollisionShape3D" parent="Nightclub/StairRamp"]
-shape = SubResource("S26")
+shape = SubResource("S32")
 
 [node name="VIPSofa" parent="Nightclub" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.6, 4.5, -60)
@@ -3674,9 +3877,31 @@ size = Vector3(1, 0.8, 3)
 line_color = Color(1, 0.180392, 0.603922, 1)
 
 [node name="DanceFloorEdge" parent="Nightclub" instance=ExtResource("1_r")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 0, -52)
-size = Vector3(12.4, 0.06, 12.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 0, -58.1)
+size = Vector3(12.4, 0.05, 0.1)
 line_color = Color(1, 0.180392, 0.603922, 1)
+solid_glow = true
+collide = false
+
+[node name="DanceFloorEdge2" parent="Nightclub" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 0, -45.9)
+size = Vector3(12.4, 0.05, 0.1)
+line_color = Color(1, 0.180392, 0.603922, 1)
+solid_glow = true
+collide = false
+
+[node name="DanceFloorEdge3" parent="Nightclub" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.9, 0, -52)
+size = Vector3(0.1, 0.05, 12.2)
+line_color = Color(1, 0.180392, 0.603922, 1)
+solid_glow = true
+collide = false
+
+[node name="DanceFloorEdge4" parent="Nightclub" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.1, 0, -52)
+size = Vector3(0.1, 0.05, 12.2)
+line_color = Color(1, 0.180392, 0.603922, 1)
+solid_glow = true
 collide = false
 
 [node name="Docks" type="Node3D" parent="."]
@@ -4197,7 +4422,7 @@ panel_lines = 0.5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 58.2)
 
 [node name="Shape" type="CollisionShape3D" parent="Docks/CanalBarrier"]
-shape = SubResource("S27")
+shape = SubResource("S33")
 
 [node name="CraneLeg" parent="Docks" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 55)
@@ -4320,6 +4545,227 @@ size = Vector3(2.8, 0.25, 0.04)
 line_color = Color(1, 0.541176, 0.117647, 1)
 solid_glow = true
 collide = false
+
+[node name="Encounters" type="Node3D" parent="."]
+
+[node name="AlleyEncounter" parent="Encounters" instance=ExtResource("8_r")]
+autostart = false
+waves = Array[int]([2, 3])
+enemy_color = Color(1, 0.352941, 0.101961, 1)
+
+[node name="Trigger" type="Area3D" parent="Encounters/AlleyEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51, 1.5, -3)
+
+[node name="Shape" type="CollisionShape3D" parent="Encounters/AlleyEncounter/Trigger"]
+shape = SubResource("S34")
+
+[node name="Spawn1" type="Marker3D" parent="Encounters/AlleyEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51, 0, -16)
+
+[node name="Spawn2" type="Marker3D" parent="Encounters/AlleyEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.5, 0, -12)
+
+[node name="Spawn3" type="Marker3D" parent="Encounters/AlleyEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.5, 0, -11)
+
+[node name="MarketEncounter" parent="Encounters" instance=ExtResource("8_r")]
+autostart = false
+waves = Array[int]([3, 3])
+enemy_color = Color(0.2, 0.878431, 1, 1)
+
+[node name="Trigger" type="Area3D" parent="Encounters/MarketEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.5, 1.5, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Encounters/MarketEncounter/Trigger"]
+shape = SubResource("S35")
+
+[node name="Spawn1" type="Marker3D" parent="Encounters/MarketEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63, 0, -5)
+
+[node name="Spawn2" type="Marker3D" parent="Encounters/MarketEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63, 0, 5)
+
+[node name="Spawn3" type="Marker3D" parent="Encounters/MarketEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, -5.2)
+
+[node name="Spawn4" type="Marker3D" parent="Encounters/MarketEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, 5.2)
+
+[node name="PlazaEncounter" parent="Encounters" instance=ExtResource("8_r")]
+autostart = false
+waves = Array[int]([3, 4, 4])
+enemy_color = Color(1, 0.180392, 0.239216, 1)
+
+[node name="Trigger" type="Area3D" parent="Encounters/PlazaEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Encounters/PlazaEncounter/Trigger"]
+shape = SubResource("S36")
+
+[node name="Spawn1" type="Marker3D" parent="Encounters/PlazaEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.5, 0, -25.5)
+
+[node name="Spawn2" type="Marker3D" parent="Encounters/PlazaEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 0, -25.5)
+
+[node name="Spawn3" type="Marker3D" parent="Encounters/PlazaEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 0, 25.5)
+
+[node name="Spawn4" type="Marker3D" parent="Encounters/PlazaEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.5, 0, 25.5)
+
+[node name="Spawn5" type="Marker3D" parent="Encounters/PlazaEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -15)
+
+[node name="HotelEncounter" parent="Encounters" instance=ExtResource("8_r")]
+autostart = false
+waves = Array[int]([2, 3])
+enemy_color = Color(1, 0.690196, 0.12549, 1)
+
+[node name="Trigger" type="Area3D" parent="Encounters/HotelEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -37.5)
+
+[node name="Shape" type="CollisionShape3D" parent="Encounters/HotelEncounter/Trigger"]
+shape = SubResource("S37")
+
+[node name="Spawn1" type="Marker3D" parent="Encounters/HotelEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 4.5, -50)
+
+[node name="Spawn2" type="Marker3D" parent="Encounters/HotelEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -48)
+
+[node name="Spawn3" type="Marker3D" parent="Encounters/HotelEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -46)
+
+[node name="Spawn4" type="Marker3D" parent="Encounters/HotelEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, -36.5)
+
+[node name="RailYardEncounter" parent="Encounters" instance=ExtResource("8_r")]
+autostart = false
+waves = Array[int]([3, 3])
+enemy_color = Color(1, 0.239216, 0.647059, 1)
+
+[node name="Trigger" type="Area3D" parent="Encounters/RailYardEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 1.5, -51)
+
+[node name="Shape" type="CollisionShape3D" parent="Encounters/RailYardEncounter/Trigger"]
+shape = SubResource("S38")
+
+[node name="Spawn1" type="Marker3D" parent="Encounters/RailYardEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -66, 0, -48.5)
+
+[node name="Spawn2" type="Marker3D" parent="Encounters/RailYardEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56, 0, -53.5)
+
+[node name="Spawn3" type="Marker3D" parent="Encounters/RailYardEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 1, -56.5)
+
+[node name="Spawn4" type="Marker3D" parent="Encounters/RailYardEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64, 0, -53.5)
+
+[node name="NightclubEncounter" parent="Encounters" instance=ExtResource("8_r")]
+autostart = false
+waves = Array[int]([3, 4])
+enemy_color = Color(1, 0.898039, 0.239216, 1)
+
+[node name="Trigger" type="Area3D" parent="Encounters/NightclubEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 1.5, -41)
+
+[node name="Shape" type="CollisionShape3D" parent="Encounters/NightclubEncounter/Trigger"]
+shape = SubResource("S39")
+
+[node name="Spawn1" type="Marker3D" parent="Encounters/NightclubEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 0, -55)
+
+[node name="Spawn2" type="Marker3D" parent="Encounters/NightclubEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, 4.5, -58)
+
+[node name="Spawn3" type="Marker3D" parent="Encounters/NightclubEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, 4.5, -46)
+
+[node name="Spawn4" type="Marker3D" parent="Encounters/NightclubEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.5, 0, -58)
+
+[node name="DocksEncounter" parent="Encounters" instance=ExtResource("8_r")]
+autostart = false
+waves = Array[int]([3, 4])
+enemy_color = Color(0.239216, 1, 0.541176, 1)
+
+[node name="Trigger" type="Area3D" parent="Encounters/DocksEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 50)
+
+[node name="Shape" type="CollisionShape3D" parent="Encounters/DocksEncounter/Trigger"]
+shape = SubResource("S40")
+
+[node name="Spawn1" type="Marker3D" parent="Encounters/DocksEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45, 0, 52)
+
+[node name="Spawn2" type="Marker3D" parent="Encounters/DocksEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 50)
+
+[node name="Spawn3" type="Marker3D" parent="Encounters/DocksEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 0, 52)
+
+[node name="Spawn4" type="Marker3D" parent="Encounters/DocksEncounter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, 53)
+
+[node name="Zones" type="Node3D" parent="."]
+
+[node name="TheAlleyZone" parent="Zones" instance=ExtResource("9_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51, 4, 0)
+area_name = "The Alley"
+color = Color(1, 0.14902, 0.85098, 1)
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/TheAlleyZone"]
+shape = SubResource("S41")
+
+[node name="PlazaZone" parent="Zones" instance=ExtResource("9_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+area_name = "Plaza"
+color = Color(1, 0.827451, 0.419608, 1)
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/PlazaZone"]
+shape = SubResource("S42")
+
+[node name="NightMarketZone" parent="Zones" instance=ExtResource("9_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 4, 0)
+area_name = "Night Market"
+color = Color(1, 0.309804, 0.639216, 1)
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/NightMarketZone"]
+shape = SubResource("S43")
+
+[node name="ZenithHotelZone" parent="Zones" instance=ExtResource("9_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -51)
+area_name = "Zenith Hotel"
+color = Color(0.909804, 0.894118, 1, 1)
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/ZenithHotelZone"]
+shape = SubResource("S44")
+
+[node name="RailYardZone" parent="Zones" instance=ExtResource("9_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51, 4, -51)
+area_name = "Rail Yard"
+color = Color(0.223529, 1, 0.478431, 1)
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/RailYardZone"]
+shape = SubResource("S45")
+
+[node name="PRISMZone" parent="Zones" instance=ExtResource("9_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 4, -51)
+area_name = "PRISM"
+color = Color(1, 0.180392, 0.603922, 1)
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/PRISMZone"]
+shape = SubResource("S46")
+
+[node name="DocksZone" parent="Zones" instance=ExtResource("9_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 44)
+area_name = "Docks"
+color = Color(0.498039, 0.913725, 1, 1)
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/DocksZone"]
+shape = SubResource("S47")
 
 [node name="NavRegion" parent="." instance=ExtResource("4_r")]
 

@@ -27,11 +27,12 @@ func _ready() -> void:
 	for i: int in POOL_SIZE:
 		var p: AudioStreamPlayer = AudioStreamPlayer.new()
 		p.bus = PLAYER_BUS
+		p.tree_exiting.connect(p.stop)  # release playback before freeing (no leak on quit)
 		add_child(p)
 		_pool.append(p)
 	Surge.surge_started.connect(func() -> void: play("surge_in", -2.0, 0.0))
 	Surge.surge_ended.connect(func() -> void: play("surge_out", -4.0, 0.0))
-	GameEvents.room_cleared.connect(func() -> void: play("clear", -2.0, 0.0))
+	GameEvents.encounter_cleared.connect(func() -> void: play("clear", -2.0, 0.0))
 
 
 func _exit_tree() -> void:
@@ -84,7 +85,9 @@ func play_at(sound: String, position: Vector3, volume_db: float = 0.0, pitch_var
 	p.global_position = position
 	p.finished.connect(p.queue_free)
 	_active_3d.append(p)
-	p.tree_exiting.connect(func() -> void: _active_3d.erase(p))
+	p.tree_exiting.connect(func() -> void:
+		p.stop()
+		_active_3d.erase(p))
 	p.play()
 
 

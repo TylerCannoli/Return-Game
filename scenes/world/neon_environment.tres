@@ -28,3 +28,7 @@ fog_enabled = true
 fog_light_color = Color(0.1, 0.03, 0.18, 1)
 fog_density = 0.025
 fog_sky_affect = 0.0
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.0
+volumetric_fog_albedo = Color(0.7, 0.5, 1, 1)
+volumetric_fog_length = 48.0

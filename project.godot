@@ -103,6 +103,10 @@ world_time={
 "type": "float",
 "value": 0.0
 }
+beat={
+"type": "float",
+"value": 0.0
+}
 
 [physics]
 

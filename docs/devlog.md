@@ -2,6 +2,12 @@
 
 Running notes for the Week 5 documentary. Newest first. Screenshots are in `docs/screenshots/`.
 
+## 2026-11-02 (morning): the district
+- The user approved the area plan from their phone and asked for a nightclub. The look was planned first, as a page with neon sketches of each area (`docs/district-plan.html`), and then built.
+- `tools/gen_district.py` generates the whole 150 × 150 m district: 644 blockout boxes in 7 areas plus the Plaza, merged into ~60 cells. **283–364 FPS** on the RTX 2070 from any viewpoint.
+- **PRISM nightclub:** light-up dance floor driven by a `beat` shader global, two sweeping laser fans, a mirror ball, a strobe that lights volumetric haze, pulsing speaker cones, and a synthesised 124 BPM loop. All of it runs on world time: in Surge the lasers freeze mid-sweep and the music drops to a deep throb (pitch = time scale).
+- One fight per area, each with its own enemy colour (orange-red Alley, cyan Market, red Plaza finale, amber Hotel, magenta Rail Yard, acid-yellow Club, green Docks). All 7 verified headless: spawn, move, clear.
+
 ## 2026-11-02 (night, later): W3 prep, static batching
 - `StaticBatcher` merges every blockout box into 2 meshes per 25 m cell. 3,000-building stress test: **122 → 211 FPS, 2,932 → 139 draw calls, CPU render time 5.4 → 0.4 ms**. It looks identical.
 - First version rendered *nothing*: Godot packed arrays are value types, so appending through a dictionary lookup appended to a temporary copy. Caught by the benchmark (draw calls didn't add up), and now covered by a regression test.

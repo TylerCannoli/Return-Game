@@ -118,6 +118,11 @@ NAV = S.ext_res("PackedScene", "res://scenes/world/nav_region.tscn")
 BATCH = S.ext_res("PackedScene", "res://scenes/world/static_batcher.tscn")
 MOVER = S.ext_res("Script", "res://scripts/world/ping_pong_mover.gd")
 CYCLER = S.ext_res("Script", "res://scripts/world/color_cycler.gd")
+WAVES = S.ext_res("PackedScene", "res://scenes/world/wave_spawner.tscn")
+ZONE = S.ext_res("PackedScene", "res://scenes/world/area_zone.tscn")
+CLUB = S.ext_res("Script", "res://scripts/district/club_controller.gd")
+DANCE_SHADER = S.ext_res("Shader", "res://shaders/dance_floor.gdshader")
+LINE_MAT = S.ext_res("Material", "res://assets/materials/neon_line.tres")
 
 COUNT = {"boxes": 0}
 
@@ -472,10 +477,42 @@ box("Nightclub", "BouncerBooth", (55.5, 0, -35.5), (1.6, 2.4, 1.6), cc[0], panel
 box("Nightclub", "Stage", (51, 0, -63), (14, 0.9, 4.4), cc[0], panel=0.4)
 box("Nightclub", "DJBooth", (51, 0.9, -62.2), (4, 1.1, 1.2), cc[1])
 box("Nightclub", "Decks", (51, 2.0, -62.2), (3.0, 0.08, 0.8), cc[2], glow=True, collide=False)
+# Club controller (music, beat, strobe, lasers, speaker pulse, mirror ball, haze).
+CX, CZ = 51.0, -52.0
+club = S.node("ClubController", "Node3D", parent="Nightclub", props={"transform": xf((CX, 0, CZ)), "script": f'ExtResource("{CLUB}")'})
+CP = f"Nightclub/{club}"
+S.node("Strobe", "OmniLight3D", parent=CP, props={"transform": xf((0, 9, 0)), "light_energy": 0.0, "omni_range": 24.0,
+                                                  "light_volumetric_fog_energy": 2.5, "shadow_enabled": "false"})
+S.node("Pulse", "Node3D", parent=CP)
+S.node("Lasers", "Node3D", parent=CP)
+for fi, (fx, col) in enumerate([(-6, cc[2]), (6, cc[1])]):
+    fan = S.node(f"Fan{fi}", "Node3D", parent=f"{CP}/Lasers", props={"transform": xf((fx, 9.4, -6))})
+    beam_mesh = S.sub_res("BoxMesh", {"size": "Vector3(0.03, 0.03, 18)"})
+    for bi in range(6):
+        a = -30 + bi * 12
+        dx, dz = 9 * math.sin(math.radians(a)), 9 * math.cos(math.radians(a))
+        S.node(f"Beam{bi}", "MeshInstance3D", parent=f"{CP}/Lasers/{fan}", props={
+            "transform": xf((dx, 0, dz), (0, a, 0)), "mesh": f'SubResource("{beam_mesh}")',
+            "material_override": f'ExtResource("{LINE_MAT}")', "cast_shadow": 0,
+            "instance_shader_parameters/line_color": f"Color({fmt(tuple(c * 2.2 for c in col))}, 1)"})
+ball_mesh = S.sub_res("SphereMesh", {"radius": 0.45, "height": 0.9, "radial_segments": 10, "rings": 6})
+S.node("MirrorBall", "MeshInstance3D", parent=CP, props={
+    "transform": xf((0, 8.4, 0)), "mesh": f'SubResource("{ball_mesh}")', "material_override": f'ExtResource("{LINE_MAT}")',
+    "cast_shadow": 0, "instance_shader_parameters/line_color": "Color(0.9, 0.85, 1, 1)"})
+box(f"{CP}/MirrorBall", "BallWire", (0, 0.4, 0), (0.02, 1.2, 0.02), hexc("e8e4ff"), collide=False, thickness=0.006, dynamic=True)
+dance_mat = S.sub_res("ShaderMaterial", {"shader": f'ExtResource("{DANCE_SHADER}")',
+                                         "shader_parameter/color_a": f"Color({fmt(cc[0])}, 1)",
+                                         "shader_parameter/color_b": f"Color({fmt(cc[1])}, 1)",
+                                         "shader_parameter/color_c": f"Color({fmt(cc[2])}, 1)"})
+dance_mesh = S.sub_res("PlaneMesh", {"material": f'SubResource("{dance_mat}")', "size": "Vector2(12, 12)"})
+S.node("DanceFloor", "MeshInstance3D", parent=CP, props={"transform": xf((0, 0.02, 0)), "mesh": f'SubResource("{dance_mesh}")', "cast_shadow": 0})
+fog_mat = S.sub_res("FogMaterial", {"density": 0.05, "albedo": "Color(0.75, 0.45, 1, 1)", "height_falloff": 0.15})
+S.node("Haze", "FogVolume", parent=CP, props={"transform": xf((0, 5, 0)), "size": "Vector3(33, 10, 27)", "material": f'SubResource("{fog_mat}")'})
 for x in (44.8, 57.2):
     box("Nightclub", "Speaker", (x, 0.9, -63.2), (1.6, 3.4, 1.4), cc[0], panel=0.3)
     for y in (1.9, 3.3):
-        box("Nightclub", "Cone", (x, 0.9 + y - 0.35, -62.45), (0.7, 0.7, 0.06), cc[1], rot=(0, 0, 45), collide=False, thickness=0.012)
+        box(f"{CP}/Pulse", "Cone", (x - CX, 0.9 + y - 0.35, -62.45 - CZ), (0.7, 0.7, 0.06), cc[1], rot=(0, 0, 45),
+            collide=False, thickness=0.012, dynamic=True)
 # Bar along the east wall with glowing bottle shelves.
 box("Nightclub", "Bar", (63.5, 0, -52), (1.2, 1.1, 16), cc[1])
 box("Nightclub", "BackShelf", (67.2, 0, -52), (0.5, 3.2, 16), cc[0])
@@ -493,8 +530,9 @@ for i in range(10):
 collider("StairRamp", "Nightclub", (43.3, 2.25 - 0.1, -39.6), (math.hypot(6, 4.5), 0.2, 2.0), rot=(0, 0, -math.degrees(math.atan2(4.5, 6))))
 for z in (-60, -52, -44):
     box("Nightclub", "VIPSofa", (35.6, 4.5, z), (1.0, 0.8, 3.0), cc[1])
-# Dance-floor frame (the tile shader floor comes with the club tech pass).
-box("Nightclub", "DanceFloorEdge", (51, 0, -52), (12.4, 0.06, 12.4), cc[1], collide=False)
+# Dance-floor frame (tiles are the DanceFloor shader under the controller).
+for dx, dz, sx, sz in [(0, -6.1, 12.4, 0.1), (0, 6.1, 12.4, 0.1), (-6.1, 0, 0.1, 12.2), (6.1, 0, 0.1, 12.2)]:
+    box("Nightclub", "DanceFloorEdge", (51 + dx, 0, -52 + dz), (sx, 0.05, sz), cc[1], glow=True, collide=False)
 
 # --- Docks & Canal (south) ------------------------------------------------------------
 group("Docks")
@@ -528,6 +566,55 @@ for x, z in [(-40, 64), (-15, 68), (35, 65)]:
     box("Docks", "Hull", (x, -1.0, z), (10, 1.4, 3.4), dc[0], panel=0.3)
     box("Docks", "Cabin", (x - 1.5, 0.4, z), (4, 2.0, 2.6), dc[2], panel=0.3)
     box("Docks", "CabinLight", (x - 1.5, 1.6, z + 1.32), (2.8, 0.25, 0.04), dc[1], glow=True, collide=False)
+
+# --- Encounters + area zones ------------------------------------------------------------
+def encounter(area, waves, color, trigger_pos, trigger_size, spawns):
+    """A WaveSpawner that starts when the player enters its Trigger volume."""
+    n = S.node(f"{area}Encounter", parent="Encounters", instance=WAVES, props={
+        "autostart": "false",
+        "waves": "Array[int]([" + ", ".join(str(w) for w in waves) + "])",
+        "enemy_color": f"Color({fmt(color)}, 1)",
+    })
+    path = f"Encounters/{n}"
+    trig = S.node("Trigger", "Area3D", parent=path, props={"transform": xf(trigger_pos)})
+    shape = S.sub_res("BoxShape3D", {"size": f"Vector3({fmt(trigger_size)})"})
+    S.node("Shape", "CollisionShape3D", parent=f"{path}/{trig}", props={"shape": f'SubResource("{shape}")'})
+    for i, sp in enumerate(spawns):
+        S.node(f"Spawn{i + 1}", "Marker3D", parent=path, props={"transform": xf(sp)})
+
+
+def zone(label, color, x0, x1, z0, z1):
+    n = S.node(label.replace(" ", "").replace('"', "") + "Zone", parent="Zones", instance=ZONE, props={
+        "transform": xf(((x0 + x1) / 2, 4, (z0 + z1) / 2)),
+        "area_name": f'"{label}"', "color": f"Color({fmt(color)}, 1)"})
+    shape = S.sub_res("BoxShape3D", {"size": f"Vector3({x1 - x0:g}, 8, {z1 - z0:g})"})
+    S.node("Shape", "CollisionShape3D", parent=f"Zones/{n}", props={"shape": f'SubResource("{shape}")'})
+
+
+group("Encounters")
+encounter("Alley", [2, 3], ENEMY["alley"], (-51, 1.5, -3), (9, 3, 4),
+          [(-51, 0, -16), (-48.5, 0, -12), (-53.5, 0, -11)])
+encounter("Market", [3, 3], ENEMY["market"], (35.5, 1.5, 0), (4, 3, 8),
+          [(63, 0, -5), (63, 0, 5), (50, 0, -5.2), (50, 0, 5.2)])
+encounter("Plaza", [3, 4, 4], ENEMY["plaza"], (0, 1.5, 0), (18, 3, 18),
+          [(-25.5, 0, -25.5), (25.5, 0, -25.5), (25.5, 0, 25.5), (-25.5, 0, 25.5), (5, 0, -15)])
+encounter("Hotel", [2, 3], ENEMY["hotel"], (0, 1.5, -37.5), (10, 3, 4),
+          [(-10.5, 4.5, -50), (8, 0, -48), (-3, 0, -46), (11, 0, -36.5)])
+encounter("RailYard", [3, 3], ENEMY["rail"], (-50, 1.5, -51), (34, 3, 7),
+          [(-66, 0, -48.5), (-56, 0, -53.5), (-44, 1, -56.5), (-64, 0, -53.5)])
+encounter("Nightclub", [3, 4], ENEMY["club"], (51, 1.5, -41), (6, 3, 4),
+          [(51, 0, -55), (37, 4.5, -58), (37, 4.5, -46), (60.5, 0, -58)])
+encounter("Docks", [3, 4], ENEMY["docks"], (0, 1.5, 50), (140, 3, 12),
+          [(-45, 0, 52), (15, 0, 50), (45, 0, 52), (-15, 0, 53)])
+
+group("Zones")
+zone("The Alley", P["alley"][0], -72, -30, -21, 21)
+zone("Plaza", P["plaza"][0], -21, 21, -21, 21)
+zone("Night Market", P["market"][0], 30, 72, -21, 21)
+zone("Zenith Hotel", P["hotel"][2], -21, 21, -72, -30)
+zone("Rail Yard", P["rail"][0], -72, -30, -72, -30)
+zone("PRISM", P["club"][1], 30, 72, -72, -30)
+zone("Docks", P["docks"][2], -72, 72, 30, 58)
 
 # --- Navigation + batching -------------------------------------------------------------
 S.node("NavRegion", parent=".", instance=NAV)

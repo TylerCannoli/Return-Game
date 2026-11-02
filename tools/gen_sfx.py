@@ -121,6 +121,36 @@ def main():
     # Room clear: rising major arpeggio.
     notes = [523.25, 659.25, 783.99, 1046.5]
     write("clear", mix(*[pad(shape(tone(n(0.7), f), lambda t: env_exp(t, 4)), 0.12 * i) for i, f in enumerate(notes)]), peak=0.5)
+    # Club loop: 124 BPM, 4 bars of 4/4 (kick, offbeat hat, clap, bassline, pad stab).
+    bpm = 124
+    beat = 60.0 / bpm
+    total = n(beat * 16)
+    track = [0.0] * total
+    bass_notes = [55.0, 55.0, 65.41, 49.0]  # A1, A1, C2, G1 per bar
+
+    def add(sig, start_s, g):
+        o = int(start_s * RATE)
+        for i, x in enumerate(sig):
+            if o + i < total:
+                track[o + i] += x * g
+
+    kick = mix(shape(sweep(n(0.3), 150, 45, 0.4), lambda t: env_exp(t, 11)),
+               gain(shape(tone(n(0.01), 1800), lambda t: env_exp(t, 300)), 0.3))
+    hat = shape(highpass(noise(n(0.06)), 0.4), lambda t: env_exp(t, 70))
+    clap = shape(lowpass(highpass(noise(n(0.15)), 0.15), 0.6), lambda t: env_exp(t, 25))
+    for b in range(16):
+        t0 = b * beat
+        add(kick, t0, 1.0)
+        add(hat, t0 + beat / 2, 0.35)
+        if b % 2 == 1:
+            add(clap, t0, 0.45)
+        f = bass_notes[b // 4]
+        bass = shape(tone(n(beat * 0.45), f * 2), lambda t: min(1.0, t * 80) * env_exp(t, 7))
+        add(bass, t0 + beat / 2, 0.5)
+    for bar in range(4):
+        stab = mix(*[shape(tone(n(0.35), f), lambda t: env_exp(t, 9)) for f in (440.0, 523.25, 659.25)])
+        add(stab, bar * beat * 4 + beat * 2.5, 0.12)
+    write("club_loop", track, peak=0.8)
     print("wrote", len(list(OUT.glob("*.wav"))), "sounds to", OUT)
 
 

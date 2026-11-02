@@ -25,6 +25,8 @@ var _damage_until_usec: int = 0
 var _wave: int = 0
 var _wave_total: int = 0
 var _banner_until_usec: int = 0
+var _banner_text: String = ""
+var _banner_color: Color = Color.WHITE
 var _message: String = ""
 var _sub_message: String = ""
 var _last_usec: int = 0
@@ -45,7 +47,8 @@ func _ready() -> void:
 	GameEvents.player_damaged.connect(_on_player_damaged)
 	GameEvents.player_died.connect(_on_player_died)
 	GameEvents.wave_changed.connect(_on_wave_changed)
-	GameEvents.room_cleared.connect(_on_room_cleared)
+	GameEvents.encounter_cleared.connect(_on_encounter_cleared)
+	GameEvents.area_entered.connect(_on_area_entered)
 	_last_usec = Time.get_ticks_usec()
 
 
@@ -68,12 +71,24 @@ func _on_player_died() -> void:
 func _on_wave_changed(wave: int, total: int) -> void:
 	_wave = wave
 	_wave_total = total
+	_banner_text = "WAVE %d / %d" % [wave, total]
+	_banner_color = Color.WHITE
 	_banner_until_usec = Time.get_ticks_usec() + 2_000_000
 
 
-func _on_room_cleared() -> void:
-	_message = "ROOM CLEAR"
-	_sub_message = "press Enter to replay"
+func _on_encounter_cleared() -> void:
+	_wave = 0
+	_banner_text = "AREA CLEAR"
+	_banner_color = Color(1, 1, 1)
+	_banner_until_usec = Time.get_ticks_usec() + 2_500_000
+
+
+func _on_area_entered(area_name: String, color: Color) -> void:
+	if _wave > 0:
+		return  # don't cover the wave banner mid-fight
+	_banner_text = area_name.to_upper()
+	_banner_color = color
+	_banner_until_usec = Time.get_ticks_usec() + 2_200_000
 
 
 func _on_ammo_changed(in_mag: int, mag_size: int) -> void:
@@ -146,13 +161,14 @@ func _draw_overlay() -> void:
 	_overlay.draw_string(font_h, Vector2(hb_origin.x, hb_frame.position.y - 8.0), "HEALTH  %d" % ceili(_health),
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(hcol, 0.9))
 
-	# Wave: banner on change, small counter otherwise.
+	# Banner (wave start, area clear, area name) and the wave counter.
+	if now_usec < _banner_until_usec and _banner_text != "":
+		var fade: float = clampf(float(_banner_until_usec - now_usec) / 400_000.0, 0.0, 1.0)
+		_overlay.draw_string(font_h, Vector2(0.0, view.y * 0.22), _banner_text,
+			HORIZONTAL_ALIGNMENT_CENTER, view.x, 48, Color(_banner_color, 0.95 * fade))
 	if _wave > 0:
 		var enemies_left: int = get_tree().get_nodes_in_group("enemies").filter(
 			func(n: Node) -> bool: return not n.is_queued_for_deletion()).size()
-		if now_usec < _banner_until_usec:
-			_overlay.draw_string(font_h, Vector2(0.0, view.y * 0.22), "WAVE %d / %d" % [_wave, _wave_total],
-				HORIZONTAL_ALIGNMENT_CENTER, view.x, 48, Color(1, 1, 1, 0.95))
 		_overlay.draw_string(font_h, Vector2(0.0, 52.0), "WAVE %d/%d   ·   %d LEFT" % [_wave, _wave_total, enemies_left],
 			HORIZONTAL_ALIGNMENT_CENTER, view.x, 18, Color(1, 1, 1, 0.8))
 

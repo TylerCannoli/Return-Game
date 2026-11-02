@@ -9,4 +9,5 @@ signal player_health_changed(health: float, max_health: float)
 signal player_died
 signal ammo_changed(in_mag: int, mag_size: int)
 signal wave_changed(wave: int, total: int)
-signal room_cleared
+signal encounter_cleared
+signal area_entered(area_name: String, color: Color)

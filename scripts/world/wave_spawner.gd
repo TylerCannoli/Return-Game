@@ -1,6 +1,8 @@
 class_name WaveSpawner
 extends Node3D
 ## Spawns waves of enemies at Marker3D children, furthest from the player first.
+## Starts on ready ([member autostart]) or when the player enters a child Area3D
+## named "Trigger".
 ## See docs/specs/06-combat-loop.md.
 
 const SPARKS_SCENE: PackedScene = preload("res://scenes/combat/impact_sparks.tscn")
@@ -11,17 +13,40 @@ const SPARKS_SCENE: PackedScene = preload("res://scenes/combat/impact_sparks.tsc
 @export var between_delay: float = 2.5
 @export var min_player_distance: float = 6.0
 @export var autostart: bool = true
+## Colour applied to spawned enemies (alpha 0 = keep the enemy's default).
+@export var enemy_color: Color = Color(0, 0, 0, 0)
 
 var wave_index: int = -1
 var _alive: Array[Node3D] = []
 var _timer: float = 0.0
 var _waiting: bool = false
 var _done: bool = false
+var _started: bool = false
 
 
 func _ready() -> void:
+	var trigger: Area3D = get_node_or_null("Trigger") as Area3D
+	if trigger != null:
+		trigger.collision_layer = 0
+		trigger.collision_mask = 1 << 1  # player
+		trigger.monitorable = false
+		trigger.body_entered.connect(func(body: Node3D) -> void:
+			if body.is_in_group("player"):
+				start())
 	if autostart:
-		_schedule(first_delay)
+		start()
+
+
+## Begins the encounter (once).
+func start() -> void:
+	if _started:
+		return
+	_started = true
+	_schedule(first_delay)
+
+
+func is_done() -> bool:
+	return _done
 
 
 func _physics_process(delta: float) -> void:
@@ -50,6 +75,8 @@ func _spawn_next_wave() -> void:
 	for i: int in count:
 		var point: Marker3D = points[i % points.size()]
 		var enemy: Node3D = enemy_scene.instantiate()
+		if enemy_color.a > 0.0 and "faction_color" in enemy:
+			enemy.set("faction_color", enemy_color)
 		get_parent().add_child(enemy)
 		enemy.global_position = point.global_position + Vector3(randf_range(-0.5, 0.5), 0.0, randf_range(-0.5, 0.5))
 		_alive.append(enemy)
@@ -57,7 +84,8 @@ func _spawn_next_wave() -> void:
 		var sparks: ImpactSparks = SPARKS_SCENE.instantiate()
 		get_parent().add_child(sparks)
 		sparks.amount = 24
-		sparks.setup(point.global_position + Vector3.UP * 0.9, Vector3.UP, Color(1.0, 0.5, 0.2) * 1.5)
+		var spark_color: Color = enemy_color if enemy_color.a > 0.0 else Color(1.0, 0.5, 0.2)
+		sparks.setup(point.global_position + Vector3.UP * 0.9, Vector3.UP, spark_color * 1.5)
 		Sfx.play_at("spawn", point.global_position + Vector3.UP, -4.0)
 
 
@@ -67,7 +95,7 @@ func _on_enemy_gone(enemy: Node3D) -> void:
 		return
 	if wave_index + 1 >= waves.size():
 		_done = true
-		GameEvents.room_cleared.emit()
+		GameEvents.encounter_cleared.emit()
 	else:
 		_schedule(between_delay)
 

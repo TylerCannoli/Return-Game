@@ -15,7 +15,9 @@ func _initialize() -> void:
 	await process_frame  # root is not inside the tree during _initialize
 	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	if args.has("nobatch"):
-		main.get_node("TestRoom/StaticBatcher").set("enabled", false)  # before _ready
+		var sb: Node = main.find_child("StaticBatcher", true, false)
+		if sb != null:
+			sb.set("enabled", false)  # before _ready
 	root.add_child(main)
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 42
@@ -30,6 +32,12 @@ func _initialize() -> void:
 		if absf(b.position.x) < 6 and b.position.z > -20 and b.position.z < 14:
 			b.position.x += 12.0 * signf(b.position.x + 0.01)  # keep the alley clear
 		district.add_child(b)
+	for a: String in args:
+		if a.begins_with("at="):
+			var v: PackedStringArray = a.substr(3).split(",")
+			var pl: Node3D = main.get_node("Player")
+			pl.global_position = Vector3(v[0].to_float(), v[1].to_float(), v[2].to_float())
+			pl.rotation.y = deg_to_rad(v[3].to_float())
 	var batch_district: bool = not args.has("nobatch")
 	if batch_district and extra > 0:
 		var batcher: Node3D = (load("res://scenes/world/static_batcher.tscn") as PackedScene).instantiate()
