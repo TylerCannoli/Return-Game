@@ -32,6 +32,18 @@ neon_props.prop("Props", "bench", (x, 0, z), rot=(0, yaw, 0), color=GOLD)
 neon_props.tree("Trees", "pine", (x, 0, z), height=6.0, color=MINT, yaw=40)
 ```
 Emits a `NeonProp` instance through `neon_gen.S`; reads `manifest.json` to reject unknown names.
+`scale=` (uniform, default 1) enlarges a prop (district: speaker stacks 1.5, gantry crane 1.5, boats 1.4).
+
+## Batching (`StaticBatcher`, wave 2)
+- Every `NeonProp` under the batcher's target (trees included) becomes part of per-cell `MultiMesh`es: one per
+  (25 m cell, mesh, material, visibility range) for faces (`neon_face_baked`), lines and split glow
+  (`neon_line_baked`). Instance colour = linear `line_color` (faces: alpha = `panel_lines`; glow: `glow_color`);
+  the meshes get white vertex colours so the baked shaders' `COLOR` is the instance colour.
+- Visuals are hidden, collision stays (and feeds the navmesh). Props in group `dynamic`, or below a node in that
+  group, are left alone (`Swing` puts its seat there).
+- Visibility ranges: props under `small_prop_size` (2 m) hide past `small_prop_range` (60 m), props under
+  `large_prop_size` (10 m) past `prop_range` (110 m); bigger ones always draw. A prop's own `visible_range` wins.
+- Tests: `tests/test_static_batcher.gd` (multimesh per cell/prop, colours kept, split glow, exclusion, ranges).
 
 ## Prop list
 Market: `market_stall`, `produce_crate`, `produce_pile`, `produce_melons`, `lantern`, `string_lights`, `torii_gate`, `noodle_cart`.

@@ -14,11 +14,14 @@ import neon_gen  # noqa: E402
 
 neon_gen.init(2026)
 from neon_gen import *  # noqa: E402,F401,F403
+import neon_props  # noqa: E402
+from neon_props import prop  # noqa: E402
 
 # District-only resources (registered after the shared ones, so ids are stable).
 CLUB = S.ext_res("Script", "res://scripts/district/club_controller.gd")
 DANCE_SHADER = S.ext_res("Shader", "res://shaders/dance_floor.gdshader")
 LINE_MAT = S.ext_res("Material", "res://assets/materials/neon_line.tres")
+VEHICLE = S.ext_res("Script", "res://scripts/props/vehicle_prop.gd")
 
 # --- Palettes (docs/district-plan.html) --------------------------------------
 P = {
@@ -44,6 +47,16 @@ ACCENT = {
 # Alley test-room buildings dressed with the kit, facing the alley (left side +X, right -X).
 ALLEY_KIT = {"L_Building1": PX, "L_Building2": PX, "L_Building3": PX,
              "R_Building1": NX, "R_Building2": NX, "R_Building3": NX}
+# Yaw (degrees) that turns a prop's front (Blender +Y = Godot -Z) to face a direction.
+FACE_N, FACE_S, FACE_W, FACE_E = 0, 180, 90, -90
+
+
+def motorbike(parent, pos, yaw, color):
+    """A parked motorcycle (VehicleProp, visual only) with a simple box collider."""
+    S.node("Motorbike", "Node3D", parent=parent, props={
+        "transform": xf(pos, (0, yaw, 0)), "script": f'ExtResource("{VEHICLE}")',
+        "model": '"motorcycle"', "line_color": f"Color({fmt(color)}, 1)"})
+    collider("MotorbikeCol", parent, (pos[0], 0.55, pos[2]), (0.5, 1.1, 2.0), rot=(0, yaw, 0))
 
 
 # --- Root ------------------------------------------------------------------------
@@ -119,6 +132,20 @@ ring("Alley", -72, AX - 9.5, -21, 21, P["alley"], (10, 18), depth=AX - 9.5 + 72,
      style="tenement", faces="in", accent=ACCENT["alley"], lit=0.3)
 ring("Alley", AX + 9.5, -30, -21, 21, P["alley"], (10, 18), depth=-30 - (AX + 9.5), sides="e",
      style="shop", faces="out", accent=ACCENT["alley"], lit=0.3)
+# Street clutter in the alley (test-room local x/z + AX). Spawns sit at z -16/-12/-11 near x 0..+-2.5,
+# the jump steps at x 3.8 (z 2..7), the crouch overhang at z -8..-5: all kept clear.
+ac = P["alley"]
+prop("Alley", "vending_machine", (AX - 4.5, 0, 1.5), rot=(0, FACE_E, 0), color=ac[0], glow=hexc("ff6fb5"))
+prop("Alley", "street_bin", (AX - 4.55, 0, 11.0), rot=(0, FACE_E, 0), color=ac[0])
+prop("Alley", "street_bin", (AX - 4.55, 0, -3.6), rot=(0, FACE_E, 0), color=ac[1])
+prop("Alley", "crate_stack", (AX - 4.3, 0, -15.0), rot=(0, FACE_E, 0), color=ac[1])
+prop("Alley", "produce_crate", (AX - 3.2, 0, -16.5), rot=(0, 20, 0), color=ac[1], collide=False)
+prop("Alley", "hydrant", (AX + 4.55, 0, 9.6), color=ac[2])
+prop("Alley", "street_bin", (AX + 4.5, 0, -9.2), rot=(0, FACE_W, 0), color=ac[2])
+for dx, dz, ry in [(2.4, 10.2, 0), (3.1, 10.9, 30), (4.0, -10.6, 15)]:
+    prop("Alley", "traffic_cone", (AX + dx, 0, dz), rot=(0, ry, 0), color=hexc("ff6fb5"), collide=False)
+prop("Alley", "street_sign", (AX + 4.5, 0, 14.5), rot=(0, FACE_W, 0), color=ac[2])
+prop("Alley", "street_sign", (AX - 4.5, 0, -19.5), rot=(0, FACE_E, 0), color=ac[0])
 # Landmark: tall vertical sign at the north mouth of the alley.
 box("Alley", "LandmarkSignFrame", (AX + 4.8, 4.0, -20.0), (0.3, 9.0, 1.4), P["alley"][2], collide=False)
 box("Alley", "LandmarkSignPanel", (AX + 4.62, 4.4, -20.0), (0.05, 8.2, 1.0), hexc("ff6fb5"), glow=True, collide=False)
@@ -139,9 +166,13 @@ for k in range(8):
     th = math.radians(k * 45)
     yaw = -(k * 45 + 90)
     box("Plaza", "FountainRing", (6 * math.cos(th), 0, 6 * math.sin(th)), (4.9, 0.6, 0.6), pc[2], rot=(0, yaw, 0))
-    th2 = math.radians(k * 45 + 22.5)
-    box("Plaza", "Bench", (13 * math.cos(th2), 0, 13 * math.sin(th2)), (2.4, 0.5, 0.7), pc[1], rot=(0, -(k * 45 + 22.5 + 90), 0))
-    box("Plaza", "Planter", (17.5 * math.cos(th), 0, 17.5 * math.sin(th)), (1.4, 0.9, 1.4), pc[0])
+    a2 = k * 45 + 22.5
+    th2 = math.radians(a2)
+    # Benches face the fountain; lamp posts stand between them; planters on the outer ring.
+    prop("Plaza", "bench", (13 * math.cos(th2), 0, 13 * math.sin(th2)), rot=(0, 90 - a2, 0), color=pc[1])
+    prop("Plaza", "lamp_post", (13 * math.cos(th), 0, 13 * math.sin(th)), rot=(0, 90 - k * 45, 0), color=pc[0])
+    prop("Plaza", "planter", (17.5 * math.cos(th), 0, 17.5 * math.sin(th)), rot=(0, rng.uniform(0, 90), 0),
+         color=pc[0] if k % 2 else pc[2])
 for sx in (-1, 1):
     for sz in (-1, 1):
         kit("Plaza", "CornerTower", (sx * 17.5, 0, sz * 17.5), (7, rng.uniform(24, 32), 7), pc[0] if sx < 0 else pc[2],
@@ -154,34 +185,56 @@ ring("Market", 30, 72, -21, 21, mc, (9, 16), depth=6,
      gaps=[("w", -5, 5), ("n", 46, 56), ("s", 46, 56)], style="shop", faces="both", accent=ACCENT["market"], lit=0.35)
 
 
+PRODUCE = ["produce_crate", "produce_melons"]
+
+
 def stall(parent, x, z, facing):
-    """Market stall centred at (x, z); facing = +1 (south) or -1 (north)."""
-    box(parent, "Counter", (x, 0, z), (2.8, 1.0, 1.4), mc[0])
-    for dx in (-1.35, 1.35):
-        for dz in (-0.65, 0.65):
-            box(parent, "Post", (x + dx, 0, z + dz), (0.08, 2.4, 0.08), mc[0], collide=False, thickness=0.015)
-    for side in (-1, 1):
-        box(parent, "Roof", (x, 2.55, z + side * 0.45), (3.2, 0.06, 1.1), mc[0], rot=(side * 28, 0, 0), collide=False)
-    for i in range(3):
-        s = rng.uniform(0.3, 0.5)
-        box(parent, "Produce", (x - 0.9 + i * 0.9, 1.0, z), (s, s * 0.8, s), rng.choice([mc[1], mc[2], hexc("ffe14d")]),
-            rot=(0, rng.uniform(0, 90), 0), collide=False, thickness=0.012)
-    box(parent, "Lantern", (x, 1.9, z + facing * 0.8), (0.25, 0.4, 0.25), mc[1], glow=True, collide=False)
+    """Market stall (lanterns built in) centred at (x, z); facing = +1 (south) or -1 (north).
+    Produce sits on the counter top (y 1.06, front half) and on the display step at the back."""
+    yaw = FACE_S if facing > 0 else FACE_N
+    prop(parent, "market_stall", (x, 0, z), rot=(0, yaw, 0), color=mc[0])
+    # Two produce crates per counter (fruit facets are line-heavy: ~8k line triangles each).
+    for dx in (-0.65, 0.65):
+        name = rng.choice(PRODUCE)
+        col = rng.choice([mc[1], mc[2], hexc("ffe14d")])
+        prop(parent, name, (x + dx, 1.06, z + facing * 0.22), rot=(0, yaw + rng.uniform(-8, 8), 0),
+             color=col, collide=False)
+    if rng.random() < 0.3:
+        prop(parent, "produce_crate", (x + rng.choice([-0.6, 0.6]), 1.38, z - facing * 0.4), rot=(0, yaw, 0),
+             color=rng.choice([mc[1], mc[2]]), collide=False)
+    # A produce stand in the 1.5 m gap beside some stalls (out of the aisle).
+    if rng.random() < 0.45:
+        prop(parent, "produce_pile", (x + 2.5, 0, z - facing * 0.3), rot=(0, yaw, 0),
+             color=rng.choice([mc[1], hexc("ffe14d")]))
 
 
 for row_z, facing, xs in [(-10.5, 1, range(38, 66, 5)), (10.5, -1, range(38, 66, 5)), (0, 1, range(45, 62, 5))]:
     for x in xs:
         stall("Market", x + 0.5, row_z, facing)
-# Torii gate at the west entrance.
-for dz in (-3.2, 3.2):
-    box("Market", "ToriiPillar", (32.5, 0, dz), (0.6, 5.2, 0.6), mc[1])
-box("Market", "ToriiTop", (32.5, 5.2, 0), (0.8, 0.5, 9.4), mc[1])
-box("Market", "ToriiTie", (32.5, 4.2, 0), (0.5, 0.35, 7.6), mc[1])
-# Strings of lights across the aisles.
+# Torii gate at the west entrance (spans the 10 m gap in the block).
+prop("Market", "torii_gate", (32.5, 0, 0), rot=(0, FACE_E, 0), color=mc[1])
+for dz in (-1.6, 1.6):
+    prop("Market", "lantern", (32.5, 4.55, dz), color=mc[0], glow=hexc("ffd36b"))
+# Strings of lights across the aisles (4 m segments, hung from their top).
 for z in (-5.5, 5.5):
-    box("Market", "LightString", (51, 4.2, z), (30, 0.03, 0.03), mc[2], collide=False, thickness=0.01)
-    for x in range(37, 66, 2):
-        box("Market", "Bulb", (x, 4.05, z), (0.12, 0.12, 0.12), mc[1] if x % 4 else mc[0], glow=True, collide=False)
+    for i, x in enumerate(range(39, 64, 4)):
+        prop("Market", "string_lights", (x, 4.4, z), color=mc[2], glow=mc[1] if i % 2 else hexc("ffd36b"))
+# Noodle carts at the aisle ends and street furniture behind the rows (z +-12..15).
+prop("Market", "noodle_cart", (64.8, 0, 0), rot=(0, FACE_W, 0), color=mc[1])
+prop("Market", "noodle_cart", (40.0, 0, 0), rot=(0, FACE_E, 0), color=mc[2])
+for x, z, yaw in [(39, -14.3, FACE_S), (57.5, -14.3, FACE_S), (43, 14.3, FACE_N), (62, 14.3, FACE_N)]:
+    prop("Market", "vending_machine", (x, 0, z), rot=(0, yaw, 0), color=mc[rng.randrange(3)], glow=ACCENT["market"])
+for x, z in [(41, -13.6), (60, -13.6), (58.5, 14.0), (39.5, 13.6)]:
+    prop("Market", "street_bin", (x, 0, z), rot=(0, rng.uniform(-10, 10), 0), color=mc[0])
+for x, z, yaw in [(62.5, -13.5, 0), (37.5, 12.8, 0), (65, 13.0, 90)]:
+    prop("Market", "crate_stack", (x, 0, z), rot=(0, yaw, 0), color=mc[1])
+for x, z in [(44.5, -13.8), (64.4, -12.0), (36.8, -13.0), (45.5, 13.9), (66.0, 5.0), (66.0, -5.6)]:
+    prop("Market", rng.choice(["produce_crate", "produce_melons"]), (x, 0, z), rot=(0, rng.uniform(0, 90), 0),
+         color=rng.choice([mc[1], mc[2]]), collide=False)
+prop("Market", "bike_rack", (50, 0, 14.4), color=mc[2])
+prop("Market", "bike_rack", (52.5, 0, -14.4), color=mc[2])
+motorbike("Market", (48.0, 0, 13.6), 90, mc[0])
+motorbike("Market", (55.0, 0, -13.6), -90, mc[1])
 
 # --- Zenith Hotel (north centre) ----------------------------------------------------
 group("Hotel")
@@ -191,21 +244,30 @@ shell("Hotel", -15, 15, -52, -34, 9.0, hc[0], door=("s", -3, 3), glass_side="e",
 kit("Hotel", "Tower", (0, 0, -63), (24, 30, 14), hc[1], "tower", accent=ACCENT["hotel"], lit=0.35)
 box("Hotel", "TowerLogo", (0, 31.5, -56), (2.4, 2.4, 0.2), hc[2], rot=(0, 0, 45), glow=True, collide=False)
 # Lobby interior.
-box("Hotel", "Reception", (0, 0, -48.5), (10, 1.1, 1.4), hc[0])
-box("Hotel", "LogoDiamond", (0, 5.6, -51.7), (1.5, 1.5, 0.08), hc[2], rot=(0, 0, 45), glow=True, collide=False)
-box("Hotel", "LogoBar", (0, 3.9, -51.7), (6, 0.35, 0.05), hc[2], glow=True, collide=False)
+for x in (-4.06, 0.0, 4.06):
+    prop("Hotel", "reception_desk", (x, 0, -48.5), rot=(0, FACE_S, 0), color=hc[0])
+box("Hotel", "LogoDiamond", (0, 5.6, -51.42), (1.5, 1.5, 0.08), hc[2], rot=(0, 0, 45), glow=True, collide=False)
+box("Hotel", "LogoBar", (0, 3.9, -51.42), (6, 0.35, 0.05), hc[2], glow=True, collide=False)
+# Pendant lamps hang from the ceiling (underside at 8.8 m), two rows over the lobby.
 for x in (-7, -2.5, 2.5, 7):
-    box("Hotel", "Pendant", (x, 6.2, -44), (0.25, 1.0, 0.25), hc[0], glow=True, collide=False)
-    box("Hotel", "PendantWire", (x, 7.2, -44), (0.02, 1.8, 0.02), hc[0], collide=False, thickness=0.006)
-for x, z in [(-13, -36), (13, -36), (-4, -36.2), (4, -36.2)]:
-    box("Hotel", "Planter", (x, 0, z), (1.0, 0.9, 1.0), hc[1])
-    for ang in (-22, 0, 22):
-        box("Hotel", "Leaf", (x, 0.9, z), (0.1, 1.6, 0.4), hexc("9b7bff"), rot=(0, rng.uniform(0, 180), ang), collide=False, thickness=0.01)
-# Lounge by the glass wall.
+    for z in (-44, -40):
+        prop("Hotel", "pendant_lamp", (x, 8.8, z), color=hc[0], glow=hexc("c06cff"), scale=1.4)
+for x, z in [(-13, -36.2), (13, -36.2)]:
+    prop("Hotel", "planter", (x, 0, z), rot=(0, rng.uniform(0, 90), 0), color=hc[1])
+for x, z in [(-4.4, -35.6), (4.4, -35.6), (-13.5, -46.5), (13.8, -50.6), (10.5, -50.8)]:
+    prop("Hotel", "potted_plant", (x, 0, z), rot=(0, rng.uniform(0, 90), 0), color=hexc("9b7bff"))
+for x in (-7.6, 7.6):
+    prop("Hotel", "planter", (x, 0, -50.4), rot=(0, rng.uniform(0, 90), 0), color=hc[1])
+# Lounge by the glass wall: sofas facing west, coffee tables, armchairs opposite.
 for z in (-46, -40):
-    box("Hotel", "Sofa", (11.5, 0, z), (1.0, 0.8, 3.0), hc[1])
-    box("Hotel", "Table", (9.8, 0, z), (1.2, 0.45, 1.2), hc[2])
-    box("Hotel", "TableCube", (9.8, 0.45, z), (0.25, 0.25, 0.25), hexc("c06cff"), glow=True, collide=False)
+    prop("Hotel", "sofa", (12.0, 0, z), rot=(0, FACE_W, 0), color=hc[1])
+    prop("Hotel", "coffee_table", (10.2, 0, z), rot=(0, FACE_W, 0), color=hc[2], glow=hexc("c06cff"))
+    for dz in (-0.75, 0.75):
+        prop("Hotel", "armchair", (8.4, 0, z + dz), rot=(0, FACE_E, 0), color=hc[1])
+# A second seating group west of the entrance (south-west, clear of the stairs at x -12..-9).
+prop("Hotel", "sofa", (-6.0, 0, -38.2), rot=(0, FACE_S, 0), color=hc[1])
+prop("Hotel", "coffee_table", (-6.0, 0, -36.6), color=hc[2], glow=hexc("c06cff"))
+prop("Hotel", "armchair", (-7.9, 0, -36.4), rot=(0, FACE_E, 0), color=hc[1])
 # Stairs up to the west mezzanine.
 # Steps are visual; an invisible ramp underneath makes them walkable (29 deg).
 for i in range(10):
@@ -214,7 +276,9 @@ collider("StairRamp", "Hotel", (-10.5, 2.25 - 0.1, -41.1), (3.0, 0.2, math.hypot
 box("Hotel", "Mezzanine", (-10.5, 4.2, -48.5), (9.0, 0.3, 7.0), hc[0], panel=0.4)
 box("Hotel", "MezzRail", (-6.0, 5.4, -48.5), (0.06, 0.06, 7.0), hc[2], collide=False, thickness=0.01)
 box("Hotel", "MezzGlass", (-6.0, 4.5, -48.5), (0.05, 0.9, 7.0), hc[2], thickness=0.006)
-box("Hotel", "MezzSofa", (-13, 4.5, -49), (1.0, 0.8, 3.0), hc[1])
+prop("Hotel", "sofa", (-13.6, 4.35, -49), rot=(0, FACE_E, 0), color=hc[1])
+prop("Hotel", "coffee_table", (-12.0, 4.35, -49), rot=(0, FACE_E, 0), color=hc[2], glow=hexc("c06cff"))
+prop("Hotel", "potted_plant", (-14.3, 4.35, -51.5), color=hexc("9b7bff"))
 
 # --- Rail Yard (north-west) ---------------------------------------------------------
 group("RailYard")
@@ -247,8 +311,8 @@ for zc in (-66, -61.5, -40.5, -36):
         if rng.random() < 0.8:
             stack = rng.choice([1, 1, 2, 2, 3])
             for k in range(stack):
-                box("RailYard", "Container", (x + 3, k * 2.6, zc), (6, 2.6, 2.5), rng.choice(rc), panel=0.3,
-                    rot=(0, rng.choice([0, 0, 3, -3]), 0))
+                prop("RailYard", "shipping_container", (x + 3, k * 2.59, zc),
+                     rot=(0, 90 + rng.choice([0, 0, 3, -3, 180]), 0), color=rng.choice(rc))
         x += rng.uniform(7, 9.5)
 # Fence along the street sides with a gate.
 for a, b in [(-72, -40), (-36, -30)]:
@@ -274,8 +338,7 @@ box("Nightclub", "QueueRope", (45, 0.9, -34.5), (6, 0.05, 0.05), cc[1], collide=
 box("Nightclub", "BouncerBooth", (55.5, 0, -35.5), (1.6, 2.4, 1.6), cc[0], panel=0.4)
 # Interior: stage + DJ booth + speakers.
 box("Nightclub", "Stage", (51, 0, -63), (14, 0.9, 4.4), cc[0], panel=0.4)
-box("Nightclub", "DJBooth", (51, 0.9, -62.2), (4, 1.1, 1.2), cc[1])
-box("Nightclub", "Decks", (51, 2.0, -62.2), (3.0, 0.08, 0.8), cc[2], glow=True, collide=False)
+prop("Nightclub", "dj_booth", (51, 0.9, -62.2), rot=(0, FACE_S, 0), color=cc[1], glow=cc[2], scale=1.3)
 # Club controller (music, beat, strobe, lasers, speaker pulse, mirror ball, haze).
 CX, CZ = 51.0, -52.0
 club = S.node("ClubController", "Node3D", parent="Nightclub", props={"transform": xf((CX, 0, CZ)), "script": f'ExtResource("{CLUB}")'})
@@ -307,19 +370,25 @@ dance_mesh = S.sub_res("PlaneMesh", {"material": f'SubResource("{dance_mat}")', 
 S.node("DanceFloor", "MeshInstance3D", parent=CP, props={"transform": xf((0, 0.02, 0)), "mesh": f'SubResource("{dance_mesh}")', "cast_shadow": 0})
 fog_mat = S.sub_res("FogMaterial", {"density": 0.05, "albedo": "Color(0.75, 0.45, 1, 1)", "height_falloff": 0.15})
 S.node("Haze", "FogVolume", parent=CP, props={"transform": xf((0, 5, 0)), "size": "Vector3(33, 10, 27)", "material": f'SubResource("{fog_mat}")'})
+# Speaker stacks (scale 1.5: 1.8 x 1.2 x 3.1 m) facing the floor. The pulsing cones (ClubController/Pulse,
+# group "dynamic") are diamonds over the two woofers (model: x +-0.3, 0.51 m up, front face 0.4 m).
+SPK = 1.5
 for x in (44.8, 57.2):
-    box("Nightclub", "Speaker", (x, 0.9, -63.2), (1.6, 3.4, 1.4), cc[0], panel=0.3)
-    for y in (1.9, 3.3):
-        box(f"{CP}/Pulse", "Cone", (x - CX, 0.9 + y - 0.35, -62.45 - CZ), (0.7, 0.7, 0.06), cc[1], rot=(0, 0, 45),
-            collide=False, thickness=0.012, dynamic=True)
-# Bar along the east wall with glowing bottle shelves.
-box("Nightclub", "Bar", (63.5, 0, -52), (1.2, 1.1, 16), cc[1])
-box("Nightclub", "BackShelf", (67.2, 0, -52), (0.5, 3.2, 16), cc[0])
-for y in (1.4, 2.2, 3.0):
-    for z in range(-59, -44):
-        if rng.random() < 0.7:
-            box("Nightclub", "Bottle", (66.85, y, z + rng.uniform(-0.2, 0.2)), (0.1, 0.35, 0.1),
-                rng.choice(cc), glow=True, collide=False, thickness=0.008)
+    prop("Nightclub", "speaker_stack", (x, 0.9, -63.2), rot=(0, FACE_S, 0), color=cc[0], glow=cc[2], scale=SPK)
+    for wx in (-0.3, 0.3):
+        s = 0.34 * SPK
+        cxw, cyw = x + wx * SPK, 0.9 + 0.51 * SPK
+        # NeonBox origin is its base centre; rotated 45 deg about z, the centre sits at (-s/2, s/2) * 0.707.
+        box(f"{CP}/Pulse", "Cone", (cxw + s * 0.3536 - CX, cyw - s * 0.3536, -63.2 + 0.41 * SPK + 0.02 - CZ),
+            (s, s, 0.04), cc[1], rot=(0, 0, 45), collide=False, thickness=0.012, dynamic=True)
+# Bar along the east wall: counters facing the room, stools, bottle shelves on the back wall.
+for i in range(5):
+    prop("Nightclub", "bar_counter", (63.5, 0, -52 + (i - 2) * 3.1), rot=(0, FACE_W, 0), color=cc[1])
+for z in range(-58, -45, 2):
+    prop("Nightclub", "bar_stool", (62.3, 0, z + 0.5), rot=(0, rng.uniform(0, 90), 0), color=cc[2])
+for i in range(8):
+    prop("Nightclub", "bottle_shelf", (67.25, 0, -52 + (i - 3.5) * 2.04), rot=(0, FACE_W, 0), color=cc[0],
+         glow=cc[(i % 2) + 1])
 # VIP mezzanine along the west wall + stairs along the south wall.
 box("Nightclub", "VIPDeck", (37.3, 4.2, -52), (5.4, 0.3, 27.4), cc[0], panel=0.4)
 box("Nightclub", "VIPRail", (40.0, 5.4, -53.5), (0.06, 0.06, 24.0), cc[2], collide=False, thickness=0.01)
@@ -328,7 +397,8 @@ for i in range(10):
     box("Nightclub", "Step", (46.0 - i * 0.6, 0, -39.6), (0.6, 0.45 * (i + 1), 2.0), cc[0], collide=False)
 collider("StairRamp", "Nightclub", (43.3, 2.25 - 0.1, -39.6), (math.hypot(6, 4.5), 0.2, 2.0), rot=(0, 0, -math.degrees(math.atan2(4.5, 6))))
 for z in (-60, -52, -44):
-    box("Nightclub", "VIPSofa", (35.6, 4.5, z), (1.0, 0.8, 3.0), cc[1])
+    prop("Nightclub", "sofa", (35.4, 4.35, z), rot=(0, FACE_E, 0), color=cc[1])
+    prop("Nightclub", "coffee_table", (36.9, 4.35, z), rot=(0, FACE_E, 0), color=cc[2])
 # Dance-floor frame (tiles are the DanceFloor shader under the controller).
 for dx, dz, sx, sz in [(0, -6.1, 12.4, 0.1), (0, 6.1, 12.4, 0.1), (-6.1, 0, 0.1, 12.2), (6.1, 0, 0.1, 12.2)]:
     box("Nightclub", "DanceFloorEdge", (51 + dx, 0, -52 + dz), (sx, 0.05, sz), cc[1], glow=True, collide=False)
@@ -343,29 +413,82 @@ for x in (-58, -30, -2, 26, 54):
     box("Docks", "Roof", (x, 9, 37), (w, 0.4, 12.4), dc[0])
     box("Docks", "DoorStrip", (x, 5.2, 43.05), (5, 0.25, 0.1), dc[1], glow=True, collide=False)
     box("Docks", "Door", (x, 0, 43.0), (5, 5, 0.1), dc[1], panel=0.3)
+CRANE_X = 8.0
 for x in range(-70, 71, 6):
-    box("Docks", "Bollard", (x, 0, 56.8), (0.4, 0.6, 0.4), dc[1])
+    if abs(x - CRANE_X) < 5:
+        continue  # the crane leg stands here
+    prop("Docks", "bollard", (x, 0, 56.8), color=dc[1])
+# Crate stacks, pallets and a few containers along the warehouse fronts (doors stay clear).
+for i, x in enumerate((-58, -30, -2, 26, 54)):
+    for side in (-1, 1):
+        if rng.random() < 0.8:
+            prop("Docks", "crate_stack", (x + side * 6.0, 0, 44.6), rot=(0, rng.choice([0, 180]), 0),
+                 color=dc[1] if (i + side) % 2 else dc[2])
+    prop("Docks", "street_bin", (x + 3.6, 0, 43.6), color=dc[2])
+for x, z in [(-68, 46), (68, 46), (-16, 46.2), (40, 46.2)]:
+    prop("Docks", "shipping_container", (x, 0, z), rot=(0, 90 + rng.choice([0, 4, -4]), 0), color=rng.choice(dc[:2]))
+for x in range(-66, 67, 22):
+    if abs(x - CRANE_X) > 6:
+        prop("Docks", "lamp_post", (x, 0, 56.0), rot=(0, FACE_S, 0), color=dc[2], glow=dc[1])
 box("Docks", "Railing", (0, 1.0, 57.6), (144, 0.06, 0.06), dc[2], collide=False, thickness=0.012)
 for x in range(-72, 73, 4):
     box("Docks", "RailPost", (x, 0, 57.6), (0.06, 1.0, 0.06), dc[2], collide=False, thickness=0.01)
 box("Docks", "QuayWall", (0, -1.2, 58.25), (144, 1.2, 0.5), dc[0], panel=0.5)
 collider("CanalBarrier", "Docks", (0, 1.5, 58.2), (150, 3, 0.4))
-# Gantry crane spanning the canal.
-for z in (55, 79):
-    for x in (4, 12):
-        box("Docks", "CraneLeg", (x, 0 if z < 70 else 0, z), (1.0, 20, 1.0), dc[1])
-for x in (4, 12):
-    box("Docks", "CraneBeam", (x, 20, 66), (1.0, 1.0, 32), dc[1])
-for z in (52, 66, 80):
-    box("Docks", "CraneTie", (8, 20, z), (9, 0.8, 0.8), dc[1])
-box("Docks", "Trolley", (8, 18.6, 63), (3, 1.4, 2.4), dc[1], panel=0.4)
-box("Docks", "Cable", (8, 9.6, 63), (0.04, 9, 0.04), dc[2], collide=False, thickness=0.01)
-box("Docks", "Hook", (8, 8.6, 63), (0.6, 1.0, 0.3), dc[2], glow=True, collide=False)
-# Moored boats.
-for x, z in [(-40, 64), (-15, 68), (35, 65)]:
-    box("Docks", "Hull", (x, -1.0, z), (10, 1.4, 3.4), dc[0], panel=0.3)
-    box("Docks", "Cabin", (x - 1.5, 0.4, z), (4, 2.0, 2.6), dc[2], panel=0.3)
-    box("Docks", "CabinLight", (x - 1.5, 1.6, z + 1.32), (2.8, 0.25, 0.04), dc[1], glow=True, collide=False)
+# Gantry crane spanning the canal (model span 12 m between legs; x1.5 puts the legs on the
+# quay edge at z 57.5 and on the far shore at z 75.5).
+prop("Docks", "gantry_crane", (CRANE_X, 0, 66.5), rot=(0, 90, 0), color=dc[1], glow=dc[2], scale=1.5)
+# Moored boats (visual only: the canal is behind the quay barrier).
+for x, z, yaw in [(-40, 64, 90), (-15, 68, -90), (35, 65, 90), (-58, 70, -90)]:
+    prop("Docks", "small_boat", (x, -1.55, z), rot=(0, yaw, 0), color=dc[0], glow=dc[1], scale=1.4, collide=False)
+
+# --- Street furniture ------------------------------------------------------------------
+# Lamp posts on alternating sidewalks of the four streets between the blocks, each with a piece of
+# clutter beside it. Intersections (where the Plaza encounter spawns, +-25.5) stay clear.
+group("Street")
+BLOCKS = {"alley": (-72, -30, -21, 21), "plaza": (-21, 21, -21, 21), "market": (30, 72, -21, 21),
+          "hotel": (-21, 21, -72, -30), "rail": (-72, -30, -72, -30), "club": (30, 72, -72, -30),
+          "docks": (-72, 72, 30, 58)}
+
+
+def area_at(x, z):
+    """Palette key of the block nearest to a street point."""
+    def dist(r):
+        dx = max(r[0] - x, 0, x - r[1])
+        dz = max(r[2] - z, 0, z - r[3])
+        return math.hypot(dx, dz)
+    return min(BLOCKS, key=lambda k: dist(BLOCKS[k]))
+
+
+def street_spot(x, z, face_yaw, along_x, i):
+    key = area_at(x, z)
+    c = P[key]
+    prop("Street", "lamp_post", (x, 0, z), rot=(0, face_yaw, 0), color=c[1], glow=ACCENT[key])
+    kind = ["street_bin", "hydrant", "bike_rack", "street_sign", "street_bin", "bike_rack"][i % 6]
+    px, pz = (x + 2.2, z) if along_x else (x, z + 2.2)
+    prop("Street", kind, (px, 0, pz), rot=(0, face_yaw + (90 if kind == "bike_rack" and not along_x else 0), 0),
+         color=c[0])
+
+
+def near_cross(v):
+    return abs(abs(v) - 25.5) < 6.5
+
+
+i = 0
+for zc in (-25.5, 25.5):
+    for k, x in enumerate(range(-66, 67, 14)):
+        if near_cross(x):
+            continue
+        z = zc + (3.1 if k % 2 == 0 else -3.1)
+        street_spot(x, z, FACE_N if z > zc else FACE_S, True, i)
+        i += 1
+for xc in (-25.5, 25.5):
+    for k, z in enumerate(range(-66, 20, 14)):
+        if near_cross(z):
+            continue
+        x = xc + (3.1 if k % 2 == 0 else -3.1)
+        street_spot(x, z, FACE_W if x > xc else FACE_E, False, i)
+        i += 1
 
 # --- Encounters + area zones ------------------------------------------------------------
 group("Encounters")
@@ -398,4 +521,5 @@ S.node("NavRegion", parent=".", instance=NAV)
 S.node("StaticBatcher", parent=".", instance=BATCH)
 
 S.write("scenes/district/district.tscn")
-print(f"wrote scenes/district/district.tscn: {COUNT['boxes']} boxes ({COUNT['kit']} kit buildings)")
+print(f"wrote scenes/district/district.tscn: {COUNT['boxes']} boxes ({COUNT['kit']} kit buildings), "
+      f"{neon_props.COUNT['props']} props")

@@ -47,14 +47,23 @@ def _color(c):
     return f"Color({fmt(c[:3])}, {c[3] if len(c) > 3 else 1})"
 
 
+def _xf_scaled(pos, rot, scale):
+    if scale == 1.0:
+        return xf(pos, rot)
+    m = neon_gen.basis_rows(*rot)
+    vals = [m[i][j] * scale for i in range(3) for j in range(3)] + list(pos)
+    return "Transform3D(" + ", ".join(f"{v:.6g}" for v in vals) + ")"
+
+
 def prop(parent, name, pos, rot=(0, 0, 0), color=(1, 0.2, 0.9), glow=None, collide=None, thickness=None,
-         panel=0.0, visible_range=0.0, node_name=None, dynamic=False):
+         panel=0.0, visible_range=0.0, node_name=None, dynamic=False, scale=1.0):
     """Places prop `name` at pos (base centre) with rot (degrees, YXZ like neon_gen.xf).
     glow: separate glow colour (default: same as color, merged into the line mesh).
-    collide: None = the model's own setting (hanging props have none)."""
+    collide: None = the model's own setting (hanging props have none).
+    scale: uniform scale (line thickness is kept in world space by NeonProp)."""
     if name not in manifest():
         raise KeyError(f"unknown prop '{name}' (see {MANIFEST_PATH})")
-    props = {"transform": xf(pos, rot), "prop": f'"{name}"', "line_color": _color(color)}
+    props = {"transform": _xf_scaled(pos, rot, scale), "prop": f'"{name}"', "line_color": _color(color)}
     if glow is not None:
         props["glow_color"] = _color(glow)
     if collide is False:
