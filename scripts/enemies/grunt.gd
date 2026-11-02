@@ -271,13 +271,13 @@ func _build_visual() -> void:
 	# Pivots: name, parent, position (relative to parent)
 	var pivots: Array = [
 		["Pelvis", "", Vector3(0, 0.98, 0)],
-		["HipL", "Pelvis", Vector3(-0.1, -0.04, 0)],
-		["HipR", "Pelvis", Vector3(0.1, -0.04, 0)],
+		["HipL", "Pelvis", Vector3(-0.11, -0.04, 0)],
+		["HipR", "Pelvis", Vector3(0.11, -0.04, 0)],
 		["KneeL", "HipL", Vector3(0, -0.45, 0)],
 		["KneeR", "HipR", Vector3(0, -0.45, 0)],
 		["Chest", "Pelvis", Vector3(0, 0.34, 0)],
-		["ShoulderL", "Chest", Vector3(-0.23, 0.18, 0)],
-		["ShoulderR", "Chest", Vector3(0.23, 0.18, 0)],
+		["ShoulderL", "Chest", Vector3(-0.26, 0.18, 0)],
+		["ShoulderR", "Chest", Vector3(0.26, 0.18, 0)],
 		["Head", "Chest", Vector3(0, 0.42, 0)],
 	]
 	for p: Array in pivots:
@@ -289,15 +289,15 @@ func _build_visual() -> void:
 		_pivots[p[0]] = n
 	# Parts: pivot, mesh, offset from pivot, rotation(deg), scale
 	var parts: Array = [
-		["Pelvis", _cyl(0.15, 0.13, 0.18, 6), Vector3(0, 0, 0), Vector3.ZERO, Vector3(1, 1, 0.7)],
-		["Chest", _cyl(0.24, 0.16, 0.5, 6), Vector3(0, 0, 0), Vector3.ZERO, Vector3(1, 1, 0.62)],
-		["Head", _gem(0.13, 0.27), Vector3(0, 0, 0), Vector3.ZERO, Vector3.ONE],
-		["HipL", _cyl(0.08, 0.065, 0.45, 5), Vector3(0, -0.225, 0), Vector3.ZERO, Vector3.ONE],
-		["HipR", _cyl(0.08, 0.065, 0.45, 5), Vector3(0, -0.225, 0), Vector3.ZERO, Vector3.ONE],
-		["KneeL", _cyl(0.06, 0.045, 0.47, 5), Vector3(0, -0.235, 0), Vector3.ZERO, Vector3.ONE],
-		["KneeR", _cyl(0.06, 0.045, 0.47, 5), Vector3(0, -0.235, 0), Vector3.ZERO, Vector3.ONE],
-		["ShoulderL", _cyl(0.055, 0.045, 0.58, 5), Vector3(0.06, -0.29, 0), Vector3(0, 0, -12), Vector3.ONE],
-		["ShoulderR", _cyl(0.055, 0.045, 0.58, 5), Vector3(-0.06, -0.29, 0), Vector3(0, 0, 12), Vector3.ONE],
+		["Pelvis", _cyl(0.17, 0.15, 0.2, 6), Vector3(0, 0, 0), Vector3.ZERO, Vector3(1, 1, 0.7)],
+		["Chest", _cyl(0.27, 0.18, 0.5, 6), Vector3(0, 0, 0), Vector3.ZERO, Vector3(1, 1, 0.62)],
+		["Head", _gem(0.145, 0.29), Vector3(0, 0, 0), Vector3.ZERO, Vector3.ONE],
+		["HipL", _cyl(0.1, 0.08, 0.45, 5), Vector3(0, -0.225, 0), Vector3.ZERO, Vector3.ONE],
+		["HipR", _cyl(0.1, 0.08, 0.45, 5), Vector3(0, -0.225, 0), Vector3.ZERO, Vector3.ONE],
+		["KneeL", _cyl(0.078, 0.058, 0.47, 5), Vector3(0, -0.235, 0), Vector3.ZERO, Vector3.ONE],
+		["KneeR", _cyl(0.078, 0.058, 0.47, 5), Vector3(0, -0.235, 0), Vector3.ZERO, Vector3.ONE],
+		["ShoulderL", _cyl(0.07, 0.055, 0.58, 5), Vector3(0.06, -0.29, 0), Vector3(0, 0, -12), Vector3.ONE],
+		["ShoulderR", _cyl(0.07, 0.055, 0.58, 5), Vector3(-0.06, -0.29, 0), Vector3(0, 0, 12), Vector3.ONE],
 	]
 	for p: Array in parts:
 		var part: Node3D = NeonParts.create(p[1], faction_color, 0.012, BODY_MATERIAL, null, 20.0)
