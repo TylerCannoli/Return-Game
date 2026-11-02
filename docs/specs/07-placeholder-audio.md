@@ -1,4 +1,4 @@
-# 07 — Placeholder audio (W2)
+# 07 — Placeholder audio (W2) — SUPERSEDED by 18-sound-design.md
 
 **Goal:** combat shouldn't be silent. Procedurally synthesised placeholder SFX until the real audio pass (W4). They are cheap to regenerate and easy to replace one by one.
 
