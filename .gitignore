@@ -1,0 +1,21 @@
+# Godot 4 cache / editor state (regenerated on import)
+.godot/
+
+# Export output
+/export/
+/builds/
+/android/
+*.pck
+*.exe
+*.x86_64
+*.dmg
+*.apk
+*.aab
+
+# Note: *.import and *.uid files ARE tracked; Godot needs them for stable resource IDs.
+
+# Editor/OS cruft
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini
