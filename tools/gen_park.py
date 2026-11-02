@@ -11,8 +11,9 @@ import neon_gen  # noqa: E402
 
 neon_gen.init(1010)
 from neon_gen import *  # noqa: E402,F401,F403
+import neon_props  # noqa: E402
+from neon_props import prop, tree  # noqa: E402
 
-TREE = S.ext_res("PackedScene", "res://scenes/props/tree.tscn")
 SWING = S.ext_res("PackedScene", "res://scenes/props/swing.tscn")
 CAR = S.ext_res("PackedScene", "res://scenes/props/car.tscn")
 NPC = S.ext_res("PackedScene", "res://scenes/story/npc.tscn")
@@ -39,12 +40,9 @@ floor_plane("CarPark", -16, 16, 33, 48, CREAM, SKY, y=0.006, energy=0.45, cell=2
 group("Props")
 # Playground.
 S.node("Swing", parent="Props", instance=SWING, props={"transform": xf((-12, 0, -10))})
-box("Props", "SlideLadder", (-5, 0, -15), (0.8, 2.2, 0.3), PEACH)
-box("Props", "SlideTop", (-5, 2.2, -14.4), (1.0, 0.1, 1.0), PEACH)
-# Slide: top at z -14.4 (y 2.2) down to z -11 (y 0); +X rotation lifts the -Z end.
-box("Props", "Slide", (-5, 1.1 - 0.05, -12.7), (0.8, 0.1, math.hypot(3.4, 2.2)), GOLD, rot=(math.degrees(math.atan2(2.2, 3.4)), 0, 0))
-for dx, dz, sx, sz in [(0, -2, 4.2, 0.2), (0, 2, 4.2, 0.2), (-2, 0, 0.2, 3.8), (2, 0, 0.2, 3.8)]:
-    box("Props", "Sandbox", (-18 + dx, 0, -3 + dz), (sx, 0.3, sz), PEACH)
+# Slide: ladder at the north end, chute running south (model forward turned to +Z).
+prop("Props", "slide", (-5, 0, -13.5), rot=(0, 180, 0), color=PEACH)
+prop("Props", "sandbox", (-18, 0, -3), rot=(0, 15, 0), color=PEACH)
 # Pond with a border.
 water_mat = S.sub_res("ShaderMaterial", {"shader": f'ExtResource("{WATER_SHADER}")',
                                          "shader_parameter/ripple_color": f"Color({fmt(SKY)}, 1)",
@@ -57,20 +55,17 @@ box("Props", "DuckA", (10, -0.05, -9), (0.35, 0.25, 0.5), CREAM, rot=(0, 30, 0),
 box("Props", "DuckB", (14, -0.05, -6.5), (0.35, 0.25, 0.5), CREAM, rot=(0, -50, 0), collide=False)
 # Ice-cream cart on the north path.
 CART = (4.0, 0, -18.0)
-box("Props", "Cart", (CART[0], 0.3, CART[2]), (2.2, 0.9, 1.0), CREAM, panel=0.3)
-for dx in (-0.8, 0.8):
-    box("Props", "CartWheel", (CART[0] + dx, 0, CART[2] + 0.55), (0.5, 0.5, 0.08), PEACH, collide=False)
-box("Props", "UmbrellaPole", (CART[0], 1.2, CART[2]), (0.06, 1.6, 0.06), CREAM, collide=False)
-for k in range(8):
-    a = k * 45
-    box("Props", "Umbrella", (CART[0] + 0.55 * math.sin(math.radians(a)), 2.75, CART[2] + 0.55 * math.cos(math.radians(a))),
-        (0.7, 0.04, 1.3), PEACH if k % 2 else CREAM, rot=(-18, a, 0), collide=False)
-box("Props", "CartSign", (CART[0], 1.25, CART[2] + 0.52), (0.6, 0.35, 0.03), hexc("ff8fb8"), glow=True, collide=False)
+# Serving side (model front) faces the path to the south; the vendor stands behind.
+prop("Props", "icecream_cart", CART, rot=(0, 180, 0), color=CREAM, glow=hexc("ff8fb8"))
+prop("Props", "park_bin", (CART[0] + 2.4, 0, CART[2] + 0.4), color=GOLD)
 S.node("Vendor", parent="Props", instance=NPC, props={"transform": xf((CART[0], 0, CART[2] - 1.0)), "color": f"Color({fmt(LAVENDER)}, 1)"})
 # Benches with families along the paths.
 for x, z, yaw, colors in [(-26, -8, 90, [PEACH, MINT]), (-26, 8, 90, [LAVENDER]), (26, 4, -90, [GOLD, SKY]),
                           (8, 26, 180, [MINT, PEACH]), (-10, -26, 0, [SKY])]:
-    box("Props", "Bench", (x, 0, z), (2.2, 0.45, 0.7), GOLD, rot=(0, yaw, 0))
+    # Bench front faces the sitters' way (yaw + 180), a bin at one end.
+    prop("Props", "bench", (x, 0, z), rot=(0, yaw + 180, 0), color=GOLD)
+    bx, bz = 1.5 * math.cos(math.radians(yaw)), -1.5 * math.sin(math.radians(yaw))
+    prop("Props", "park_bin", (x + bx, 0, z + bz), color=MINT, visible_range=70)
     for i, col in enumerate(colors):
         off = (i - (len(colors) - 1) / 2) * 0.8
         ox, oz = off * math.cos(math.radians(yaw)), -off * math.sin(math.radians(yaw))
@@ -81,8 +76,14 @@ for x, z, col in [(-20, 12, PEACH), (18, -18, MINT), (24, 14, LAVENDER), (-6, 27
                                                        "color": f"Color({fmt(col)}, 1)", "child": "true"})
 # Lamp posts along the loop.
 for x, z in [(-22, -22), (22, -22), (-22, 22), (22, 22), (0, -22), (0, 22), (-22, 0), (22, 0)]:
-    box("Props", "LampPost", (x + 2.4, 0, z + 2.4), (0.14, 3.6, 0.14), CREAM, collide=False)
-    box("Props", "Lamp", (x + 2.4, 3.6, z + 2.4), (0.4, 0.3, 0.4), GOLD, glow=True, collide=False)
+    prop("Props", "lamp_post", (x + 2.4, 0, z + 2.4), rot=(0, 45, 0), color=CREAM, glow=GOLD, collide=False)
+# Picnic lawn (south-east quadrant) and some street furniture by the car park.
+for x, z, yaw in [(11, 9, 10), (15.5, 13, -20), (10, 15, 35)]:
+    prop("Props", "picnic_table", (x, 0, z), rot=(0, yaw, 0), color=PEACH)
+prop("Props", "bike_rack", (4.2, 0, 29), rot=(0, 90, 0), color=SKY)
+prop("Props", "street_sign", (-2.6, 0, 32.4), rot=(0, 30, 0), color=CREAM)
+prop("Props", "hydrant", (17.5, 0, 32.5), color=PEACH)
+prop("Props", "street_bin", (-3.2, 0, 26), rot=(0, 90, 0), color=SKY)
 # Hedge boundary (gap to the south for the car park exit).
 for name, pos, size in [("HedgeN", (0, 0, -48), (96, 1.2, 1.2)), ("HedgeW", (-48, 0, 0), (1.2, 1.2, 96)),
                         ("HedgeE", (48, 0, 0), (1.2, 1.2, 96)), ("HedgeSW", (-29, 0, 50), (38, 1.2, 1.2)),
@@ -106,6 +107,8 @@ def clear(x, z):
         return False  # car park
     if -8 < x < 4 and 4 < z < 18:
         return False  # start
+    if 6 < x < 19 and 5 < z < 19:
+        return False  # picnic lawn
     return True
 
 
@@ -113,11 +116,10 @@ placed = 0
 while placed < 46:
     x, z = rng.uniform(-45, 45), rng.uniform(-45, 47)
     if clear(x, z):
-        h = rng.uniform(4.0, 7.5)
-        S.node("Tree", parent="Trees", instance=TREE, props={
-            "transform": xf((x, 0, z), (0, rng.uniform(0, 360), 0)), "height": round(h, 2),
-            "canopy_color": f"Color({fmt(rng.choice([MINT, MINT, hexc('9df2a8'), hexc('ffd38a')]))}, 1)",
-            "tiers": rng.choice([2, 2, 3])})
+        species = rng.choice(["round", "round", "pine", "poplar"])
+        h = {"round": rng.uniform(4.5, 6.5), "pine": rng.uniform(5.0, 7.5), "poplar": rng.uniform(6.0, 8.5)}[species]
+        tree("Trees", species, (x, 0, z), height=h, yaw=rng.uniform(0, 360),
+             color=rng.choice([MINT, MINT, hexc('9df2a8'), hexc('ffd38a')]))
         placed += 1
 
 # Car park: the family car (faces north, driver door on the west side) + parked cars.
@@ -137,4 +139,4 @@ S.node("StaticBatcher", parent=".", instance=BATCH)
 
 Path("scenes/story").mkdir(parents=True, exist_ok=True)
 S.write("scenes/story/park_level.tscn")
-print(f"wrote scenes/story/park_level.tscn: {COUNT['boxes']} boxes")
+print(f"wrote scenes/story/park_level.tscn: {COUNT['boxes']} boxes, {neon_props.COUNT['props']} props")

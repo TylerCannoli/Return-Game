@@ -1,43 +1,44 @@
+@tool
 class_name NeonTree
-extends StaticBody3D
-## Faceted low-poly tree: trunk + stacked cone canopies, neon edges.
+extends NeonProp
+## Faceted low-poly tree from the prop library (tree_pine / tree_round / tree_poplar),
+## scaled uniformly to [member height]. Trunk-only collision. See docs/specs/16-props.md.
 
-@export var height: float = 5.0
-@export var canopy_color: Color = Color(0.5, 0.89, 0.77)
-@export var trunk_color: Color = Color(1.0, 0.78, 0.38)
-@export var tiers: int = 2
+const SPECIES: PackedStringArray = ["pine", "round", "poplar"]
 
-
-
-func _ready() -> void:
-	var trunk_h: float = height * 0.35
-	_add(_cone(0.14, 0.22, trunk_h, 5), Vector3(0, trunk_h * 0.5, 0), trunk_color)
-	for i: int in tiers:
-		var r: float = height * (0.32 - i * 0.07)
-		var h: float = height * (0.42 - i * 0.06)
-		var y: float = trunk_h * 0.8 + i * h * 0.55 + h * 0.5
-		_add(_cone(0.0, r, h, 6), Vector3(0, y, 0), canopy_color, deg_to_rad(randf() * 60.0))
-	var shape: CollisionShape3D = CollisionShape3D.new()
-	var cyl: CylinderShape3D = CylinderShape3D.new()
-	cyl.radius = 0.3
-	cyl.height = trunk_h
-	shape.shape = cyl
-	shape.position.y = trunk_h * 0.5
-	add_child(shape)
+## "auto" picks a species from the tree's position (stable variety for old generators).
+@export_enum("auto", "pine", "round", "poplar") var species: String = "auto":
+	set(value):
+		species = value
+		_rebuild()
+@export var height: float = 5.0:
+	set(value):
+		height = maxf(value, 0.5)
+		_rebuild()
+@export var canopy_color: Color = Color(0.5, 0.89, 0.77):
+	set(value):
+		canopy_color = value
+		line_color = value
 
 
-func _add(mesh: ArrayMesh, pos: Vector3, color: Color, yaw: float = 0.0) -> void:
-	var part: Node3D = NeonParts.create(mesh, color, 0.02, null, null, 25.0)
-	part.position = pos
-	part.rotation.y = yaw
-	add_child(part)
+func _init() -> void:
+	prop = "tree_pine"
+	line_color = canopy_color
 
 
-static func _cone(top: float, bottom: float, h: float, seg: int) -> ArrayMesh:
-	var m: CylinderMesh = CylinderMesh.new()
-	m.top_radius = top
-	m.bottom_radius = bottom
-	m.height = h
-	m.radial_segments = seg
-	m.rings = 1
-	return NeonParts.flatten(m)
+func _rebuild() -> void:
+	if not is_node_ready():
+		return
+	var sp: String = species
+	if sp not in SPECIES:
+		var h: int = absi(int(position.x * 7.0) * 31 + int(position.z * 7.0) * 17)
+		sp = SPECIES[h % SPECIES.size()]
+	if prop != "tree_" + sp:
+		prop = "tree_" + sp  # the setter calls _rebuild again with the right model
+		return
+	var aabb: AABB = get_aabb()
+	if aabb.size.y > 0.0:
+		var s: float = height / aabb.size.y
+		if not is_equal_approx(scale.x, s):
+			scale = Vector3.ONE * s
+	super()

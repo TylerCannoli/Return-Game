@@ -1,0 +1,667 @@
+{
+ "props": [
+  {
+   "name": "market_stall",
+   "category": "market",
+   "size": [
+    3.54,
+    2.325,
+    3.095
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 480
+  },
+  {
+   "name": "produce_crate",
+   "category": "market",
+   "size": [
+    0.62,
+    0.447,
+    0.387
+   ],
+   "min_z": 0.0,
+   "glow": false,
+   "collision": 1,
+   "tris": 612
+  },
+  {
+   "name": "produce_pile",
+   "category": "market",
+   "size": [
+    0.9,
+    0.65,
+    1.03
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 632
+  },
+  {
+   "name": "produce_melons",
+   "category": "market",
+   "size": [
+    0.72,
+    0.52,
+    0.553
+   ],
+   "min_z": 0.0,
+   "glow": false,
+   "collision": 1,
+   "tris": 264
+  },
+  {
+   "name": "lantern",
+   "category": "market",
+   "size": [
+    0.382,
+    0.331,
+    1.05
+   ],
+   "min_z": -1.05,
+   "glow": true,
+   "collision": "none",
+   "tris": 136
+  },
+  {
+   "name": "string_lights",
+   "category": "market",
+   "size": [
+    4.003,
+    0.088,
+    0.466
+   ],
+   "min_z": -0.46,
+   "glow": true,
+   "collision": "none",
+   "tris": 560
+  },
+  {
+   "name": "torii_gate",
+   "category": "market",
+   "size": [
+    8.704,
+    0.76,
+    5.851
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 2,
+   "tris": 220
+  },
+  {
+   "name": "noodle_cart",
+   "category": "market",
+   "size": [
+    2.369,
+    1.338,
+    2.396
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 668
+  },
+  {
+   "name": "office_desk",
+   "category": "office",
+   "size": [
+    1.6,
+    0.8,
+    1.24
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 236
+  },
+  {
+   "name": "office_chair",
+   "category": "office",
+   "size": [
+    0.623,
+    0.678,
+    1.206
+   ],
+   "min_z": 0.0,
+   "glow": false,
+   "collision": 1,
+   "tris": 296
+  },
+  {
+   "name": "cubicle_partition",
+   "category": "office",
+   "size": [
+    1.66,
+    0.45,
+    1.3
+   ],
+   "min_z": 0.0,
+   "glow": false,
+   "collision": 1,
+   "tris": 116
+  },
+  {
+   "name": "filing_cabinet",
+   "category": "office",
+   "size": [
+    0.47,
+    0.655,
+    1.32
+   ],
+   "min_z": 0.0,
+   "glow": false,
+   "collision": 1,
+   "tris": 156
+  },
+  {
+   "name": "water_cooler",
+   "category": "office",
+   "size": [
+    0.32,
+    0.33,
+    1.47
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 260
+  },
+  {
+   "name": "printer",
+   "category": "office",
+   "size": [
+    0.6,
+    0.59,
+    0.971
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 192
+  },
+  {
+   "name": "potted_plant",
+   "category": "office",
+   "size": [
+    0.779,
+    0.713,
+    0.998
+   ],
+   "min_z": 0.0,
+   "glow": false,
+   "collision": 1,
+   "tris": 192
+  },
+  {
+   "name": "sofa",
+   "category": "hotel",
+   "size": [
+    2.2,
+    0.86,
+    0.87
+   ],
+   "min_z": 0.0,
+   "glow": false,
+   "collision": 1,
+   "tris": 200
+  },
+  {
+   "name": "armchair",
+   "category": "hotel",
+   "size": [
+    0.98,
+    0.86,
+    0.87
+   ],
+   "min_z": 0.0,
+   "glow": false,
+   "collision": 1,
+   "tris": 152
+  },
+  {
+   "name": "coffee_table",
+   "category": "hotel",
+   "size": [
+    1.2,
+    0.65,
+    0.58
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 96
+  },
+  {
+   "name": "reception_desk",
+   "category": "hotel",
+   "size": [
+    4.06,
+    0.975,
+    1.18
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 144
+  },
+  {
+   "name": "pendant_lamp",
+   "category": "hotel",
+   "size": [
+    0.2,
+    0.2,
+    1.76
+   ],
+   "min_z": -1.76,
+   "glow": true,
+   "collision": "none",
+   "tris": 56
+  },
+  {
+   "name": "planter",
+   "category": "hotel",
+   "size": [
+    1.819,
+    1.305,
+    1.857
+   ],
+   "min_z": 0.0,
+   "glow": false,
+   "collision": 1,
+   "tris": 204
+  },
+  {
+   "name": "server_rack",
+   "category": "server",
+   "size": [
+    0.6,
+    1.07,
+    2.04
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 508
+  },
+  {
+   "name": "cable_tray",
+   "category": "server",
+   "size": [
+    3.0,
+    0.6,
+    0.58
+   ],
+   "min_z": -0.58,
+   "glow": false,
+   "collision": "none",
+   "tris": 376
+  },
+  {
+   "name": "speaker_stack",
+   "category": "club",
+   "size": [
+    1.2,
+    0.82,
+    2.07
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 676
+  },
+  {
+   "name": "dj_booth",
+   "category": "club",
+   "size": [
+    2.5,
+    1.02,
+    1.156
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 336
+  },
+  {
+   "name": "bar_counter",
+   "category": "club",
+   "size": [
+    3.1,
+    0.98,
+    1.09
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 148
+  },
+  {
+   "name": "bar_stool",
+   "category": "club",
+   "size": [
+    0.44,
+    0.44,
+    0.79
+   ],
+   "min_z": 0.0,
+   "glow": false,
+   "collision": 1,
+   "tris": 240
+  },
+  {
+   "name": "bottle_shelf",
+   "category": "club",
+   "size": [
+    2.04,
+    0.445,
+    2.2
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 2940
+  },
+  {
+   "name": "bollard",
+   "category": "docks",
+   "size": [
+    0.64,
+    0.64,
+    0.62
+   ],
+   "min_z": 0.0,
+   "glow": false,
+   "collision": 1,
+   "tris": 112
+  },
+  {
+   "name": "crate_stack",
+   "category": "docks",
+   "size": [
+    2.3,
+    1.115,
+    1.8
+   ],
+   "min_z": -0.0,
+   "glow": false,
+   "collision": 3,
+   "tris": 540
+  },
+  {
+   "name": "shipping_container",
+   "category": "docks",
+   "size": [
+    2.46,
+    6.145,
+    2.59
+   ],
+   "min_z": 0.0,
+   "glow": false,
+   "collision": 1,
+   "tris": 1100
+  },
+  {
+   "name": "small_boat",
+   "category": "docks",
+   "size": [
+    2.453,
+    6.645,
+    2.16
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 2,
+   "tris": 544
+  },
+  {
+   "name": "gantry_crane",
+   "category": "docks",
+   "size": [
+    17.18,
+    5.6,
+    16.9
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 2,
+   "tris": 1388
+  },
+  {
+   "name": "tree_pine",
+   "category": "park",
+   "size": [
+    3.245,
+    3.14,
+    5.903
+   ],
+   "min_z": -0.003,
+   "glow": false,
+   "collision": 1,
+   "tris": 138
+  },
+  {
+   "name": "tree_round",
+   "category": "park",
+   "size": [
+    3.836,
+    3.241,
+    5.444
+   ],
+   "min_z": -0.006,
+   "glow": false,
+   "collision": 1,
+   "tris": 194
+  },
+  {
+   "name": "tree_poplar",
+   "category": "park",
+   "size": [
+    2.165,
+    1.982,
+    7.003
+   ],
+   "min_z": -0.003,
+   "glow": false,
+   "collision": 1,
+   "tris": 94
+  },
+  {
+   "name": "bench",
+   "category": "park",
+   "size": [
+    1.8,
+    0.61,
+    0.87
+   ],
+   "min_z": 0.0,
+   "glow": false,
+   "collision": 2,
+   "tris": 188
+  },
+  {
+   "name": "lamp_post",
+   "category": "park",
+   "size": [
+    0.481,
+    0.481,
+    4.39
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 260
+  },
+  {
+   "name": "icecream_cart",
+   "category": "park",
+   "size": [
+    2.527,
+    2.31,
+    2.953
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 442
+  },
+  {
+   "name": "swing_frame",
+   "category": "park",
+   "size": [
+    3.2,
+    2.06,
+    2.705
+   ],
+   "min_z": -0.015,
+   "glow": false,
+   "collision": 2,
+   "tris": 172
+  },
+  {
+   "name": "swing_seat",
+   "category": "park",
+   "size": [
+    0.53,
+    0.2,
+    2.093
+   ],
+   "min_z": -2.093,
+   "glow": false,
+   "collision": "none",
+   "tris": 324
+  },
+  {
+   "name": "slide",
+   "category": "park",
+   "size": [
+    1.08,
+    5.058,
+    2.611
+   ],
+   "min_z": -0.011,
+   "glow": false,
+   "collision": 2,
+   "tris": 324
+  },
+  {
+   "name": "sandbox",
+   "category": "park",
+   "size": [
+    3.0,
+    3.0,
+    0.35
+   ],
+   "min_z": 0.0,
+   "glow": false,
+   "collision": 4,
+   "tris": 252
+  },
+  {
+   "name": "park_bin",
+   "category": "park",
+   "size": [
+    0.514,
+    0.54,
+    0.94
+   ],
+   "min_z": 0.0,
+   "glow": false,
+   "collision": 1,
+   "tris": 216
+  },
+  {
+   "name": "picnic_table",
+   "category": "park",
+   "size": [
+    1.8,
+    1.7,
+    0.789
+   ],
+   "min_z": -0.019,
+   "glow": false,
+   "collision": 3,
+   "tris": 204
+  },
+  {
+   "name": "street_bin",
+   "category": "street",
+   "size": [
+    0.54,
+    0.44,
+    1.01
+   ],
+   "min_z": 0.0,
+   "glow": false,
+   "collision": 1,
+   "tris": 80
+  },
+  {
+   "name": "hydrant",
+   "category": "street",
+   "size": [
+    0.47,
+    0.405,
+    0.8
+   ],
+   "min_z": 0.0,
+   "glow": false,
+   "collision": 1,
+   "tris": 236
+  },
+  {
+   "name": "vending_machine",
+   "category": "street",
+   "size": [
+    0.9,
+    0.82,
+    1.94
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 576
+  },
+  {
+   "name": "street_sign",
+   "category": "street",
+   "size": [
+    0.994,
+    0.865,
+    3.05
+   ],
+   "min_z": 0.0,
+   "glow": false,
+   "collision": 1,
+   "tris": 168
+  },
+  {
+   "name": "bike_rack",
+   "category": "street",
+   "size": [
+    1.8,
+    0.76,
+    0.785
+   ],
+   "min_z": 0.0,
+   "glow": false,
+   "collision": 3,
+   "tris": 324
+  },
+  {
+   "name": "traffic_cone",
+   "category": "street",
+   "size": [
+    0.38,
+    0.38,
+    0.695
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 40
+  }
+ ]
+}
