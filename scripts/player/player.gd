@@ -28,6 +28,11 @@ extends CharacterBody3D
 @export var eye_below_top: float = 0.15
 @export var crouch_transition_speed: float = 10.0
 
+@export_group("Health")
+@export var max_health: float = 100.0
+@export var regen_delay: float = 4.0  ## Seconds without damage before regen starts.
+@export var regen_rate: float = 12.0  ## Health per second.
+
 @export_group("Camera")
 @export var base_fov: float = 80.0
 @export var sprint_fov_bonus: float = 8.0
@@ -41,6 +46,9 @@ var _is_sprinting: bool = false
 var _height: float = 1.8
 ## Velocity in player time (m per player-second). Engine `velocity` is derived from it.
 var _velocity_p: Vector3 = Vector3.ZERO
+var health: float = 100.0
+var _since_damage: float = 999.0
+var _dead: bool = false
 
 @onready var _head: Node3D = %Head
 @onready var _camera: Camera3D = %Camera
@@ -49,6 +57,9 @@ var _velocity_p: Vector3 = Vector3.ZERO
 
 
 func _ready() -> void:
+	add_to_group("player")
+	health = max_health
+	GameEvents.player_health_changed.emit.call_deferred(health, max_health)
 	_height = stand_height
 	_apply_height()
 	_camera.fov = base_fov
@@ -116,7 +127,35 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_velocity_p = velocity / time_factor
 
-	_update_fov(delta / maxf(Engine.time_scale, 0.001))
+	var real_delta: float = delta / maxf(Engine.time_scale, 0.001)
+	_update_fov(real_delta)
+	_update_health(real_delta)
+
+
+## Called by enemy bullets. Health regenerates after [member regen_delay].
+func take_damage(amount: float, from_position: Vector3) -> void:
+	if _dead:
+		return
+	health = maxf(health - amount, 0.0)
+	_since_damage = 0.0
+	GameEvents.player_damaged.emit(amount, from_position)
+	GameEvents.player_health_changed.emit(health, max_health)
+	if health <= 0.0:
+		_dead = true
+		GameEvents.player_died.emit()
+
+
+func is_dead() -> bool:
+	return _dead
+
+
+func _update_health(real_delta: float) -> void:
+	if _dead:
+		return
+	_since_damage += real_delta
+	if _since_damage >= regen_delay and health < max_health:
+		health = minf(health + regen_rate * real_delta, max_health)
+		GameEvents.player_health_changed.emit(health, max_health)
 
 
 func _current_speed() -> float:

@@ -3,7 +3,8 @@ extends SceneTree
 ## Needs a real GPU, so run it with the Windows build, e.g. from WSL:
 ##   godot.exe --path <win project path> --resolution 1920x1080 -s res://tools/capture_screenshot.gd -- <win out.png> [frames] [surge]
 ## Extra args after [frames]: "surge" holds Surge for the second half of the frames;
-## "fire" fires the pistol 3 frames before the capture.
+## "fire" fires the pistol 3 frames before the capture;
+## "kill" headshots the nearest enemy 30 frames before the capture (shatter shot).
 
 func _initialize() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
@@ -14,9 +15,15 @@ func _initialize() -> void:
 	current_scene = scene
 	var hold_surge: bool = args.has("surge")
 	var fire: bool = args.has("fire")
+	var kill: bool = args.has("kill")
 	for i: int in frames:
 		if hold_surge and i == frames / 2:
 			Input.action_press("surge")
+		if kill and i == frames - 30:
+			var g: Node = scene.find_child("Grunt1", true, false)
+			if g != null:
+				var head: Node = g.get_node("HeadHitbox")
+				head.call("hit", 100.0, g.global_position + Vector3.UP * 1.7, Vector3(0.3, 0.1, -1.0))
 		if fire and i == frames - 3:
 			var pistol: Node = scene.find_child("Pistol", true, false)
 			if pistol != null:

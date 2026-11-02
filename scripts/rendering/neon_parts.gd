@@ -37,3 +37,12 @@ static func set_param_recursive(node: Node, param: StringName, value: Variant) -
 		(node as GeometryInstance3D).set_instance_shader_parameter(param, value)
 	for child: Node in node.get_children():
 		set_param_recursive(child, param, value)
+
+
+## Returns a copy of [param mesh] with flat (per-face) normals: the faceted look.
+static func flatten(mesh: Mesh) -> ArrayMesh:
+	var st: SurfaceTool = SurfaceTool.new()
+	st.create_from(mesh, 0)
+	st.deindex()
+	st.generate_normals()
+	return st.commit()

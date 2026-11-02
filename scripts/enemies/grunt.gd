@@ -1,0 +1,330 @@
+class_name Grunt
+extends CharacterBody3D
+## Grunt enemy: faceted glass mannequin with a pistol. Repositions, aims with a
+## visible telegraph, fires dodgeable tracer bullets. Everything runs in world
+## time, so Surge slows it. See docs/specs/05-enemies.md.
+
+signal died(grunt: Grunt)
+
+const BULLET_SCENE: PackedScene = preload("res://scenes/combat/enemy_bullet.tscn")
+const SPARKS_SCENE: PackedScene = preload("res://scenes/combat/impact_sparks.tscn")
+const BODY_MATERIAL: Material = preload("res://assets/materials/neon_enemy.tres")
+const LOS_MASK: int = 1  # world
+const EYE_HEIGHT: float = 1.65
+
+enum State { REPOSITION, AIM, COOLDOWN }
+
+@export var faction_color: Color = Color(1.0, 0.35, 0.1)
+@export var max_health: float = 60.0
+
+@export_group("Movement")
+@export var move_speed: float = 3.2
+@export var turn_speed: float = 8.0
+@export var preferred_range: Vector2 = Vector2(7.0, 14.0)
+@export var reposition_timeout: float = 4.0
+
+@export_group("Combat")
+@export var telegraph_time: float = 0.55
+@export var cooldown_range: Vector2 = Vector2(0.9, 1.6)
+@export var shots_before_move: Vector2i = Vector2i(2, 3)
+@export var aim_error_deg: float = 3.5
+@export var bullet_damage: float = 10.0
+@export var bullet_speed: float = 20.0
+
+var health: float = 60.0
+var state: State = State.REPOSITION
+
+var _state_time: float = 0.0
+var _shots_left: int = 0
+var _cooldown: float = 0.0
+var _target: Node3D = null
+var _flash: float = 0.0
+var _flinch: Vector3 = Vector3.ZERO
+var _walk_phase: float = 0.0
+var _telegraph: float = 0.0
+var _dead: bool = false
+var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+
+var _visual: Node3D
+var _pivots: Dictionary = {}  # name -> Node3D
+var _gun: Node3D
+var _muzzle: Marker3D
+
+@onready var _agent: NavigationAgent3D = %Agent
+
+
+func _ready() -> void:
+	health = max_health
+	collision_layer = 1 << 2  # enemies
+	collision_mask = (1 << 0) | (1 << 1) | (1 << 2)  # world, player, enemies
+	_build_visual()
+	_shots_left = randi_range(shots_before_move.x, shots_before_move.y)
+	_enter(State.REPOSITION)
+
+
+func _physics_process(delta: float) -> void:
+	if _dead:
+		return
+	if _target == null or not is_instance_valid(_target):
+		_target = get_tree().get_first_node_in_group("player") as Node3D
+	if not is_on_floor():
+		velocity.y -= _gravity * delta
+	_state_time += delta
+
+	var desired: Vector3 = Vector3.ZERO
+	match state:
+		State.REPOSITION:
+			desired = _tick_reposition()
+		State.AIM:
+			_tick_aim(delta)
+		State.COOLDOWN:
+			_tick_cooldown(delta)
+
+	var horizontal: Vector3 = Vector3(velocity.x, 0.0, velocity.z).move_toward(desired, 20.0 * delta)
+	velocity.x = horizontal.x
+	velocity.z = horizontal.z
+	move_and_slide()
+
+	_update_facing(delta, horizontal)
+	_animate(delta, horizontal.length())
+
+
+# --- Damage -----------------------------------------------------------------
+
+## Applies damage. Returns true if this hit killed the grunt.
+func take_hit(damage: float, point: Vector3, direction: Vector3, _is_head: bool) -> bool:
+	if _dead:
+		return false
+	health -= damage
+	_flash = 1.0
+	_flinch = direction.normalized() * 0.25
+	if health <= 0.0:
+		_die(point, direction)
+		return true
+	# Getting shot interrupts a telegraph half the time: keeps fights lively.
+	if state == State.AIM and randf() < 0.5:
+		_enter(State.COOLDOWN)
+	return false
+
+
+func _die(point: Vector3, direction: Vector3) -> void:
+	_dead = true
+	var parent: Node = get_parent()
+	Shatter.spawn(parent, _visual, faction_color, point, direction)
+	var sparks: ImpactSparks = SPARKS_SCENE.instantiate()
+	parent.add_child(sparks)
+	sparks.amount = 40
+	sparks.setup(point, -direction.normalized(), faction_color * 1.5)
+	GameEvents.enemy_killed.emit(self)
+	Surge.add_kill()
+	died.emit(self)
+	queue_free()
+
+
+func is_dead() -> bool:
+	return _dead
+
+
+# --- AI ---------------------------------------------------------------------
+
+func _enter(new_state: State) -> void:
+	state = new_state
+	_state_time = 0.0
+	_telegraph = 0.0
+	match new_state:
+		State.REPOSITION:
+			_agent.target_position = _pick_position()
+		State.COOLDOWN:
+			_cooldown = randf_range(cooldown_range.x, cooldown_range.y)
+
+
+func _tick_reposition() -> Vector3:
+	if _agent.is_navigation_finished() or _state_time > reposition_timeout:
+		_enter(State.AIM if _has_los() else State.REPOSITION)
+		return Vector3.ZERO
+	var next: Vector3 = _agent.get_next_path_position()
+	var dir: Vector3 = next - global_position
+	dir.y = 0.0
+	if dir.length() < 0.05:
+		return Vector3.ZERO
+	return dir.normalized() * move_speed
+
+
+func _tick_aim(_delta: float) -> void:
+	_telegraph = clampf(_state_time / telegraph_time, 0.0, 1.0)
+	if _state_time >= telegraph_time:
+		if _has_los():
+			_fire()
+			_shots_left -= 1
+			_enter(State.COOLDOWN)
+		else:
+			_enter(State.REPOSITION)
+
+
+func _tick_cooldown(_delta: float) -> void:
+	if _state_time < _cooldown:
+		return
+	if _shots_left > 0 and _has_los():
+		_enter(State.AIM)
+	else:
+		_shots_left = randi_range(shots_before_move.x, shots_before_move.y)
+		_enter(State.REPOSITION)
+
+
+func _pick_position() -> Vector3:
+	if _target == null:
+		return global_position
+	var map: RID = get_world_3d().navigation_map
+	var best: Vector3 = global_position
+	for i: int in 12:
+		var angle: float = randf() * TAU
+		var dist: float = randf_range(preferred_range.x, preferred_range.y)
+		var candidate: Vector3 = _target.global_position + Vector3(cos(angle), 0.0, sin(angle)) * dist
+		candidate = NavigationServer3D.map_get_closest_point(map, candidate)
+		if _los_between(candidate + Vector3.UP * EYE_HEIGHT, _target_eye()):
+			return candidate
+		best = candidate
+	return best
+
+
+func _fire() -> void:
+	var from: Vector3 = _muzzle.global_position
+	var to: Vector3 = _target_eye() + Vector3.DOWN * 0.25
+	var dir: Vector3 = (to - from).normalized()
+	var err: float = deg_to_rad(aim_error_deg)
+	dir = dir.rotated(Vector3.UP, randf_range(-err, err))
+	dir = dir.rotated(dir.cross(Vector3.UP).normalized(), randf_range(-err, err) * 0.5)
+	var bullet: EnemyBullet = BULLET_SCENE.instantiate()
+	get_parent().add_child(bullet)
+	bullet.launch(from, dir, bullet_speed, bullet_damage, faction_color)
+
+
+func _has_los() -> bool:
+	if _target == null:
+		return false
+	return _los_between(global_position + Vector3.UP * EYE_HEIGHT, _target_eye())
+
+
+func _los_between(a: Vector3, b: Vector3) -> bool:
+	var q: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(a, b, LOS_MASK)
+	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
+func _target_eye() -> Vector3:
+	return _target.global_position + Vector3.UP * 1.5 if _target != null else global_position
+
+
+# --- Presentation -------------------------------------------------------------
+
+func _update_facing(delta: float, horizontal: Vector3) -> void:
+	var look_dir: Vector3 = Vector3.ZERO
+	if state != State.REPOSITION and _target != null:
+		look_dir = _target.global_position - global_position
+	elif horizontal.length() > 0.3:
+		look_dir = horizontal
+	look_dir.y = 0.0
+	if look_dir.length() < 0.01:
+		return
+	var yaw: float = atan2(-look_dir.x, -look_dir.z)
+	rotation.y = lerp_angle(rotation.y, yaw, 1.0 - exp(-turn_speed * delta))
+
+
+func _animate(delta: float, speed: float) -> void:
+	var stride: float = clampf(speed / move_speed, 0.0, 1.0)
+	_walk_phase += speed * delta * 2.4
+	var swing: float = sin(_walk_phase) * deg_to_rad(32.0) * stride
+	_pivots["HipL"].rotation.x = swing
+	_pivots["HipR"].rotation.x = -swing
+	# Knees bend backward (negative X).
+	_pivots["KneeL"].rotation.x = -maxf(0.0, -sin(_walk_phase)) * deg_to_rad(40.0) * stride
+	_pivots["KneeR"].rotation.x = -maxf(0.0, sin(_walk_phase)) * deg_to_rad(40.0) * stride
+
+	# Arms: raised to aim while aiming/cooling down, lowered while moving.
+	var aim_pitch: float = 0.0
+	if _target != null:
+		var to_t: Vector3 = _target_eye() - (global_position + Vector3.UP * 1.45)
+		aim_pitch = atan2(to_t.y, Vector2(to_t.x, to_t.z).length())
+	var raised: float = 1.0 if state != State.REPOSITION else 0.35
+	# Arms hang along -Y; +X rotation swings them forward (-Z). 90 deg = level.
+	var arm_x: float = lerpf(deg_to_rad(20.0), deg_to_rad(90.0) + aim_pitch, raised)
+	for arm: String in ["ShoulderL", "ShoulderR"]:
+		var p: Node3D = _pivots[arm]
+		p.rotation.x = lerp_angle(p.rotation.x, arm_x, 1.0 - exp(-12.0 * delta))
+
+	# Hit flash, flinch, telegraph glow.
+	_flash = maxf(_flash - delta / 0.12, 0.0)
+	_flinch = _flinch.move_toward(Vector3.ZERO, delta * 2.0)
+	_visual.position = global_basis.inverse() * _flinch * 0.4
+	NeonParts.set_param_recursive(_visual, "flash", _flash)
+	NeonParts.set_param_recursive(_gun, "line_color", faction_color.lerp(Color.WHITE, _telegraph) * (1.0 + _telegraph * 3.0))
+
+
+func _build_visual() -> void:
+	_visual = Node3D.new()
+	_visual.name = "Visual"
+	add_child(_visual)
+	# Pivots: name, parent, position (relative to parent)
+	var pivots: Array = [
+		["Pelvis", "", Vector3(0, 0.98, 0)],
+		["HipL", "Pelvis", Vector3(-0.1, -0.04, 0)],
+		["HipR", "Pelvis", Vector3(0.1, -0.04, 0)],
+		["KneeL", "HipL", Vector3(0, -0.45, 0)],
+		["KneeR", "HipR", Vector3(0, -0.45, 0)],
+		["Chest", "Pelvis", Vector3(0, 0.34, 0)],
+		["ShoulderL", "Chest", Vector3(-0.23, 0.18, 0)],
+		["ShoulderR", "Chest", Vector3(0.23, 0.18, 0)],
+		["Head", "Chest", Vector3(0, 0.42, 0)],
+	]
+	for p: Array in pivots:
+		var n: Node3D = Node3D.new()
+		n.name = p[0]
+		n.position = p[2]
+		var parent: Node3D = _visual if p[1] == "" else _pivots[p[1]]
+		parent.add_child(n)
+		_pivots[p[0]] = n
+	# Parts: pivot, mesh, offset from pivot, rotation(deg), scale
+	var parts: Array = [
+		["Pelvis", _cyl(0.15, 0.13, 0.18, 6), Vector3(0, 0, 0), Vector3.ZERO, Vector3(1, 1, 0.7)],
+		["Chest", _cyl(0.24, 0.16, 0.5, 6), Vector3(0, 0, 0), Vector3.ZERO, Vector3(1, 1, 0.62)],
+		["Head", _gem(0.13, 0.27), Vector3(0, 0, 0), Vector3.ZERO, Vector3.ONE],
+		["HipL", _cyl(0.08, 0.065, 0.45, 5), Vector3(0, -0.225, 0), Vector3.ZERO, Vector3.ONE],
+		["HipR", _cyl(0.08, 0.065, 0.45, 5), Vector3(0, -0.225, 0), Vector3.ZERO, Vector3.ONE],
+		["KneeL", _cyl(0.06, 0.045, 0.47, 5), Vector3(0, -0.235, 0), Vector3.ZERO, Vector3.ONE],
+		["KneeR", _cyl(0.06, 0.045, 0.47, 5), Vector3(0, -0.235, 0), Vector3.ZERO, Vector3.ONE],
+		["ShoulderL", _cyl(0.055, 0.045, 0.58, 5), Vector3(0.06, -0.29, 0), Vector3(0, 0, -12), Vector3.ONE],
+		["ShoulderR", _cyl(0.055, 0.045, 0.58, 5), Vector3(-0.06, -0.29, 0), Vector3(0, 0, 12), Vector3.ONE],
+	]
+	for p: Array in parts:
+		var part: Node3D = NeonParts.create(p[1], faction_color, 0.012, BODY_MATERIAL, null, 20.0)
+		part.position = p[2]
+		part.rotation_degrees = p[3]
+		part.scale = p[4]
+		(_pivots[p[0]] as Node3D).add_child(part)
+	# Gun held at the end of the right arm.
+	var gun_box: BoxMesh = BoxMesh.new()
+	gun_box.size = Vector3(0.05, 0.22, 0.09)
+	_gun = NeonParts.create(gun_box, faction_color, 0.01)
+	_gun.position = Vector3(-0.1, -0.62, -0.03)
+	_pivots["ShoulderR"].add_child(_gun)
+	_muzzle = Marker3D.new()
+	_muzzle.position = Vector3(0, -0.13, 0)
+	_gun.add_child(_muzzle)
+
+
+static func _cyl(top: float, bottom: float, height: float, segments: int) -> ArrayMesh:
+	var m: CylinderMesh = CylinderMesh.new()
+	m.top_radius = top
+	m.bottom_radius = bottom
+	m.height = height
+	m.radial_segments = segments
+	m.rings = 1
+	return NeonParts.flatten(m)
+
+
+static func _gem(radius: float, height: float) -> ArrayMesh:
+	var m: SphereMesh = SphereMesh.new()
+	m.radius = radius
+	m.height = height
+	m.radial_segments = 6
+	m.rings = 3
+	return NeonParts.flatten(m)

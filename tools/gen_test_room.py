@@ -80,6 +80,7 @@ def main() -> None:
         '[ext_resource type="Shader" path="res://shaders/neon_floor.gdshader" id="2_floor"]',
         '[ext_resource type="PackedScene" path="res://scenes/world/spinner.tscn" id="3_spinner"]',
         '[ext_resource type="PackedScene" path="res://scenes/world/bolt_emitter.tscn" id="4_emitter"]',
+        '[ext_resource type="PackedScene" path="res://scenes/world/nav_region.tscn" id="5_nav"]',
         "",
         '[sub_resource type="ShaderMaterial" id="Mat_floor"]',
         'shader = ExtResource("2_floor")',
@@ -93,7 +94,7 @@ def main() -> None:
         '[sub_resource type="BoxShape3D" id="Shape_floor"]',
         "size = Vector3(40, 1, 60)",
         "",
-        '[node name="TestRoom" type="Node3D"]',
+        '[node name="TestRoom" type="Node3D" groups=["navigation_source"]]',
         "",
         '[node name="Floor" type="StaticBody3D" parent="."]',
         "",
@@ -129,6 +130,8 @@ def main() -> None:
         out.append("")
     out.append('[node name="BoltEmitter" parent="Showcase" instance=ExtResource("4_emitter")]')
     out.append(f"transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, {fmt(EMITTER_POS)})")
+    out.append("")
+    out.append('[node name="NavRegion" parent="." instance=ExtResource("5_nav")]')
     out.append("")
     Path("scenes/world/test_room.tscn").write_text("\n".join(out))
     print(f"wrote {len(BOXES)} blocks")
