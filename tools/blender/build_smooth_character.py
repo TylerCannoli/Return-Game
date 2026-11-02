@@ -51,6 +51,33 @@ def rounded(name, size, loc, top_scale=(1.0, 1.0), bottom_scale=(1.0, 1.0), leve
     return o
 
 
+def loft(name, rings, segments=16, level=2):
+    """Smooth body section through cross-sections [(z, rx, ry, y_offset)], bottom to top, capped."""
+    bm = bmesh.new()
+    loops = []
+    for z, rx, ry, yo in rings:
+        loop = []
+        for i in range(segments):
+            a = i / segments * math.tau
+            loop.append(bm.verts.new((rx * math.cos(a), yo + ry * math.sin(a), z)))
+        loops.append(loop)
+    for k in range(len(loops) - 1):
+        for i in range(segments):
+            j = (i + 1) % segments
+            bm.faces.new((loops[k][i], loops[k][j], loops[k + 1][j], loops[k + 1][i]))
+    bm.faces.new(list(reversed(loops[0])))
+    bm.faces.new(loops[-1])
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(o)
+    m = o.modifiers.new("Sub", "SUBSURF")
+    m.levels = level
+    apply(o)
+    return o
+
+
 def capsule(name, r0, r1, z0, z1, x=0.0, y=0.0, segments=14):
     """Tapered limb: a cylinder from z0 (radius r0) to z1 (radius r1) with round ends."""
     parts = []
@@ -112,13 +139,22 @@ def build():
         *capsule("Neck", 0.052, 0.05, 1.56, 1.68),
     ], "Head")
     join("Chest", [
-        rounded("Ribcage", (0.42, 0.27, 0.42), (0, 0, 1.42), top_scale=(1.02, 0.98), bottom_scale=(0.86, 0.95)),
-        rounded("Waist", (0.32, 0.22, 0.3), (0, 0, 1.17), top_scale=(1.0, 1.0), bottom_scale=(0.98, 1.0)),
+        # One continuous V-shaped torso: broad chest/shoulders tapering to a
+        # narrow waist, flat stomach (no separate waist block = no belly).
+        loft("Torso", [
+            (1.04, 0.145, 0.098, 0.0),
+            (1.14, 0.13, 0.092, 0.0),     # narrowest: the waist
+            (1.25, 0.15, 0.1, 0.004),
+            (1.36, 0.185, 0.118, 0.012),  # lower chest
+            (1.45, 0.205, 0.122, 0.014),  # chest
+            (1.52, 0.205, 0.11, 0.004),   # shoulder line
+            (1.575, 0.13, 0.085, 0.0),    # top of the shoulders, into the neck
+        ]),
         sphere("ShoulderBallL", (0.064, 0.066, 0.062), (-0.215, 0, 1.495)),
         sphere("ShoulderBallR", (0.064, 0.066, 0.062), (0.215, 0, 1.495)),
     ], "Chest")
     join("Pelvis", [
-        rounded("Hips", (0.36, 0.24, 0.28), (0, 0, 0.98), top_scale=(0.9, 1.0), bottom_scale=(1.0, 0.95)),
+        rounded("Hips", (0.33, 0.22, 0.27), (0, 0, 0.975), top_scale=(0.86, 0.95), bottom_scale=(1.0, 0.95)),
     ], "Pelvis")
     for side, sx in (("L", -1), ("R", 1)):
         x = 0.25 * sx
@@ -137,8 +173,8 @@ def build():
         ], f"Knee{side}")
     # Neon seam rings (rendered as light): neck, waist, wrists, ankles.
     join("Glow_Chest_Neck", [ring("NeckRing", 0.058, 0.005, (0, 0.0, 1.585))], "Chest", smooth=False)
-    join("Glow_Pelvis_Waist", [ring("WaistRing", 1.0, 0.004, (0, 0, 1.075))], "Pelvis", smooth=False)
-    bpy.context.active_object.scale = (0.168, 0.118, 1.0)
+    join("Glow_Pelvis_Waist", [ring("WaistRing", 1.0, 0.004, (0, 0, 1.085))], "Pelvis", smooth=False)
+    bpy.context.active_object.scale = (0.145, 0.105, 1.0)
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     for side, sx in (("L", -1), ("R", 1)):
         join(f"Glow_Shoulder{side}_Wrist", [ring(f"Wrist{side}", 0.042, 0.005, (0.254 * sx, 0, 0.995))], f"Shoulder{side}", smooth=False)
