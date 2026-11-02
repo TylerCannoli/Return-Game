@@ -8,6 +8,7 @@
 
 [node name="Prologue" type="Node3D"]
 script = ExtResource("5_main")
+next_scene = "res://scenes/story/park.tscn"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = ExtResource("1_env")

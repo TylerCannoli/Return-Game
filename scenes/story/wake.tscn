@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Environment" path="res://scenes/world/neon_environment.tres" id="1_env"]
+[ext_resource type="PackedScene" path="res://scenes/story/chase_level.tscn" id="2_level"]
+[ext_resource type="PackedScene" path="res://scenes/props/car.tscn" id="3_car"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="4_player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="5_hud"]
+[ext_resource type="Script" path="res://scripts/story/wake_story.gd" id="6_story"]
+
+[sub_resource type="BoxShape3D" id="Shape_ground"]
+size = Vector3(800, 1, 1600)
+
+[node name="Wake" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("1_env")
+
+[node name="Level" parent="." instance=ExtResource("2_level")]
+
+[node name="Ground" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -700)
+
+[node name="Shape" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("Shape_ground")
+
+[node name="CrashedCar" parent="." instance=ExtResource("3_car")]
+unique_name_in_owner = true
+transform = Transform3D(-0.906, -0.423, 0, 0.423, -0.906, 0, 0, 0, 1, -9, 1.5, -1115)
+lights_on = false
+
+[node name="Player" parent="." instance=ExtResource("4_player")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -12.2, 0, -1113.5)
+armed = false
+
+[node name="Hud" parent="." instance=ExtResource("5_hud")]
+
+[node name="WakeStory" type="Node" parent="."]
+script = ExtResource("6_story")

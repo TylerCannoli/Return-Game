@@ -224,7 +224,7 @@ func _draw_overlay() -> void:
 			HORIZONTAL_ALIGNMENT_CENTER, view.x, 72, Color(1, 1, 1, tk))
 		_overlay.draw_string(font_h, Vector2(0.0, view.y * 0.45 + 52.0), _end_subtitle,
 			HORIZONTAL_ALIGNMENT_CENTER, view.x, 22, Color(0.45, 0.85, 1.0, tk * 0.9))
-		_overlay.draw_string(font_h, Vector2(0.0, view.y * 0.45 + 92.0), "press Enter to replay",
+		_overlay.draw_string(font_h, Vector2(0.0, view.y * 0.45 + 92.0), "press Enter to continue",
 			HORIZONTAL_ALIGNMENT_CENTER, view.x, 16, Color(1, 1, 1, tk * 0.6))
 		return
 

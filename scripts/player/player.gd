@@ -43,6 +43,8 @@ extends CharacterBody3D
 @export_range(0.0, 1.0) var stagger: float = 0.0
 ## True = no movement (mouse look still works): cutscene beats.
 @export var move_locked: bool = false
+## 0..1: lying on the ground (eye at 0.35 m, head tilted on its side).
+@export_range(0.0, 1.0) var lie: float = 0.0
 
 @export_group("Camera")
 @export var base_fov: float = 80.0
@@ -152,8 +154,11 @@ func _physics_process(delta: float) -> void:
 
 	var real_delta: float = delta / maxf(Engine.time_scale, 0.001)
 	_update_fov(real_delta)
-	if stagger > 0.0:
-		_camera.rotation.z = sin(_stagger_t * 0.9 + Time.get_ticks_msec() * 0.0011) * deg_to_rad(5.0) * stagger
+	if lie > 0.0:
+		_apply_height()
+	if stagger > 0.0 or lie > 0.0:
+		var sway: float = sin(_stagger_t * 0.9 + Time.get_ticks_msec() * 0.0011) * deg_to_rad(5.0) * stagger
+		_camera.rotation.z = sway + lie * deg_to_rad(70.0)
 	_update_health(real_delta)
 
 
@@ -226,7 +231,7 @@ func _can_stand() -> bool:
 func _apply_height() -> void:
 	_capsule.height = _height
 	_collision.position.y = _height * 0.5
-	_head.position.y = _height - eye_below_top
+	_head.position.y = lerpf(_height - eye_below_top, 0.35, lie)
 
 
 func _update_fov(real_delta: float) -> void:

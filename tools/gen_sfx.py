@@ -197,6 +197,9 @@ def main():
         for i, x in enumerate(thump_k):
             rotor[o + i] += x
     write("rotor_loop", rotor, peak=0.7)
+    # Distant siren loop (two-tone sweep, 2 s).
+    siren = mix(shape(sweep(n(1.0), 650, 950, 1.0), lambda t: 1.0), pad(shape(sweep(n(1.0), 950, 650, 1.0), lambda t: 1.0), 1.0))
+    write("siren_loop", lowpass(siren, 0.3), peak=0.4)
     # Motorcycle rev.
     write("rev", mix(shape(sweep(n(1.2), 120, 320, 0.7), lambda t: min(1.0, t * 8) * env_exp(t, 1.5)),
                      gain(shape(lowpass(noise(n(1.2)), 0.3), lambda t: env_exp(t, 2)), 0.4)), peak=0.7)
