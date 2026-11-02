@@ -37,6 +37,7 @@ var _objective_flash_until_usec: int = 0
 var _end_title: String = ""
 var _end_subtitle: String = ""
 var _end_start_usec: int = -1
+var _combat_ui: bool = true
 
 @onready var _screen_fx: ColorRect = %ScreenFX
 @onready var _overlay: Control = %Overlay
@@ -57,6 +58,7 @@ func _ready() -> void:
 	GameEvents.encounter_cleared.connect(_on_encounter_cleared)
 	GameEvents.area_entered.connect(_on_area_entered)
 	GameEvents.objective_changed.connect(_on_objective_changed)
+	GameEvents.combat_hud_visible.connect(func(v: bool) -> void: _combat_ui = v)
 	GameEvents.mission_complete.connect(_on_mission_complete)
 	_last_usec = Time.get_ticks_usec()
 
@@ -143,6 +145,9 @@ func _process(_delta: float) -> void:
 func _draw_overlay() -> void:
 	var view: Vector2 = _overlay.size
 	var centre: Vector2 = view * 0.5
+	if not _combat_ui:
+		_draw_story_ui(view)
+		return
 
 	# Crosshair: dot + four short ticks.
 	var ch: Color = Color(1, 1, 1, 0.85)
@@ -282,3 +287,13 @@ func _draw_waypoint(view: Vector2, font: Font) -> void:
 	if player != null:
 		var dist: int = roundi(player.global_position.distance_to(_waypoint))
 		_overlay.draw_string(font, p + Vector2(-30, 26), "%d m" % dist, HORIZONTAL_ALIGNMENT_CENTER, 60.0, 14, col)
+
+
+## Story scenes: only the objective line and waypoint.
+func _draw_story_ui(view: Vector2) -> void:
+	var font: Font = ThemeDB.fallback_font
+	if _objective != "":
+		var oc: Color = Color(1.0, 0.9, 0.5)
+		_overlay.draw_string(font, Vector2(60.0, 96.0), _objective, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(oc, 0.9))
+		if _has_waypoint:
+			_draw_waypoint(view, font)

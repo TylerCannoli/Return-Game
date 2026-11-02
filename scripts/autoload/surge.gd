@@ -20,6 +20,8 @@ var meter: SurgeMeter = SurgeMeter.new()
 ## False while the player is dead (no Surge input). reset() re-enables.
 var enabled: bool = true
 
+var _forced_until_usec: int = 0
+
 var _last_ticks_usec: int = 0
 var _last_value: float = -1.0
 
@@ -69,7 +71,17 @@ func player_time_scale() -> float:
 
 
 func is_active() -> bool:
-	return meter.is_active
+	return meter.is_active or is_forced()
+
+
+## Scripted slow motion for cinematic beats: ignores the meter and input.
+func force(seconds: float) -> void:
+	_forced_until_usec = Time.get_ticks_usec() + int(seconds * 1_000_000.0)
+	surge_started.emit()
+
+
+func is_forced() -> bool:
+	return Time.get_ticks_usec() < _forced_until_usec
 
 
 func add_kill() -> void:
@@ -78,14 +90,16 @@ func add_kill() -> void:
 
 func reset() -> void:
 	enabled = true
+	_forced_until_usec = 0
 	meter.reset()
 	blend = 0.0
 	Engine.time_scale = 1.0
 
 
 func _update_time_scale(real_delta: float) -> void:
-	var target: float = world_time_scale if meter.is_active else 1.0
-	var tau: float = ease_in if meter.is_active else ease_out
+	var slow: bool = meter.is_active or is_forced()
+	var target: float = world_time_scale if slow else 1.0
+	var tau: float = ease_in if slow else ease_out
 	var k: float = lerpf(Engine.time_scale, target, 1.0 - exp(-real_delta / tau))
 	if absf(k - target) < 0.001:
 		k = target

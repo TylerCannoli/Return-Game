@@ -33,6 +33,17 @@ extends CharacterBody3D
 @export var regen_delay: float = 4.0  ## Seconds without damage before regen starts.
 @export var regen_rate: float = 12.0  ## Health per second.
 
+@export_group("Story")
+## False = unarmed (pistol hidden and disabled): story scenes.
+@export var armed: bool = true:
+	set(value):
+		armed = value
+		_apply_armed()
+## 0..1: slow, swaying, drifting movement (concussed).
+@export_range(0.0, 1.0) var stagger: float = 0.0
+## True = no movement (mouse look still works): cutscene beats.
+@export var move_locked: bool = false
+
 @export_group("Camera")
 @export var base_fov: float = 80.0
 @export var sprint_fov_bonus: float = 8.0
@@ -49,6 +60,7 @@ var _velocity_p: Vector3 = Vector3.ZERO
 var health: float = 100.0
 var _since_damage: float = 999.0
 var _dead: bool = false
+var _stagger_t: float = 0.0
 
 @onready var _head: Node3D = %Head
 @onready var _camera: Camera3D = %Camera
@@ -58,6 +70,7 @@ var _dead: bool = false
 
 func _ready() -> void:
 	add_to_group("player")
+	_apply_armed()
 	health = max_health
 	GameEvents.player_health_changed.emit.call_deferred(health, max_health)
 	_height = stand_height
@@ -94,6 +107,11 @@ func _physics_process(delta: float) -> void:
 	var pdt: float = delta * time_factor
 	var on_floor: bool = is_on_floor()
 	var input: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if move_locked:
+		input = Vector2.ZERO
+	if stagger > 0.0 and input != Vector2.ZERO:
+		_stagger_t += pdt
+		input = input.rotated(sin(_stagger_t * 1.3) * 0.5 * stagger) * (1.0 - 0.55 * stagger)
 
 	_update_crouch(pdt)
 	_is_sprinting = Input.is_action_pressed("sprint") and not _is_crouching and input.y < -0.1
@@ -116,7 +134,7 @@ func _physics_process(delta: float) -> void:
 
 	# Jump: coyote time + input buffer + variable height.
 	_coyote_timer = coyote_time if on_floor else maxf(_coyote_timer - pdt, 0.0)
-	if Input.is_action_just_pressed("jump"):
+	if Input.is_action_just_pressed("jump") and not move_locked and stagger < 0.5:
 		_jump_buffer_timer = jump_buffer_time
 	else:
 		_jump_buffer_timer = maxf(_jump_buffer_timer - pdt, 0.0)
@@ -134,6 +152,8 @@ func _physics_process(delta: float) -> void:
 
 	var real_delta: float = delta / maxf(Engine.time_scale, 0.001)
 	_update_fov(real_delta)
+	if stagger > 0.0:
+		_camera.rotation.z = sin(_stagger_t * 0.9 + Time.get_ticks_msec() * 0.0011) * deg_to_rad(5.0) * stagger
 	_update_health(real_delta)
 
 
@@ -213,3 +233,13 @@ func _update_fov(real_delta: float) -> void:
 	var moving_fast: bool = _is_sprinting and Vector2(_velocity_p.x, _velocity_p.z).length() > walk_speed
 	var target_fov: float = base_fov + (sprint_fov_bonus if moving_fast else 0.0)
 	_camera.fov = lerpf(_camera.fov, target_fov, 1.0 - exp(-fov_lerp_speed * real_delta))
+
+
+func _apply_armed() -> void:
+	if not is_node_ready():
+		return
+	var pistol: Node3D = find_child("Pistol", true, false) as Node3D
+	if pistol != null:
+		pistol.visible = armed
+		pistol.process_mode = Node.PROCESS_MODE_INHERIT if armed else Node.PROCESS_MODE_DISABLED
+	GameEvents.combat_hud_visible.emit.call_deferred(armed)  # HUD may not be ready yet
