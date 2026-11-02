@@ -27,7 +27,7 @@ Locked decisions live in `DECISIONS.md`. The schedule is in `docs/specs/00-roadm
 ## Folder conventions
 | Path | Contents |
 |---|---|
-| `scenes/` | `.tscn` scenes. `scenes/main.tscn` is the main scene. Use subfolders per domain (`scenes/player/`, `scenes/enemies/`, `scenes/district/`, `scenes/ui/`). |
+| `scenes/` | `.tscn` scenes. `scenes/missions/prologue.tscn` is the main scene (the story starts there); `scenes/district_main.tscn` is the open district; `scenes/test_room_main.tscn` is the old test alley. Use subfolders per domain (`scenes/player/`, `scenes/enemies/`, `scenes/district/`, `scenes/ui/`). |
 | `scripts/` | `.gd` scripts, mirroring the `scenes/` subfolders. Autoloads go in `scripts/autoload/`. |
 | `shaders/` | `.gdshader` and `.gdshaderinc` files. |
 | `assets/models`, `assets/audio`, `assets/fonts` | Imported source assets. Keep the `.import` files that sit next to them. |
@@ -62,11 +62,12 @@ Headless runs can't render. To get a real screenshot, use the Windows build (it 
   --path 'C:\Users\FreeGeek\Documents\first-go' --resolution 1920x1080 \
   -s res://tools/capture_screenshot.gd -- 'C:\Users\FreeGeek\AppData\Local\Temp\firstgo_capture.png' 60
 ```
-Add `surge` (hold Surge), `fire` (fire the pistol) and/or `kill` (headshot an enemy 30 frames before capture) after the frame count. Then read `/mnt/c/Users/FreeGeek/AppData/Local/Temp/firstgo_capture.png`. It briefly opens a window on the user's desktop.
+Add `scene=res://...` to pick a scene (default: the main scene), `surge` (hold Surge), `fire` (fire the pistol) and/or `kill` (headshot an enemy 30 frames before capture) after the frame count. Then read `/mnt/c/Users/FreeGeek/AppData/Local/Temp/firstgo_capture.png`. It briefly opens a window on the user's desktop.
 
 ### Building blocks
 - `NeonBox` (`scenes/world/neon_box.tscn`) is for blockout geometry. The origin is at the base centre. Set `size`, `line_color`, `panel_lines` (walls) and `solid_glow` (lights/signs).
 - `Surge` autoload: `Surge.blend` (0..1) for effects, `Surge.add_kill()` to refill, `Surge.player_time_scale()` for anything that must ignore the slow-down (see `docs/specs/03-surge.md`). World objects need nothing special: they slow down automatically through `Engine.time_scale`.
+- **Levels are generated**: `tools/gen_district.py` (district) and `tools/gen_complex.py` (prologue complex), sharing helpers in `tools/neon_gen.py`.
 - **The district is generated**: edit `tools/gen_district.py`, then run `python3 tools/gen_district.py` (it writes `scenes/district/district.tscn`; never hand-edit that file). It also places encounters (`WaveSpawner` + `Trigger` Area3D + spawn markers, with per-area `enemy_color`) and `AreaZone` name banners. Interior walls must be slabs (`shell()`), because box faces are invisible from inside. Stairs are visual; an invisible ramp `collider()` makes them walkable.
 - **World-time shaders:** use the `world_time` global uniform (published by the `WorldClock` autoload), never `TIME`, for anything that should freeze in Surge. The nightclub's `ClubController` publishes `beat` (124 BPM, world time) for the dance floor.
 - `StaticBatcher` (`scenes/world/static_batcher.tscn`): drop it into a level and it merges every `NeonBox` under its parent into 2 meshes per 25 m cell at startup (colours baked into vertex colours via `*_baked` shader variants). Collision stays on the boxes. Put moving boxes in group `dynamic` to exclude them. Benchmark with 3,000 buildings: 122 → 211 FPS, 2,932 → 139 draw calls.

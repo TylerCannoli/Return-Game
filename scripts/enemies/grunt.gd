@@ -8,7 +8,6 @@ signal died(grunt: Grunt)
 
 const BULLET_SCENE: PackedScene = preload("res://scenes/combat/enemy_bullet.tscn")
 const SPARKS_SCENE: PackedScene = preload("res://scenes/combat/impact_sparks.tscn")
-const BODY_MATERIAL: Material = preload("res://assets/materials/neon_enemy.tres")
 const LOS_MASK: int = 1  # world
 const EYE_HEIGHT: float = 1.65
 
@@ -265,46 +264,8 @@ func _animate(delta: float, speed: float) -> void:
 
 
 func _build_visual() -> void:
-	_visual = Node3D.new()
-	_visual.name = "Visual"
-	add_child(_visual)
-	# Pivots: name, parent, position (relative to parent)
-	var pivots: Array = [
-		["Pelvis", "", Vector3(0, 0.98, 0)],
-		["HipL", "Pelvis", Vector3(-0.11, -0.04, 0)],
-		["HipR", "Pelvis", Vector3(0.11, -0.04, 0)],
-		["KneeL", "HipL", Vector3(0, -0.45, 0)],
-		["KneeR", "HipR", Vector3(0, -0.45, 0)],
-		["Chest", "Pelvis", Vector3(0, 0.34, 0)],
-		["ShoulderL", "Chest", Vector3(-0.26, 0.18, 0)],
-		["ShoulderR", "Chest", Vector3(0.26, 0.18, 0)],
-		["Head", "Chest", Vector3(0, 0.42, 0)],
-	]
-	for p: Array in pivots:
-		var n: Node3D = Node3D.new()
-		n.name = p[0]
-		n.position = p[2]
-		var parent: Node3D = _visual if p[1] == "" else _pivots[p[1]]
-		parent.add_child(n)
-		_pivots[p[0]] = n
-	# Parts: pivot, mesh, offset from pivot, rotation(deg), scale
-	var parts: Array = [
-		["Pelvis", _cyl(0.17, 0.15, 0.2, 6), Vector3(0, 0, 0), Vector3.ZERO, Vector3(1, 1, 0.7)],
-		["Chest", _cyl(0.27, 0.18, 0.5, 6), Vector3(0, 0, 0), Vector3.ZERO, Vector3(1, 1, 0.62)],
-		["Head", _gem(0.145, 0.29), Vector3(0, 0, 0), Vector3.ZERO, Vector3.ONE],
-		["HipL", _cyl(0.1, 0.08, 0.45, 5), Vector3(0, -0.225, 0), Vector3.ZERO, Vector3.ONE],
-		["HipR", _cyl(0.1, 0.08, 0.45, 5), Vector3(0, -0.225, 0), Vector3.ZERO, Vector3.ONE],
-		["KneeL", _cyl(0.078, 0.058, 0.47, 5), Vector3(0, -0.235, 0), Vector3.ZERO, Vector3.ONE],
-		["KneeR", _cyl(0.078, 0.058, 0.47, 5), Vector3(0, -0.235, 0), Vector3.ZERO, Vector3.ONE],
-		["ShoulderL", _cyl(0.07, 0.055, 0.58, 5), Vector3(0.06, -0.29, 0), Vector3(0, 0, -12), Vector3.ONE],
-		["ShoulderR", _cyl(0.07, 0.055, 0.58, 5), Vector3(-0.06, -0.29, 0), Vector3(0, 0, 12), Vector3.ONE],
-	]
-	for p: Array in parts:
-		var part: Node3D = NeonParts.create(p[1], faction_color, 0.012, BODY_MATERIAL, null, 20.0)
-		part.position = p[2]
-		part.rotation_degrees = p[3]
-		part.scale = p[4]
-		(_pivots[p[0]] as Node3D).add_child(part)
+	_pivots = NeonMannequin.build(self, faction_color)
+	_visual = _pivots["Visual"]
 	# Gun held at the end of the right arm.
 	var gun_box: BoxMesh = BoxMesh.new()
 	gun_box.size = Vector3(0.05, 0.22, 0.09)
@@ -314,22 +275,3 @@ func _build_visual() -> void:
 	_muzzle = Marker3D.new()
 	_muzzle.position = Vector3(0, -0.13, 0)
 	_gun.add_child(_muzzle)
-
-
-static func _cyl(top: float, bottom: float, height: float, segments: int) -> ArrayMesh:
-	var m: CylinderMesh = CylinderMesh.new()
-	m.top_radius = top
-	m.bottom_radius = bottom
-	m.height = height
-	m.radial_segments = segments
-	m.rings = 1
-	return NeonParts.flatten(m)
-
-
-static func _gem(radius: float, height: float) -> ArrayMesh:
-	var m: SphereMesh = SphereMesh.new()
-	m.radius = radius
-	m.height = height
-	m.radial_segments = 6
-	m.rings = 3
-	return NeonParts.flatten(m)

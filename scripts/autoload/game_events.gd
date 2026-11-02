@@ -11,3 +11,5 @@ signal ammo_changed(in_mag: int, mag_size: int)
 signal wave_changed(wave: int, total: int)
 signal encounter_cleared
 signal area_entered(area_name: String, color: Color)
+signal objective_changed(text: String, has_waypoint: bool, waypoint: Vector3)
+signal mission_complete(title: String, subtitle: String)

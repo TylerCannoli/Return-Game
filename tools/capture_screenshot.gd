@@ -13,7 +13,7 @@ func _initialize() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	var out_path: String = args[0] if args.size() > 0 else "user://capture.png"
 	var frames: int = int(args[1]) if args.size() > 1 else 45
-	var scene: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	var scene: Node = (load(_scene_arg(args)) as PackedScene).instantiate()
 	root.add_child(scene)
 	current_scene = scene
 	var hold_surge: bool = args.has("surge")
@@ -65,3 +65,11 @@ func _initialize() -> void:
 func _save(path: String) -> void:
 	var img: Image = root.get_texture().get_image()
 	print("capture -> ", path, " err=", img.save_png(path))
+
+
+## "scene=res://..." picks the scene; default is the project's main scene.
+func _scene_arg(args: PackedStringArray) -> String:
+	for a: String in args:
+		if a.begins_with("scene="):
+			return a.substr(6)
+	return ProjectSettings.get_setting("application/run/main_scene")

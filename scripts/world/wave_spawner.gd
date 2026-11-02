@@ -15,6 +15,8 @@ const SPARKS_SCENE: PackedScene = preload("res://scenes/combat/impact_sparks.tsc
 @export var autostart: bool = true
 ## Colour applied to spawned enemies (alpha 0 = keep the enemy's default).
 @export var enemy_color: Color = Color(0, 0, 0, 0)
+## Health applied to spawned enemies (0 = keep the enemy's default).
+@export var enemy_health: float = 0.0
 
 var wave_index: int = -1
 var _alive: Array[Node3D] = []
@@ -49,6 +51,13 @@ func is_done() -> bool:
 	return _done
 
 
+## Marks the encounter as already cleared (checkpoint resume): never spawns.
+func mark_done() -> void:
+	_started = true
+	_done = true
+	_waiting = false
+
+
 func _physics_process(delta: float) -> void:
 	if _done or not _waiting:
 		return
@@ -77,6 +86,8 @@ func _spawn_next_wave() -> void:
 		var enemy: Node3D = enemy_scene.instantiate()
 		if enemy_color.a > 0.0 and "faction_color" in enemy:
 			enemy.set("faction_color", enemy_color)
+		if enemy_health > 0.0 and "max_health" in enemy:
+			enemy.set("max_health", enemy_health)
 		get_parent().add_child(enemy)
 		enemy.global_position = point.global_position + Vector3(randf_range(-0.5, 0.5), 0.0, randf_range(-0.5, 0.5))
 		_alive.append(enemy)

@@ -30,6 +30,13 @@ var _banner_color: Color = Color.WHITE
 var _message: String = ""
 var _sub_message: String = ""
 var _last_usec: int = 0
+var _objective: String = ""
+var _has_waypoint: bool = false
+var _waypoint: Vector3 = Vector3.ZERO
+var _objective_flash_until_usec: int = 0
+var _end_title: String = ""
+var _end_subtitle: String = ""
+var _end_start_usec: int = -1
 
 @onready var _screen_fx: ColorRect = %ScreenFX
 @onready var _overlay: Control = %Overlay
@@ -49,6 +56,8 @@ func _ready() -> void:
 	GameEvents.wave_changed.connect(_on_wave_changed)
 	GameEvents.encounter_cleared.connect(_on_encounter_cleared)
 	GameEvents.area_entered.connect(_on_area_entered)
+	GameEvents.objective_changed.connect(_on_objective_changed)
+	GameEvents.mission_complete.connect(_on_mission_complete)
 	_last_usec = Time.get_ticks_usec()
 
 
@@ -81,6 +90,19 @@ func _on_encounter_cleared() -> void:
 	_banner_text = "AREA CLEAR"
 	_banner_color = Color(1, 1, 1)
 	_banner_until_usec = Time.get_ticks_usec() + 2_500_000
+
+
+func _on_objective_changed(text: String, has_waypoint: bool, waypoint: Vector3) -> void:
+	_objective = text
+	_has_waypoint = has_waypoint
+	_waypoint = waypoint
+	_objective_flash_until_usec = Time.get_ticks_usec() + 1_200_000
+
+
+func _on_mission_complete(title: String, subtitle: String) -> void:
+	_end_title = title
+	_end_subtitle = subtitle
+	_end_start_usec = Time.get_ticks_usec()
 
 
 func _on_area_entered(area_name: String, color: Color) -> void:
@@ -172,12 +194,34 @@ func _draw_overlay() -> void:
 		_overlay.draw_string(font_h, Vector2(0.0, 52.0), "WAVE %d/%d   ·   %d LEFT" % [_wave, _wave_total, enemies_left],
 			HORIZONTAL_ALIGNMENT_CENTER, view.x, 18, Color(1, 1, 1, 0.8))
 
+	# Objective (top left) and waypoint marker.
+	if _objective != "":
+		var flash: float = 1.0 if now_usec < _objective_flash_until_usec and (now_usec / 150_000) % 2 == 0 else 0.0
+		var oc: Color = Color(0.45, 0.85, 1.0).lerp(Color.WHITE, flash)
+		_overlay.draw_string(font_h, Vector2(60.0, 70.0), "OBJECTIVE", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(oc, 0.7))
+		_overlay.draw_string(font_h, Vector2(60.0, 96.0), _objective, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(oc, 0.95))
+	if _has_waypoint and _objective != "":
+		_draw_waypoint(view, font_h)
+
 	# Centre message (death / clear).
 	if _message != "":
 		_overlay.draw_string(font_h, Vector2(0.0, view.y * 0.4), _message,
 			HORIZONTAL_ALIGNMENT_CENTER, view.x, 64, Color(1, 1, 1, 0.95))
 		_overlay.draw_string(font_h, Vector2(0.0, view.y * 0.4 + 44.0), _sub_message,
 			HORIZONTAL_ALIGNMENT_CENTER, view.x, 20, Color(1, 1, 1, 0.7))
+
+	# End card: fade to black, title, subtitle.
+	if _end_start_usec > 0:
+		var k: float = clampf(float(now_usec - _end_start_usec) / 1_500_000.0, 0.0, 1.0)
+		_overlay.draw_rect(Rect2(Vector2.ZERO, view), Color(0, 0, 0, k), true)
+		var tk: float = clampf(float(now_usec - _end_start_usec - 1_200_000) / 800_000.0, 0.0, 1.0)
+		_overlay.draw_string(font_h, Vector2(0.0, view.y * 0.45), _end_title,
+			HORIZONTAL_ALIGNMENT_CENTER, view.x, 72, Color(1, 1, 1, tk))
+		_overlay.draw_string(font_h, Vector2(0.0, view.y * 0.45 + 52.0), _end_subtitle,
+			HORIZONTAL_ALIGNMENT_CENTER, view.x, 22, Color(0.45, 0.85, 1.0, tk * 0.9))
+		_overlay.draw_string(font_h, Vector2(0.0, view.y * 0.45 + 92.0), "press Enter to replay",
+			HORIZONTAL_ALIGNMENT_CENTER, view.x, 16, Color(1, 1, 1, tk * 0.6))
+		return
 
 	# Ammo (bottom right).
 	var font_a: Font = ThemeDB.fallback_font
@@ -209,3 +253,32 @@ func _draw_overlay() -> void:
 	var font: Font = ThemeDB.fallback_font
 	_overlay.draw_string(font, Vector2(origin.x, frame.position.y - 8.0), "SURGE  [Q]",
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(col, 0.9))
+
+
+func _draw_waypoint(view: Vector2, font: Font) -> void:
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var margin: float = 48.0
+	var behind: bool = cam.is_position_behind(_waypoint)
+	var p: Vector2 = cam.unproject_position(_waypoint)
+	if behind:
+		p = view - p  # mirror so the marker points the right way
+	var on_screen: bool = not behind and Rect2(Vector2(margin, margin), view - Vector2(margin, margin) * 2.0).has_point(p)
+	if not on_screen:
+		var c: Vector2 = view * 0.5
+		var d: Vector2 = (p - c)
+		if d.length() < 0.001:
+			d = Vector2.DOWN
+		var scale_x: float = (view.x * 0.5 - margin) / maxf(absf(d.x), 0.001)
+		var scale_y: float = (view.y * 0.5 - margin) / maxf(absf(d.y), 0.001)
+		p = c + d * minf(scale_x, scale_y)
+	var col: Color = Color(0.45, 0.85, 1.0, 0.95)
+	var s: float = 9.0
+	var pts: PackedVector2Array = PackedVector2Array([p + Vector2(0, -s), p + Vector2(s, 0), p + Vector2(0, s), p + Vector2(-s, 0), p + Vector2(0, -s)])
+	_overlay.draw_polyline(pts, col, 2.0, true)
+	_overlay.draw_circle(p, 2.5, col)
+	var player: Node3D = get_tree().get_first_node_in_group("player") as Node3D
+	if player != null:
+		var dist: int = roundi(player.global_position.distance_to(_waypoint))
+		_overlay.draw_string(font, p + Vector2(-30, 26), "%d m" % dist, HORIZONTAL_ALIGNMENT_CENTER, 60.0, 14, col)

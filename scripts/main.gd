@@ -6,22 +6,37 @@ extends Node3D
 @export var restart_delay_real: float = 2.5
 
 var _restart_at_usec: int = -1
+var _mission_done: bool = false
+var _pause_at_usec: int = -1
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	GameEvents.player_died.connect(_on_player_died)
+	GameEvents.mission_complete.connect(_on_mission_complete)
 
 
 func _process(_delta: float) -> void:
 	if _restart_at_usec > 0 and Time.get_ticks_usec() >= _restart_at_usec:
 		restart()
+	if _pause_at_usec > 0 and Time.get_ticks_usec() >= _pause_at_usec:
+		_pause_at_usec = -1
+		get_tree().paused = true  # freeze the world behind the end card
+	if _mission_done and Input.is_action_just_pressed("ui_accept"):
+		MissionDirector.checkpoint = 0  # full replay from the start
+		restart()
 
 
 func restart() -> void:
 	_restart_at_usec = -1
+	get_tree().paused = false
 	Surge.reset()
 	get_tree().reload_current_scene()
+
+
+func _on_mission_complete(_title: String, _subtitle: String) -> void:
+	_mission_done = true
+	_pause_at_usec = Time.get_ticks_usec() + 1_600_000
 
 
 func _on_player_died() -> void:

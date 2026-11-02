@@ -1,20 +1,20 @@
 [gd_scene format=3]
 
 [ext_resource type="Environment" path="res://scenes/world/neon_environment.tres" id="1_env"]
-[ext_resource type="PackedScene" path="res://scenes/district/district.tscn" id="2_district"]
+[ext_resource type="PackedScene" path="res://scenes/missions/complex.tscn" id="2_level"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
 [ext_resource type="Script" path="res://scripts/main.gd" id="5_main"]
 
-[node name="Main" type="Node3D"]
+[node name="Prologue" type="Node3D"]
 script = ExtResource("5_main")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = ExtResource("1_env")
 
-[node name="District" parent="." instance=ExtResource("2_district")]
+[node name="Complex" parent="." instance=ExtResource("2_level")]
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51, 0, 10)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 58)
 
 [node name="Hud" parent="." instance=ExtResource("4_hud")]

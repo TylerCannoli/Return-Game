@@ -13,6 +13,13 @@ const FACE_MATERIAL: Material = preload("res://assets/materials/neon_face.tres")
 static func create(mesh: Mesh, color: Color, thickness: float,
 		face_material: Material = null, line_material: Material = null,
 		angle_threshold_deg: float = 30.0) -> Node3D:
+	var lines: ArrayMesh = EdgeLineBuilder.build_for_mesh(mesh, thickness, angle_threshold_deg)
+	return create_from(mesh, lines, color, face_material, line_material)
+
+
+## Like create(), with a prebuilt line mesh (cache it when spawning many copies).
+static func create_from(mesh: Mesh, line_mesh: Mesh, color: Color,
+		face_material: Material = null, line_material: Material = null) -> Node3D:
 	var root: Node3D = Node3D.new()
 	var faces: MeshInstance3D = MeshInstance3D.new()
 	faces.name = "Faces"
@@ -23,7 +30,7 @@ static func create(mesh: Mesh, color: Color, thickness: float,
 	root.add_child(faces)
 	var lines: MeshInstance3D = MeshInstance3D.new()
 	lines.name = "Lines"
-	lines.mesh = EdgeLineBuilder.build_for_mesh(mesh, thickness, angle_threshold_deg)
+	lines.mesh = line_mesh
 	lines.material_override = line_material if line_material != null else LINE_MATERIAL
 	lines.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	lines.set_instance_shader_parameter("line_color", color)

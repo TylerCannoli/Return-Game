@@ -13,7 +13,7 @@ func _initialize() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
 	await process_frame  # root is not inside the tree during _initialize
-	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	var main: Node = (load(_scene_arg(args)) as PackedScene).instantiate()
 	if args.has("nobatch"):
 		var sb: Node = main.find_child("StaticBatcher", true, false)
 		if sb != null:
@@ -65,3 +65,11 @@ func _initialize() -> void:
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 	quit()
+
+
+## "scene=res://..." picks the scene; default is the project's main scene.
+func _scene_arg(args: PackedStringArray) -> String:
+	for a: String in args:
+		if a.begins_with("scene="):
+			return a.substr(6)
+	return ProjectSettings.get_setting("application/run/main_scene")

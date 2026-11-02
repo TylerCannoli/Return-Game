@@ -2,6 +2,12 @@
 
 Running notes for the Week 5 documentary. Newest first. Screenshots are in `docs/screenshots/`.
 
+## 2026-11-02 (day): the prologue, "The Last Job"
+- The story arrived: a highly trained assassin with powerful cyberware (Surge is his cyberware). His last job is to fight through a government complex and kill the man behind the desk. Then the game cuts to him and his family.
+- `tools/gen_complex.py` builds a 7-room complex in a cold white, ice-cyan and steel palette: checkpoint courtyard → lobby atrium with mezzanines → security corridor → server hall → office floor → executive corridor → the target's office, with the city behind a glass wall.
+- A mission system (objectives, waypoint, red locked doors that slide open when a room is clear, checkpoints, end card). The target sits at his desk and raises his hands as you approach.
+- Verified by a scripted playthrough: every door opens in order, and "THE LAST JOB" fades in 2.5 s after the kill. 327–360 FPS.
+
 ## 2026-11-02 (morning): the district
 - The user approved the area plan from their phone and asked for a nightclub. The look was planned first, as a page with neon sketches of each area (`docs/district-plan.html`), and then built.
 - `tools/gen_district.py` generates the whole 150 × 150 m district: 644 blockout boxes in 7 areas plus the Plaza, merged into ~60 cells. **283–364 FPS** on the RTX 2070 from any viewpoint.
