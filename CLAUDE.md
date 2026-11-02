@@ -3,14 +3,21 @@
 ## Project
 A first-person cyberpunk game built in **Godot 4.7** (GDScript, Forward+ renderer, Jolt physics; minimum engine 4.5).
 
-- **Look — "neon blueprint":** dark matte geometry with glowing emissive edge lines, reflective floors, fog and bloom. Art target: `docs/reference/art-target.png`. What it actually shows:
-  - Pure black sky/void; no visible skybox.
-  - A colour gradient across the scene: **hot magenta/pink** on one side, shading through violet into **electric blue/indigo** on the other. (Cyan is allowed as an accent, but the reference palette is magenta → violet → blue.)
-  - Every edge is a thin glowing line: wireframe-like low-poly stalls, crates, awnings and figures, with dark near-black faces.
-  - A glossy black floor with a glowing tile grid and soft mirror reflections of the lines.
-  - Solid emissive accents (hanging lanterns) are the brightest elements, with strong bloom.
-  - Faint distance haze that fades far geometry into darkness.
-- **Enemies:** solid red silhouettes that shatter into shards on death.
+- **Look — "neon blueprint":** dark matte geometry with glowing emissive edge lines, reflective floors, fog and bloom. References in `docs/reference/`:
+  - `art-target.png` — **primary target** (combat alley, first-person with pistol). If the references disagree, this one wins.
+  - `art-target-market.png` — open market street (district exteriors, stalls, NPC density).
+  - `art-target-interior.png` — hotel lobby (interiors, signage, glass, furniture).
+
+  What they share:
+  - Black void sky, no skybox. Faces are near-black; **only the edges glow**, as thin lines with bloom.
+  - **Colour is split across the frame:** hot magenta/pink on one side, through violet, to **electric blue/cyan** on the other. Each prop is mostly one colour; the transition happens across space (e.g. per building or block), not as a rainbow inside a single object.
+  - A glossy black floor with a glowing tile grid and long, streaky wet-look reflections (SSR plus a roughness that smears the reflections vertically).
+  - Small solid emissive accents (pendant lights, lanterns, signs, logos) are the brightest things on screen.
+  - Distance haze fades far geometry into dark violet/blue.
+  - Readable signage is itself neon line-art (katakana sign, "ZENITH HOTEL" logo). Glass shows the city through it.
+- **Player view:** a first-person viewmodel gun drawn as **white/lavender edge lines** over dark faces; a white starburst muzzle flash; ejected shell casings glow white.
+- **Enemies:** red low-poly humanoids. The edges are bright red-orange lines and the faces are deep translucent red, so enemies read as solid red silhouettes from range and the edge detail shows up close. They shatter into red shards on death. **Red is reserved for enemies and hostile fire.** Nothing else in the world uses it.
+- **Combat VFX:** bright tracer streaks; red shard bursts on impact and death.
 - **Signature mechanic: Surge.** A Dead Eye-style time-dilation ability on a meter. Hold to slow the world to ~0.1x while the player keeps moving at close to full speed. It drains over ~4 s, and kills refill it.
 - **Structure:** one open district (~150×150 m), story missions, real-time gunplay.
 
