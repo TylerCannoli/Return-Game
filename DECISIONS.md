@@ -20,3 +20,7 @@ Locked decisions. Changing one requires an explicit, dated entry below.
 ## 2026-11-02 — District approved
 12. **District layout and areas** per `docs/district-plan.html` / `docs/specs/08-district.md`: Rail Yard, Zenith Hotel, Nightclub "PRISM" (north); Alley, Plaza, Night Market (middle); Docks & Canal (south). Each has its own palette and a contrasting enemy colour.
 13. **Story flow default:** start in the Alley → finale in the Plaza → escape by the Docks.
+
+## 2026-11-02 — Story opening
+14. **Player:** a highly trained assassin with powerful cyberware (Surge is cyberware).
+15. **Prologue mission "The Last Job":** fight through a multi-room government complex and kill the target behind his desk; his last mission. Then cut to him and his family, where an event kickstarts the game. The prologue is the first playable mission (spec 09).
