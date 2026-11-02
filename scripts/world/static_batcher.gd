@@ -2,8 +2,11 @@ class_name StaticBatcher
 extends Node3D
 ## Merges the visuals of every NeonBox under [member target] into a few meshes
 ## per spatial cell (faces + lines), with colours baked into vertex colours.
+## KitBuilding facade pieces go into per-cell MultiMeshes (one per piece type,
+## colours in the instance colour/custom data, neon_kit_baked) that hide past
+## [member kit_range]; the plain batched box stays as the far LOD.
 ## Collision stays on the original boxes. Cuts draw calls by 10-50x.
-## See docs/specs/08-district-DRAFT.md ("Tech").
+## See docs/specs/08-district.md ("Tech") and docs/specs/14-building-kit.md.
 
 const FACE_BAKED: Material = preload("res://assets/materials/neon_face_baked.tres")
 const LINE_BAKED: Material = preload("res://assets/materials/neon_line_baked.tres")
@@ -15,9 +18,16 @@ const LINE_BAKED: Material = preload("res://assets/materials/neon_line_baked.tre
 ## Boxes in this group are left alone (doors, moving props).
 @export var exclude_group: StringName = &"dynamic"
 @export var enabled: bool = true
+## Kit pieces (windows, balconies...) are hidden beyond this camera distance.
+@export var kit_range: float = 100.0
+## Distance band over which kit cells fade out (0 = hard cut).
+@export var kit_range_margin: float = 0.0
 
 var batched_box_count: int = 0
 var cell_count: int = 0
+var kit_building_count: int = 0
+var kit_instance_count: int = 0
+var kit_multimesh_count: int = 0
 
 
 func _ready() -> void:
@@ -33,7 +43,9 @@ func batch() -> void:
 	var cells: Dictionary = {}  # Vector2i -> {"faces": Arrays, "lines": Arrays}
 	var to_hide: Array[NeonBox] = []
 	var inv: Transform3D = global_transform.affine_inverse()
-	for box: NeonBox in _find_boxes(root):
+	var boxes: Array[NeonBox] = _find_boxes(root)
+	_batch_kit(boxes, inv)
+	for box: NeonBox in boxes:
 		var key: Vector2i = Vector2i(floori(box.global_position.x / cell_size), floori(box.global_position.z / cell_size))
 		if not cells.has(key):
 			cells[key] = {"faces": _new_buffers(), "lines": _new_buffers()}
@@ -57,6 +69,52 @@ func batch() -> void:
 		box.set_visuals_visible(false)
 	batched_box_count = to_hide.size()
 	cell_count = cells.size()
+
+
+## Groups every KitBuilding's pieces by (cell, piece) into MultiMeshes.
+func _batch_kit(boxes: Array[NeonBox], inv: Transform3D) -> void:
+	var kit_cells: Dictionary = {}  # Vector2i -> {piece: [Array[Transform3D], PackedColorArray, PackedColorArray]}
+	for box: NeonBox in boxes:
+		if not box is KitBuilding:
+			continue
+		var kb: KitBuilding = box as KitBuilding
+		var base: Transform3D = inv * kb.global_transform
+		for p: KitBuilding.Placement in kb.get_kit_placements():
+			var xf: Transform3D = base * p.xform
+			var world: Vector3 = global_transform * xf.origin
+			var key: Vector2i = Vector2i(floori(world.x / cell_size), floori(world.z / cell_size))
+			if not kit_cells.has(key):
+				kit_cells[key] = {}
+			var cell: Dictionary = kit_cells[key]
+			if not cell.has(p.piece):
+				var xs: Array[Transform3D] = []
+				cell[p.piece] = [xs, PackedColorArray(), PackedColorArray()]
+			var e: Array = cell[p.piece]
+			(e[0] as Array).append(xf)
+			var cs: PackedColorArray = e[1]
+			cs.append(p.color.srgb_to_linear())
+			e[1] = cs
+			var gs: PackedColorArray = e[2]
+			gs.append(p.glow.srgb_to_linear())
+			e[2] = gs
+			kit_instance_count += 1
+		kb.mark_kit_batched()
+		kit_building_count += 1
+	for key: Vector2i in kit_cells:
+		var cell: Dictionary = kit_cells[key]
+		for piece: StringName in cell:
+			var e: Array = cell[piece]
+			var mmi: MultiMeshInstance3D = KitLibrary.make_instance(piece, e[0], e[1], e[2])
+			if mmi == null:
+				continue
+			mmi.name = "Cell%d_%d_Kit_%s" % [key.x, key.y, piece]
+			if kit_range > 0.0:
+				mmi.visibility_range_end = kit_range
+				mmi.visibility_range_end_margin = kit_range_margin
+				if kit_range_margin > 0.0:
+					mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+			add_child(mmi)
+			kit_multimesh_count += 1
 
 
 func _find_boxes(root: Node) -> Array[NeonBox]:

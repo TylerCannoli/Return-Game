@@ -1,8 +1,10 @@
 extends SceneTree
 ## Dev tool: GPU/CPU benchmark of the main scene, optionally with N extra
 ## NeonBox "buildings" scattered over a 150x150 m district. Windows build only.
-##   godot.exe --path <proj> --resolution 1920x1080 -s res://tools/benchmark.gd -- [extra_boxes] [nobatch]
+##   godot.exe --path <proj> --resolution 1920x1080 -s res://tools/benchmark.gd -- [extra_boxes] [nobatch] [nokit]
+##       [scene=res://...] [at=x,y,z,yaw]
 ## The test room batches itself; extra boxes are batched too unless "nobatch" is passed.
+## "nokit" skips all building-kit facade detail (KitLibrary.enabled = false).
 ## Prints avg FPS, CPU/GPU frame times, draw calls and primitive count.
 
 const BOX_SCENE: PackedScene = preload("res://scenes/world/neon_box.tscn")
@@ -13,6 +15,8 @@ func _initialize() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
 	await process_frame  # root is not inside the tree during _initialize
+	if args.has("nokit"):
+		KitLibrary.enabled = false
 	var main: Node = (load(_scene_arg(args)) as PackedScene).instantiate()
 	if args.has("nobatch"):
 		var sb: Node = main.find_child("StaticBatcher", true, false)
@@ -60,8 +64,8 @@ func _initialize() -> void:
 		cpu += RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu()
 		gpu += RenderingServer.viewport_get_measured_render_time_gpu(vp)
 	var secs: float = (Time.get_ticks_usec() - t0) / 1_000_000.0
-	print("BENCH %s extra=%d  fps=%.0f  frame=%.2fms  render_cpu=%.2fms  gpu=%.2fms  draw_calls=%d  primitives=%d" % [
-		"batched" if batch_district else "unbatched", extra, frames / secs, secs * 1000.0 / frames, cpu / frames, gpu / frames,
+	print("BENCH %s%s extra=%d  fps=%.0f  frame=%.2fms  render_cpu=%.2fms  gpu=%.2fms  draw_calls=%d  primitives=%d" % [
+		"batched" if batch_district else "unbatched", " nokit" if args.has("nokit") else "", extra, frames / secs, secs * 1000.0 / frames, cpu / frames, gpu / frames,
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 	quit()

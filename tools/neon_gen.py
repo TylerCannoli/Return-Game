@@ -9,7 +9,13 @@ import random
 from pathlib import Path
 
 rng = random.Random(2026)
-COUNT = {"boxes": 0}
+COUNT = {"boxes": 0, "kit": 0}
+
+# KitBuilding styles (scripts/world/kit_building.gd, docs/specs/14-building-kit.md).
+STYLES = {"tenement": 0, "shop": 1, "tower": 2, "warehouse": 3, "house": 4, "wall": 5, "interior": 6}
+# Face bits: +Z, -Z, +X, -X.
+PZ, NZ, PX, NX = 1, 2, 4, 8
+ALL_FACES = 15
 
 
 def hexc(h):
@@ -93,14 +99,15 @@ class Scene:
 
 
 S = None
-BOX = FLOOR_SHADER = WATER_SHADER = NAV = BATCH = MOVER = CYCLER = WAVES = ZONE = None
+BOX = FLOOR_SHADER = WATER_SHADER = NAV = BATCH = MOVER = CYCLER = WAVES = ZONE = KIT = None
 
 
 def init(seed=2026):
     """Fresh scene + the shared ext resources (order is stable, so output is stable)."""
-    global S, BOX, FLOOR_SHADER, WATER_SHADER, NAV, BATCH, MOVER, CYCLER, WAVES, ZONE
+    global S, BOX, FLOOR_SHADER, WATER_SHADER, NAV, BATCH, MOVER, CYCLER, WAVES, ZONE, KIT
     rng.seed(seed)
     COUNT["boxes"] = 0
+    COUNT["kit"] = 0
     S = Scene()
     BOX = S.ext_res("PackedScene", "res://scenes/world/neon_box.tscn")
     FLOOR_SHADER = S.ext_res("Shader", "res://shaders/neon_floor.gdshader")
@@ -111,6 +118,7 @@ def init(seed=2026):
     CYCLER = S.ext_res("Script", "res://scripts/world/color_cycler.gd")
     WAVES = S.ext_res("PackedScene", "res://scenes/world/wave_spawner.tscn")
     ZONE = S.ext_res("PackedScene", "res://scenes/world/area_zone.tscn")
+    KIT = S.ext_res("Script", "res://scripts/world/kit_building.gd")
 
 
 
@@ -127,6 +135,43 @@ def box(parent, name, pos, size, color, rot=(0, 0, 0), panel=0.0, glow=False, co
         props["line_thickness"] = thickness
     COUNT["boxes"] += 1
     return S.node(name, parent=parent, instance=BOX, props=props, groups=["dynamic"] if dynamic else None)
+
+
+def kit_seed(pos, size):
+    """Stable per-building seed from its placement (never touches the layout rng)."""
+    v = (round(pos[0] * 10), round(pos[1] * 10), round(pos[2] * 10), round(size[0] * 10), round(size[1] * 10))
+    h = 1469598103
+    for x in v:
+        h = ((h ^ (x & 0xFFFFFFFF)) * 16777619) & 0x3FFFFFFF
+    return h
+
+
+def kit(parent, name, pos, size, color, style, faces=ALL_FACES, accent=None, lit=0.25, roof=True, panel=0.15,
+        rot=(0, 0, 0), clear=None, outer=None, thickness=None):
+    """A KitBuilding: a NeonBox (box collision + silhouette) dressed with facade pieces.
+    style: key of STYLES; faces: bitmask of PZ/NZ/PX/NX; clear = (x0, x1, top) along-face
+    range kept free of pieces; outer = (style, faces) second layout on other faces."""
+    props = {"transform": xf(pos, rot), "script": f'ExtResource("{KIT}")', "size": f"Vector3({fmt(size)})",
+             "line_color": f"Color({fmt(color)}, 1)", "kit_style": STYLES[style], "kit_faces": faces,
+             "kit_seed": kit_seed(pos, size)}
+    if panel:
+        props["panel_lines"] = panel
+    if thickness:
+        props["line_thickness"] = thickness
+    if accent is not None:
+        props["accent_color"] = f"Color({fmt(accent)}, 1)"
+    if lit != 0.25:
+        props["lit_ratio"] = lit
+    if not roof:
+        props["kit_roof"] = "false"
+    if clear is not None:
+        props["kit_clear"] = f"Vector3({fmt(clear)})"
+    if outer is not None:
+        props["outer_style"] = STYLES[outer[0]]
+        props["outer_faces"] = outer[1]
+    COUNT["boxes"] += 1
+    COUNT["kit"] += 1
+    return S.node(name, "StaticBody3D", parent=parent, props=props)
 
 
 def group(name, parent="."):
@@ -146,13 +191,32 @@ def gradient(cols, t):
     return lerp_c(cols[1], cols[2], (t - 0.5) * 2)
 
 
-def ring(parent, x0, x1, z0, z1, cols, heights, depth=6.0, seg=(8, 14), gaps=(), sides="nsew"):
-    """Buildings along a block's edges, leaving gaps: gaps = [(side, a, b)] in along-axis metres."""
+# Face bits per ring side: (outward = away from the block centre, inward).
+RING_FACES = {"n": (NZ, PZ), "s": (PZ, NZ), "w": (NX, PX), "e": (PX, NX)}
+
+
+def ring(parent, x0, x1, z0, z1, cols, heights, depth=6.0, seg=(8, 14), gaps=(), sides="nsew",
+         style=None, faces="both", accent=None, lit=0.25, tower_above=None, ends=True):
+    """Buildings along a block's edges, leaving gaps: gaps = [(side, a, b)] in along-axis metres.
+    style (a STYLES key) dresses them with the building kit on the "out", "in" or "both"
+    faces (relative to the block); tower_above = height above which style becomes "tower";
+    ends dresses the end faces at the run ends and next to gaps."""
     def gap_hit(side, a, b):
         return any(s == side and a < gb and b > ga for s, ga, gb in gaps)
 
+    def face_bits(side, a, b, start, end, along_x, prev_gap, next_gap):
+        out_bit, in_bit = RING_FACES[side]
+        bits = (out_bit if faces in ("out", "both") else 0) | (in_bit if faces in ("in", "both") else 0)
+        if ends:
+            if a <= start + 0.01 or prev_gap:
+                bits |= NX if along_x else NZ
+            if b >= end - 0.01 or next_gap:
+                bits |= PX if along_x else PZ
+        return bits
+
     def run(side, start, end, fixed, along_x):
         p = start
+        prev_gap = False
         while p < end - 0.5:
             length = min(rng.uniform(*seg), end - p)
             if end - (p + length) < 3:
@@ -169,7 +233,16 @@ def ring(parent, x0, x1, z0, z1, cols, heights, depth=6.0, seg=(8, 14), gaps=(),
                     t = (fixed - x0) / max(x1 - x0, 1)
                     pos = (fixed, 0, mid)
                     size = (depth, h, length - 0.3)
-                box(parent, "Bldg", pos, size, gradient(cols, t), panel=1.0)
+                if style is None:
+                    box(parent, "Bldg", pos, size, gradient(cols, t), panel=1.0)
+                else:
+                    st = "tower" if tower_above is not None and h > tower_above else style
+                    next_gap = gap_hit(side, b, b + 0.6)
+                    kit(parent, "Bldg", pos, size, gradient(cols, t), st,
+                        faces=face_bits(side, a, b, start, end, along_x, prev_gap, next_gap), accent=accent, lit=lit)
+                prev_gap = False
+            else:
+                prev_gap = True
             p = b
 
     if "n" in sides:
@@ -184,11 +257,39 @@ def ring(parent, x0, x1, z0, z1, cols, heights, depth=6.0, seg=(8, 14), gaps=(),
         run("e", zs, ze, x1 - depth / 2, False)
 
 
-def shell(parent, x0, x1, z0, z1, height, color, door=None, glass_side=None, thick=0.5, ceiling=True):
+# Face bits per shell wall: (inside the room, outside).
+SHELL_FACES = {"n": (PZ, NZ), "s": (NZ, PZ), "w": (PX, NX), "e": (NX, PX)}
+
+
+def shell(parent, x0, x1, z0, z1, height, color, door=None, glass_side=None, thick=0.5, ceiling=True,
+          trim="interior", outside=None, accent=None, lit=0.25, clear=None):
     """Interior building shell from wall slabs (so walls render from inside).
     door = (side, a, b) opening in along-axis metres, or a list of them;
-    glass_side = side drawn as a mullion grid."""
+    glass_side = side drawn as a mullion grid.
+    trim = kit style for the inside faces (None = plain boxes); outside = {side: style}
+    dresses the outside faces too; clear = {side: (a, b, top)} along-axis world range
+    kept free of kit pieces on that wall."""
     doors = [] if door is None else ([door] if isinstance(door, tuple) else list(door))
+    outside = outside or {}
+    clear = clear or {}
+
+    def wall_box(side, name, pos, size, along_x, mid):
+        if trim is None and side not in outside:
+            box(parent, name, pos, size, color, panel=0.6)
+            return
+        in_bit, out_bit = SHELL_FACES[side]
+        c = None
+        if side in clear:
+            a, b, top = clear[side]
+            # Along-face local x: faces +Z/-X run along +X/+Z, faces -Z/+X along -X/-Z.
+            sign = 1 if in_bit in (PZ, NX) else -1
+            lo, hi = sorted((sign * (a - mid), sign * (b - mid)))
+            c = (lo, hi, top)
+        st = trim if trim is not None else outside[side]
+        bits = in_bit if trim is not None else out_bit
+        outer = (outside[side], out_bit) if (trim is not None and side in outside) else None
+        kit(parent, name, pos, size, color, st, faces=bits, accent=accent, lit=lit, roof=False,
+            panel=0.0 if st == "interior" else 0.15, clear=c, outer=outer)
 
     def wall(side, fixed, a, b, along_x):
         if glass_side == side:
@@ -219,7 +320,8 @@ def shell(parent, x0, x1, z0, z1, height, color, door=None, glass_side=None, thi
             mid = (da + db) / 2
             pos = (mid, 3.2, fixed) if along_x else (fixed, 3.2, mid)
             span = db - da
-            box(parent, "Lintel", pos, (span, height - 3.2, thick) if along_x else (thick, height - 3.2, span), color, panel=0.6)
+            box(parent, "Lintel", pos, (span, height - 3.2, thick) if along_x else (thick, height - 3.2, span), color,
+                panel=0.6 if trim is None else 0.0)
         segments.append((cursor, b))
         for sa, sb in segments:
             if sb - sa < 0.05:
@@ -227,7 +329,7 @@ def shell(parent, x0, x1, z0, z1, height, color, door=None, glass_side=None, thi
             mid = (sa + sb) / 2
             pos = (mid, 0, fixed) if along_x else (fixed, 0, mid)
             size = (sb - sa, height, thick) if along_x else (thick, height, sb - sa)
-            box(parent, "Wall", pos, size, color, panel=0.6)
+            wall_box(side, "Wall", pos, size, along_x, mid)
 
     wall("n", z0 + thick / 2, x0, x1, True)
     wall("s", z1 - thick / 2, x0, x1, True)

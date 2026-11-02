@@ -36,6 +36,14 @@ ENEMY = {
     "docks": hexc("3dff8a"),
 }
 STREET = (0.45, 0.4, 0.6)
+# Glow accents for lit windows and signs (kit), per area.
+ACCENT = {
+    "alley": hexc("ff6fb5"), "club": hexc("4dff6a"), "market": hexc("ffd36b"), "hotel": hexc("c8b8ff"),
+    "rail": hexc("c8ff3d"), "plaza": hexc("fff4d6"), "docks": hexc("ff8a1e"),
+}
+# Alley test-room buildings dressed with the kit, facing the alley (left side +X, right -X).
+ALLEY_KIT = {"L_Building1": PX, "L_Building2": PX, "L_Building3": PX,
+             "R_Building1": NX, "R_Building2": NX, "R_Building3": NX}
 
 
 # --- Root ------------------------------------------------------------------------
@@ -68,15 +76,20 @@ S.node("Water", "MeshInstance3D", parent="Floors",
 # --- Perimeter ring (closes the world) ---------------------------------------------
 group("Perimeter")
 # North edge: rail | hotel | club colours.
+# Kit facades face into the district ("in"); towers above 24 m.
 for x0, x1, key in [(-82, -26, "rail"), (-26, 26, "hotel"), (26, 82, "club")]:
-    ring("Perimeter", x0, x1, -82, -72, P[key], (18, 32), depth=10, sides="n")
+    ring("Perimeter", x0, x1, -82, -72, P[key], (18, 32), depth=10, sides="n",
+         style="tenement", faces="in", tower_above=24, ends=False, accent=ACCENT[key])
 # West edge: rail (north), alley (middle), docks (south).
 for z0, z1, key in [(-72, -26, "rail"), (-26, 26, "alley"), (26, 68, "docks")]:
-    ring("Perimeter", -82, -72, z0, z1, P[key], (16, 30), depth=10, sides="w")
+    ring("Perimeter", -82, -72, z0, z1, P[key], (16, 30), depth=10, sides="w",
+         style="tenement", faces="in", tower_above=24, ends=False, accent=ACCENT[key])
 for z0, z1, key in [(-72, -26, "club"), (-26, 26, "market"), (26, 68, "docks")]:
-    ring("Perimeter", 72, 82, z0, z1, P[key], (16, 30), depth=10, sides="e")
-# Far shore warehouses (unreachable backdrop).
-ring("Perimeter", -82, 82, 76, 92, P["docks"], (8, 18), depth=12, seg=(12, 20), sides="n")
+    ring("Perimeter", 72, 82, z0, z1, P[key], (16, 30), depth=10, sides="e",
+         style="tenement", faces="in", tower_above=24, ends=False, accent=ACCENT[key])
+# Far shore warehouses (unreachable backdrop), facing the canal.
+ring("Perimeter", -82, 82, 76, 92, P["docks"], (8, 18), depth=12, seg=(12, 20), sides="n",
+     style="warehouse", faces="out", ends=False, accent=ACCENT["docks"])
 
 # --- The Alley (start) ----------------------------------------------------------------
 group("Alley")
@@ -87,16 +100,25 @@ AX = -51.0
 for name, pos, size, col, extra in test_room.BOXES:
     if name in ("FrontWall", "BackWall", "BackGate"):
         continue  # the alley opens onto the streets at both ends
+    if name in ALLEY_KIT:
+        kit("Alley", name, (pos[0] + AX, pos[1], pos[2]), size, col, "tenement", faces=ALLEY_KIT[name],
+            accent=ACCENT["alley"], lit=0.3)
+        continue
     box("Alley", name, (pos[0] + AX, pos[1], pos[2]), size, col,
         panel=extra.get("panel_lines", 0.0), glow=extra.get("solid_glow", False),
         collide=extra.get("collide", True), thickness=extra.get("line_thickness"))
 # Extend the alley walls to the block ends (test room covered z -18..12).
 for zc, length in [(16.5, 9.0), (-19.5, 3.0)]:
-    box("Alley", "L_Ext", (AX - 7.0, 0, zc), (4, rng.uniform(10, 14), length), P["alley"][0], panel=1.0)
-    box("Alley", "R_Ext", (AX + 7.0, 0, zc), (4, rng.uniform(10, 14), length), P["alley"][2], panel=1.0)
+    end_face = PZ if zc > 0 else NZ  # the block-end face onto the street
+    kit("Alley", "L_Ext", (AX - 7.0, 0, zc), (4, rng.uniform(10, 14), length), P["alley"][0], "tenement",
+        faces=PX | end_face, accent=ACCENT["alley"], lit=0.3)
+    kit("Alley", "R_Ext", (AX + 7.0, 0, zc), (4, rng.uniform(10, 14), length), P["alley"][2], "tenement",
+        faces=NX | end_face, accent=ACCENT["alley"], lit=0.3)
 # Fill the rest of the block (west of the alley, east of the alley).
-ring("Alley", -72, AX - 9.5, -21, 21, P["alley"], (10, 18), depth=AX - 9.5 + 72, sides="w")
-ring("Alley", AX + 9.5, -30, -21, 21, P["alley"], (10, 18), depth=-30 - (AX + 9.5), sides="e")
+ring("Alley", -72, AX - 9.5, -21, 21, P["alley"], (10, 18), depth=AX - 9.5 + 72, sides="w",
+     style="tenement", faces="in", accent=ACCENT["alley"], lit=0.3)
+ring("Alley", AX + 9.5, -30, -21, 21, P["alley"], (10, 18), depth=-30 - (AX + 9.5), sides="e",
+     style="shop", faces="out", accent=ACCENT["alley"], lit=0.3)
 # Landmark: tall vertical sign at the north mouth of the alley.
 box("Alley", "LandmarkSignFrame", (AX + 4.8, 4.0, -20.0), (0.3, 9.0, 1.4), P["alley"][2], collide=False)
 box("Alley", "LandmarkSignPanel", (AX + 4.62, 4.4, -20.0), (0.05, 8.2, 1.0), hexc("ff6fb5"), glow=True, collide=False)
@@ -122,13 +144,14 @@ for k in range(8):
     box("Plaza", "Planter", (17.5 * math.cos(th), 0, 17.5 * math.sin(th)), (1.4, 0.9, 1.4), pc[0])
 for sx in (-1, 1):
     for sz in (-1, 1):
-        box("Plaza", "CornerTower", (sx * 17.5, 0, sz * 17.5), (7, rng.uniform(24, 32), 7), pc[0] if sx < 0 else pc[2], panel=1.0)
+        kit("Plaza", "CornerTower", (sx * 17.5, 0, sz * 17.5), (7, rng.uniform(24, 32), 7), pc[0] if sx < 0 else pc[2],
+            "tower", accent=ACCENT["plaza"], lit=0.3)
 
 # --- Night Market (east) ------------------------------------------------------------
 group("Market")
 mc = P["market"]
 ring("Market", 30, 72, -21, 21, mc, (9, 16), depth=6,
-     gaps=[("w", -5, 5), ("n", 46, 56), ("s", 46, 56)])
+     gaps=[("w", -5, 5), ("n", 46, 56), ("s", 46, 56)], style="shop", faces="both", accent=ACCENT["market"], lit=0.35)
 
 
 def stall(parent, x, z, facing):
@@ -163,8 +186,9 @@ for z in (-5.5, 5.5):
 # --- Zenith Hotel (north centre) ----------------------------------------------------
 group("Hotel")
 hc = P["hotel"]
-shell("Hotel", -15, 15, -52, -34, 9.0, hc[0], door=("s", -3, 3), glass_side="e")
-box("Hotel", "Tower", (0, 0, -63), (24, 30, 14), hc[1], panel=1.0)
+shell("Hotel", -15, 15, -52, -34, 9.0, hc[0], door=("s", -3, 3), glass_side="e",
+      outside={"s": "tower", "w": "tower"}, accent=ACCENT["hotel"], clear={"n": (-4, 4, 9)})
+kit("Hotel", "Tower", (0, 0, -63), (24, 30, 14), hc[1], "tower", accent=ACCENT["hotel"], lit=0.35)
 box("Hotel", "TowerLogo", (0, 31.5, -56), (2.4, 2.4, 0.2), hc[2], rot=(0, 0, 45), glow=True, collide=False)
 # Lobby interior.
 box("Hotel", "Reception", (0, 0, -48.5), (10, 1.1, 1.4), hc[0])
@@ -235,7 +259,9 @@ for a, b in [(-72, -56), (-50, -31)]:
 # --- Nightclub "PRISM" (north-east) ---------------------------------------------------
 group("Nightclub")
 cc = P["club"]
-shell("Nightclub", 34, 68, -66, -38, 10.0, hexc("6a1fb0"), door=("s", 49, 53))
+shell("Nightclub", 34, 68, -66, -38, 10.0, hexc("6a1fb0"), door=("s", 49, 53),
+      outside={"s": "warehouse", "w": "warehouse", "e": "warehouse"}, accent=ACCENT["club"], lit=0.15,
+      clear={"e": (-60, -44, 4.0)})
 # Facade: vertical PRISM sign, triangle logo, queue rails, bouncer booth.
 box("Nightclub", "PrismSignFrame", (40, 0.5, -37.3), (2.2, 19, 0.4), cc[0], collide=False)
 box("Nightclub", "PrismSign", (40, 1.0, -37.05), (1.6, 18, 0.1), cc[1], glow=True, collide=False)
@@ -312,7 +338,8 @@ group("Docks")
 dc = P["docks"]
 for x in (-58, -30, -2, 26, 54):
     w = rng.uniform(15, 18)
-    box("Docks", "Warehouse", (x, 0, 37), (w, 9, 12), dc[0], panel=1.0)
+    kit("Docks", "Warehouse", (x, 0, 37), (w, 9, 12), dc[0], "warehouse", accent=ACCENT["docks"], roof=False,
+        clear=(-2.8, 2.8, 5.6))
     box("Docks", "Roof", (x, 9, 37), (w, 0.4, 12.4), dc[0])
     box("Docks", "DoorStrip", (x, 5.2, 43.05), (5, 0.25, 0.1), dc[1], glow=True, collide=False)
     box("Docks", "Door", (x, 0, 43.0), (5, 5, 0.1), dc[1], panel=0.3)
@@ -371,4 +398,4 @@ S.node("NavRegion", parent=".", instance=NAV)
 S.node("StaticBatcher", parent=".", instance=BATCH)
 
 S.write("scenes/district/district.tscn")
-print(f"wrote scenes/district/district.tscn: {COUNT['boxes']} boxes")
+print(f"wrote scenes/district/district.tscn: {COUNT['boxes']} boxes ({COUNT['kit']} kit buildings)")
