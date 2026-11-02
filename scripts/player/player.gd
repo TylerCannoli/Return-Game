@@ -1,0 +1,149 @@
+class_name Player
+extends CharacterBody3D
+## First-person controller: mouse look, walk, sprint, crouch, jump.
+## Origin is at the feet. See docs/specs/02-fps-controller.md.
+
+@export_group("Look")
+@export var mouse_sensitivity: float = 0.0022  ## Radians per pixel.
+@export var pitch_limit_deg: float = 89.0
+
+@export_group("Move")
+@export var walk_speed: float = 5.0
+@export var sprint_speed: float = 8.5
+@export var crouch_speed: float = 2.5
+@export var ground_accel: float = 60.0
+@export var ground_decel: float = 50.0
+@export var air_accel: float = 12.0
+
+@export_group("Jump")
+@export var jump_velocity: float = 5.0
+@export var coyote_time: float = 0.12
+@export var jump_buffer_time: float = 0.12
+## Upward velocity is multiplied by this when jump is released early.
+@export_range(0.0, 1.0) var jump_cut_factor: float = 0.5
+
+@export_group("Crouch")
+@export var stand_height: float = 1.8
+@export var crouch_height: float = 1.0
+@export var eye_below_top: float = 0.15
+@export var crouch_transition_speed: float = 10.0
+
+@export_group("Camera")
+@export var base_fov: float = 80.0
+@export var sprint_fov_bonus: float = 8.0
+@export var fov_lerp_speed: float = 8.0
+
+var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var _coyote_timer: float = 0.0
+var _jump_buffer_timer: float = 0.0
+var _is_crouching: bool = false
+var _is_sprinting: bool = false
+var _height: float = 1.8
+
+@onready var _head: Node3D = %Head
+@onready var _camera: Camera3D = %Camera
+@onready var _collision: CollisionShape3D = %CollisionShape
+@onready var _capsule: CapsuleShape3D = _collision.shape as CapsuleShape3D
+
+
+func _ready() -> void:
+	_height = stand_height
+	_apply_height()
+	_camera.fov = base_fov
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		var motion: InputEventMouseMotion = event
+		rotate_y(-motion.relative.x * mouse_sensitivity)
+		_head.rotation.x = clampf(
+			_head.rotation.x - motion.relative.y * mouse_sensitivity,
+			-deg_to_rad(pitch_limit_deg),
+			deg_to_rad(pitch_limit_deg)
+		)
+	elif event.is_action_pressed("ui_cancel"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif event is InputEventMouseButton and event.pressed \
+			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _physics_process(delta: float) -> void:
+	var on_floor: bool = is_on_floor()
+	var input: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+
+	_update_crouch(delta)
+	_is_sprinting = Input.is_action_pressed("sprint") and not _is_crouching and input.y < -0.1
+
+	# Gravity.
+	if not on_floor:
+		velocity.y -= _gravity * delta
+
+	# Horizontal movement.
+	var wish_dir: Vector3 = transform.basis * Vector3(input.x, 0.0, input.y)
+	var target: Vector3 = wish_dir * _current_speed()
+	var horizontal: Vector3 = Vector3(velocity.x, 0.0, velocity.z)
+	if on_floor:
+		var rate: float = ground_accel if input != Vector2.ZERO else ground_decel
+		horizontal = horizontal.move_toward(target, rate * delta)
+	elif input != Vector2.ZERO:
+		horizontal = horizontal.move_toward(target, air_accel * delta)
+	velocity.x = horizontal.x
+	velocity.z = horizontal.z
+
+	# Jump: coyote time + input buffer + variable height.
+	_coyote_timer = coyote_time if on_floor else maxf(_coyote_timer - delta, 0.0)
+	if Input.is_action_just_pressed("jump"):
+		_jump_buffer_timer = jump_buffer_time
+	else:
+		_jump_buffer_timer = maxf(_jump_buffer_timer - delta, 0.0)
+	if _jump_buffer_timer > 0.0 and _coyote_timer > 0.0 and not _is_crouching:
+		velocity.y = jump_velocity
+		_jump_buffer_timer = 0.0
+		_coyote_timer = 0.0
+	if Input.is_action_just_released("jump") and velocity.y > 0.0:
+		velocity.y *= jump_cut_factor
+
+	move_and_slide()
+	_update_fov(delta)
+
+
+func _current_speed() -> float:
+	if _is_crouching:
+		return crouch_speed
+	if _is_sprinting:
+		return sprint_speed
+	return walk_speed
+
+
+func _update_crouch(delta: float) -> void:
+	var wants_crouch: bool = Input.is_action_pressed("crouch")
+	if wants_crouch:
+		_is_crouching = true
+	elif _is_crouching and _can_stand():
+		_is_crouching = false
+	var target_height: float = crouch_height if _is_crouching else stand_height
+	if not is_equal_approx(_height, target_height):
+		_height = move_toward(_height, target_height, crouch_transition_speed * delta)
+		_apply_height()
+
+
+func _can_stand() -> bool:
+	var rise: float = stand_height - _height
+	if rise <= 0.0:
+		return true
+	# Temporarily test with the standing capsule to see if the space above is free.
+	return not test_move(global_transform, Vector3.UP * rise)
+
+
+func _apply_height() -> void:
+	_capsule.height = _height
+	_collision.position.y = _height * 0.5
+	_head.position.y = _height - eye_below_top
+
+
+func _update_fov(delta: float) -> void:
+	var moving_fast: bool = _is_sprinting and Vector2(velocity.x, velocity.z).length() > walk_speed
+	var target_fov: float = base_fov + (sprint_fov_bonus if moving_fast else 0.0)
+	_camera.fov = lerpf(_camera.fov, target_fov, 1.0 - exp(-fov_lerp_speed * delta))

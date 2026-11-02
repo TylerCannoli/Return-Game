@@ -1,0 +1,48 @@
+// Dark faces with optional faint panel lines (the "blueprint" detail on walls).
+// Panel lines are world-aligned on each face, chosen by the face normal.
+shader_type spatial;
+
+instance uniform vec4 line_color : source_color = vec4(1.0, 0.2, 0.9, 1.0);
+instance uniform float panel_strength = 0.0; // 0 = plain dark face
+uniform vec3 base_color : source_color = vec3(0.012, 0.01, 0.018);
+uniform float face_roughness : hint_range(0.0, 1.0) = 0.35;
+uniform vec2 panel_size = vec2(2.0, 3.0); // horizontal, vertical metres
+uniform float panel_line_width = 0.03;
+uniform float panel_energy : hint_range(0.0, 8.0) = 0.6;
+
+varying vec3 world_pos;
+varying vec3 world_normal;
+
+void vertex() {
+	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+
+float grid(vec2 p, vec2 cell) {
+	vec2 dist = abs(fract(p / cell - 0.5) - 0.5) * cell;
+	vec2 aa = fwidth(p);
+	vec2 hw = vec2(panel_line_width * 0.5);
+	vec2 l = 1.0 - smoothstep(hw - aa, hw + aa, dist);
+	return max(l.x, l.y);
+}
+
+void fragment() {
+	vec3 n = abs(world_normal);
+	vec2 uv;
+	vec2 cell;
+	if (n.y > n.x && n.y > n.z) {
+		uv = world_pos.xz;          // top/bottom
+		cell = panel_size.xx;
+	} else if (n.x > n.z) {
+		uv = world_pos.zy;          // faces pointing along X
+		cell = panel_size;
+	} else {
+		uv = world_pos.xy;          // faces pointing along Z
+		cell = panel_size;
+	}
+	float panel = panel_strength > 0.0 ? grid(uv, cell) * panel_strength : 0.0;
+	ALBEDO = base_color;
+	ROUGHNESS = face_roughness;
+	SPECULAR = 0.3;
+	EMISSION = line_color.rgb * panel_energy * panel;
+}

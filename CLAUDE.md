@@ -19,7 +19,7 @@ A first-person cyberpunk game built in **Godot 4.7** (GDScript, Forward+ rendere
 - **Player view:** a first-person viewmodel gun drawn as **white/lavender edge lines** over dark faces; a white starburst muzzle flash; ejected shell casings glow white.
 - **Enemies:** glowing low-poly humanoid silhouettes that shatter into shards on death. **They don't have to be red.** Their colour can vary (by enemy type, faction or area). Red, as in `art-target.png`, is just one option. Whatever the colour, the body is lit all the way through and the edges are brighter, while world geometry has dark faces and glowing edges only, so enemies stay readable against any area palette.
 - **Combat VFX:** bright tracer streaks; shard bursts in the enemy's colour on impact and death.
-- **Signature mechanic: Surge.** A Dead Eye-style time-dilation ability on a meter. Hold to slow the world to ~0.1x while the player keeps moving at close to full speed. It drains over ~4 s, and kills refill it.
+- **Signature mechanic: Surge.** A Dead Eye-style time-dilation ability on a meter. Pure time dilation, with no target marking. Hold to slow the world to ~0.1x while the player moves at **1.25× normal speed** (real time). It drains over ~4 s, and kills refill it. Built in W2.
 - **Structure:** one open district (~150×150 m), story missions, real-time gunplay.
 
 Locked decisions live in `DECISIONS.md`. The schedule is in `docs/specs/00-roadmap.md`.
@@ -34,6 +34,9 @@ Locked decisions live in `DECISIONS.md`. The schedule is in `docs/specs/00-roadm
 | `docs/` | Design docs. `docs/reference/` holds art references; `docs/specs/` holds system specs. |
 | `tests/` | gdUnit4 test suites (`test_<thing>.gd`). |
 | `addons/` | Third-party plugins (gdUnit4, etc.). Do not edit vendored code. |
+| `assets/materials/` | Shared `.tres` materials (`neon_line`, `neon_face`). |
+| `tools/` | Dev tools, not shipped: `gen_test_room.py` (regenerates the test room from a layout table) and `capture_screenshot.gd` (GPU screenshot). |
+| `docs/screenshots/` | Progress captures (for the documentary). |
 
 ## GDScript style
 - **Static typing everywhere:** `var speed: float = 5.0`, `func fire(dir: Vector3) -> void:`. Use `:=` only when the type is obvious from the right-hand side.
@@ -51,6 +54,19 @@ godot --headless --path . --quit 2>&1 | tee /tmp/godot.log   # load the project 
 grep -E "ERROR|SCRIPT ERROR|Parse Error" /tmp/godot.log && echo FAIL || echo OK
 ```
 Godot often exits 0 even when there are script errors, so **always grep the output** rather than trusting the exit code. Run this before every commit.
+
+### Looking at it without the editor
+Headless runs can't render. To get a real screenshot, use the Windows build (it has the GPU):
+```bash
+"/mnt/c/Users/FreeGeek/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe" \
+  --path 'C:\Users\FreeGeek\Documents\first-go' --resolution 1920x1080 \
+  -s res://tools/capture_screenshot.gd -- 'C:\Users\FreeGeek\AppData\Local\Temp\firstgo_capture.png' 60
+```
+Then read `/mnt/c/Users/FreeGeek/AppData/Local/Temp/firstgo_capture.png`. It briefly opens a window on the user's desktop.
+
+### Building blocks
+- `NeonBox` (`scenes/world/neon_box.tscn`) is for blockout geometry. The origin is at the base centre. Set `size`, `line_color`, `panel_lines` (walls) and `solid_glow` (lights/signs).
+- For any other mesh, get its glowing edges from `EdgeLineBuilder.build_for_mesh(mesh, thickness)` with `assets/materials/neon_line.tres`, and set the `line_color` instance shader parameter.
 
 For the editor, use the Windows build (`Godot_v4.7.2-stable_win64.exe`) and open `Documents\first-go\project.godot`.
 
