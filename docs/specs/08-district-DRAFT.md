@@ -5,22 +5,25 @@
 ## Frame (locked)
 One open district, ~150 × 150 m, split into areas with distinct neon palettes (DECISIONS #3, #5). Built from `NeonBox` blockout plus Blender props later.
 
-## Proposed areas (6), with palettes chosen to be distinct from each other
-| Area | Feel | Palette | Gameplay role |
-|---|---|---|---|
-| **The Alley** (existing test room, grown) | Tight back-streets | Magenta → violet → cyan | Tutorial and first fights |
-| **Night Market** | Stalls, lanterns, crowds (`art-target-market.png`) | Pink + warm amber | Close-quarters fights among stalls |
-| **Zenith Hotel** | Lobby + mezzanine (`art-target-interior.png`) | Violet + electric blue | Interior mission, vertical fights |
-| **Rail Yard** | Elevated tracks, containers | Acid green + teal | Long sightlines, flanking |
-| **Plaza** | Open square, giant sign tower | White-gold + cyan | Big set-piece fight / finale |
-| **Docks / Canal** | Water edge, cranes | Deep blue + orange | Escape route, final mission |
+## Proposed areas (7 + Plaza)
+The visual plan, with sketches, palettes and a map, is in `docs/district-plan.html`, also published as an artifact for phone review. Summary:
 
-**Enemy colour per area** follows the contrast rule, e.g. orange-red in the Alley, cyan enemies in the Night Market, red in the Rail Yard.
+| Area | Palette | Enemy colour | Landmark | Gameplay role |
+|---|---|---|---|---|
+| **The Alley** (start) | Magenta · violet · cyan | Orange-red | Courtyard "ホテル" sign | Tutorial fights |
+| **Nightclub "PRISM"** (new) | UV purple · hot pink · laser green | Acid yellow | 20 m vertical PRISM sign | Infiltration to the VIP mezzanine; Surge freezes lasers/strobes |
+| **Night Market** | Pink · amber · lantern orange | Cyan | Amber torii gate | Close quarters among stalls |
+| **Zenith Hotel** | Violet · electric blue · lavender | Amber | 30 m logo tower | Interior, vertical fights |
+| **Rail Yard** | Acid green · teal · lime | Magenta | Passing train | Long sightlines, flanking |
+| **Plaza** (centre) | Gold · white-gold · cyan | Red | Colour-cycling sign tower | Hub and finale |
+| **Docks & Canal** (south edge) | Deep blue · sodium orange · ice | Green | Gantry crane over the canal | Escape and final mission |
 
 ## Proposed layout
-- A 3 × 2 grid of ~50 m blocks joined by streets 8–12 m wide and narrow alleys 3–5 m wide.
-- The Plaza in the centre; every area within one or two streets of it.
-- Building heights of 8–30 m. Alleys feel enclosed; the Plaza feels open.
+- North row: Rail Yard · Zenith Hotel · Nightclub. Middle row: Alley · Plaza · Night Market. South: Docks & Canal along the full width.
+- Blocks of ~45–50 m; streets 8–12 m; alleys 3–5 m. Heights from 8 m (Alley) to 30 m (around the Plaza).
+
+## Nightclub tech needs
+A `BeatClock` autoload (BPM-driven) for the dance-floor tile shader, speaker pulses and strobes; emissive laser beams; a `FogVolume` for interior haze. All of these must freeze correctly under Surge (world time).
 
 ## Tech (no decisions needed)
 - **Static batching** (`StaticBatcher`): merge each block's `NeonBox` meshes into one face mesh and one line mesh, with colours baked into vertex colours. This cuts draw calls by 10–50×. (Started overnight; see below.)
@@ -28,6 +31,7 @@ One open district, ~150 × 150 m, split into areas with distinct neon palettes (
 - One navmesh for the whole district, baked once and saved as a resource.
 
 ## Questions for the user
-1. Do these six areas and names work, or do you have places in mind?
-2. Which area do missions start in, and where does the story end?
-3. Any must-have landmarks (sign tower, train, hotel)?
+1. Keep all seven areas, or cut, rename or swap any?
+2. Where does the story start and end? (Proposed: Alley → Plaza finale → Docks escape.)
+3. Nightclub: is "PRISM" the right name and vibe (mid-game infiltration)?
+4. Landmarks to add or change?

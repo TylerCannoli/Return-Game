@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Go District Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Single-theme by choice: the game is a black neon world, so the plan is too. */
+  /* Layout: map first, then one card per area, stacked on phones, two columns on wide screens. */
+  --bg: #07060b;
+  --panel: #100e18;
+  --line: #2a2540;
+  --text: #ece9f7;
+  --muted: #9a94b5;
+  --accent: #ff4fd8;
+  --display: "Oxanium", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); line-height: 1.5; }
+main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: 0.02em; }
+h1 { font-size: clamp(1.7rem, 5vw, 2.6rem); }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); font-family: var(--body); font-weight: 600; }
+p { margin: 0; max-width: 65ch; }
+.lede { color: var(--muted); }
+.status { display: inline-block; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--bg); background: var(--accent); padding: 2px 8px; border-radius: 3px; }
+header { display: grid; gap: 10px; }
+.map-wrap { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: grid; gap: 10px; }
+.map-wrap svg { width: 100%; height: auto; display: block; }
+.legend { color: var(--muted); font-size: 0.85rem; }
+.areas { display: grid; gap: 18px; grid-template-columns: 1fr; }
+@media (min-width: 860px) { .areas { grid-template-columns: 1fr 1fr; } }
+.card { background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--c1); border-radius: 8px; overflow: hidden; display: grid; }
+.card svg { width: 100%; height: auto; display: block; background: #000; }
+.card .body { padding: 16px; display: grid; gap: 12px; }
+.card .title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.card .size { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.tag { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid var(--c1); color: var(--c1); padding: 1px 7px; border-radius: 3px; }
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.sw { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sw i { width: 18px; height: 18px; border-radius: 3px; display: inline-block; box-shadow: 0 0 8px currentColor; }
+.sw.enemy i { border-radius: 50%; }
+ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+li { max-width: 65ch; }
+.grid2 { display: grid; gap: 12px; }
+.new { border-top-width: 5px; }
+footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 8px; }
+.qs { display: grid; gap: 6px; padding-left: 18px; margin: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .pulse { animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: 0.45; } }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="status">Draft · for review</span>
+    <h1>First Go: what each area looks like</h1>
+    <p class="lede">Seven areas around a central Plaza, inside one 150 × 150 m district. Every area has its own neon palette, so you always know where you are. The enemy colour in each area is picked to stand out against it. The Nightclub is new.</p>
+  </header>
+
+  <section class="map-wrap" aria-label="District map">
+    <h3>Top-down map · north is up · 1 square = 25 m</h3>
+    <svg viewBox="0 0 600 600" role="img" aria-label="Map of the district: Rail Yard, Zenith Hotel and Nightclub across the north; Alley, Plaza and Night Market across the middle; Docks along the south canal.">
+      <defs>
+        <pattern id="g" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#1b1730" stroke-width="1"/></pattern>
+      </defs>
+      <rect width="600" height="600" fill="#000"/>
+      <rect width="600" height="600" fill="url(#g)"/>
+      <!-- blocks: 3 cols x 2 rows of ~170px + docks strip; streets 30px -->
+      <g font-family="Oxanium, sans-serif" font-size="17" font-weight="700" text-anchor="middle">
+        <rect x="15" y="15" width="175" height="165" fill="#39ff7a10" stroke="#39ff7a" stroke-width="2.5" rx="3"/>
+        <text x="102" y="92" fill="#39ff7a">RAIL YARD</text>
+        <text x="102" y="114" fill="#14d9c4" font-size="12" font-weight="500">containers · elevated track</text>
+
+        <rect x="212" y="15" width="176" height="165" fill="#8c4dff12" stroke="#8c4dff" stroke-width="2.5" rx="3"/>
+        <text x="300" y="92" fill="#b890ff">ZENITH HOTEL</text>
+        <text x="300" y="114" fill="#6f9bff" font-size="12" font-weight="500">lobby · mezzanine · tower</text>
+
+        <rect x="410" y="15" width="175" height="165" fill="#b026ff14" stroke="#ff2e9a" stroke-width="3.5" rx="3"/>
+        <text x="497" y="86" fill="#ff2e9a">NIGHTCLUB</text>
+        <text x="497" y="106" fill="#c77dff" font-size="13">“PRISM”</text>
+        <text x="497" y="126" fill="#4dff6a" font-size="12" font-weight="500" class="pulse">NEW</text>
+
+        <rect x="15" y="212" width="175" height="176" fill="#ff26d910" stroke="#ff26d9" stroke-width="2.5" rx="3"/>
+        <text x="102" y="296" fill="#ff26d9">THE ALLEY</text>
+        <text x="102" y="318" fill="#1acCff" font-size="12" font-weight="500">start · back streets</text>
+
+        <circle cx="300" cy="300" r="86" fill="#ffd36b10" stroke="#ffd36b" stroke-width="2.5"/>
+        <rect x="292" y="250" width="16" height="40" fill="none" stroke="#2ee6ff" stroke-width="2"/>
+        <text x="300" y="316" fill="#ffd36b">PLAZA</text>
+        <text x="300" y="336" fill="#fff4d6" font-size="12" font-weight="500">sign tower · finale</text>
+
+        <rect x="410" y="212" width="175" height="176" fill="#ff4fa310" stroke="#ff4fa3" stroke-width="2.5" rx="3"/>
+        <text x="497" y="296" fill="#ff4fa3">NIGHT MARKET</text>
+        <text x="497" y="318" fill="#ffb13b" font-size="12" font-weight="500">stalls · lanterns</text>
+
+        <rect x="15" y="410" width="570" height="120" fill="#1e5bff12" stroke="#1e5bff" stroke-width="2.5" rx="3"/>
+        <text x="300" y="468" fill="#7fe9ff">DOCKS &amp; CANAL</text>
+        <text x="300" y="490" fill="#ff8a1e" font-size="12" font-weight="500">cranes · warehouses · water edge</text>
+        <path d="M15 548 Q 90 538 165 548 T 315 548 T 465 548 T 585 548" fill="none" stroke="#1e5bff" stroke-width="2"/>
+        <path d="M15 570 Q 90 560 165 570 T 315 570 T 465 570 T 585 570" fill="none" stroke="#1e5bff" stroke-width="1.2" opacity="0.6"/>
+      </g>
+      <!-- player start -->
+      <g>
+        <circle cx="60" cy="350" r="7" fill="#fff"/>
+        <text x="74" y="355" fill="#fff" font-family="IBM Plex Sans, sans-serif" font-size="12">start</text>
+      </g>
+    </svg>
+    <p class="legend">Main streets are 8–12 m wide (the dark gaps); alleys inside each block are 3–5 m. Every area touches the Plaza or is one street from it. Buildings rise from 8 m in the Alley to 30 m around the Plaza.</p>
+  </section>
+
+  <section class="areas">
+
+    <!-- ALLEY -->
+    <article class="card" style="--c1:#ff26d9">
+      <svg viewBox="0 0 320 150" role="img" aria-label="Sketch: narrow alley, magenta walls left, cyan walls right, lanterns, grid floor.">
+        <g fill="none" stroke-width="2">
+          <path d="M0 0 L120 55 L120 105 L0 150" stroke="#ff26d9"/><path d="M30 14 L30 136 M70 32 L70 118" stroke="#ff26d9" opacity="0.5"/>
+          <path d="M320 0 L200 55 L200 105 L320 150" stroke="#1accff"/><path d="M290 14 L290 136 M250 32 L250 118" stroke="#1accff" opacity="0.5"/>
+          <rect x="120" y="55" width="80" height="50" stroke="#9933ff"/>
+          <path d="M120 105 L60 150 M200 105 L260 150 M160 105 L160 150 M140 118 H180 M128 130 H192" stroke="#c56cff" opacity="0.7"/>
+          <rect x="84" y="44" width="8" height="12" fill="#ff26d9" stroke="none"/><path d="M88 30 V44" stroke="#ff26d9"/>
+          <rect x="226" y="40" width="7" height="22" fill="#ff6fb5" stroke="#1accff"/>
+        </g>
+      </svg>
+      <div class="body">
+        <div class="title"><h2>The Alley</h2><span class="size">~45 × 50 m · where you start</span></div>
+        <div class="swatches">
+          <span class="sw"><i style="background:#ff26d9;color:#ff26d9"></i>Magenta</span>
+          <span class="sw"><i style="background:#9933ff;color:#9933ff"></i>Violet</span>
+          <span class="sw"><i style="background:#1accff;color:#1accff"></i>Cyan</span>
+          <span class="sw enemy"><i style="background:#ff5a1a;color:#ff5a1a"></i>Enemies: orange-red</span>
+        </div>
+        <div class="grid2">
+          <h3>What you see</h3>
+          <ul>
+            <li>Tight back-streets: magenta walls on one side, cyan on the other, violet where they meet. The test room grows into this.</li>
+            <li>Fire escapes, pipes, dumpsters, a vertical neon sign, pendant lanterns.</li>
+            <li>Wet grid floor with long reflections; low overhangs and crates to vault.</li>
+          </ul>
+          <h3>Landmark</h3><p>A dead-end courtyard with a single tall “ホテル” sign, visible from the street.</p>
+          <h3>Play</h3><p>Tutorial fights. Short sightlines teach dodging and Surge.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- NIGHTCLUB -->
+    <article class="card new" style="--c1:#ff2e9a">
+      <svg viewBox="0 0 320 150" role="img" aria-label="Sketch: nightclub interior with light-up dance floor tiles, DJ booth on a stage, speaker stacks, laser fans and a mirror ball.">
+        <g fill="none" stroke-width="2">
+          <path d="M0 40 H320 M0 40 L40 20 H280 L320 40" stroke="#b026ff"/>
+          <path d="M40 20 V8 M280 20 V8" stroke="#b026ff" opacity="0.5"/>
+          <circle cx="160" cy="26" r="9" stroke="#e8e4ff"/><path d="M151 26 H169 M160 17 V35 M154 20 L166 32 M166 20 L154 32" stroke="#e8e4ff" opacity="0.6"/>
+          <path d="M160 35 L60 150 M160 35 L100 150 M160 35 L220 150 M160 35 L260 150" stroke="#4dff6a" opacity="0.75" stroke-width="1.4"/>
+          <rect x="125" y="62" width="70" height="20" stroke="#ff2e9a"/><path d="M115 82 H205 V90 H115 Z" stroke="#ff2e9a"/>
+          <rect x="70" y="52" width="26" height="38" stroke="#b026ff"/><circle cx="83" cy="64" r="6" stroke="#b026ff"/><circle cx="83" cy="80" r="4" stroke="#b026ff"/>
+          <rect x="224" y="52" width="26" height="38" stroke="#b026ff"/><circle cx="237" cy="64" r="6" stroke="#b026ff"/><circle cx="237" cy="80" r="4" stroke="#b026ff"/>
+          <path d="M40 150 L95 98 H225 L280 150 Z" stroke="#ff2e9a"/>
+          <path d="M80 112 H240 M66 126 H254 M52 140 H268 M130 98 L112 150 M160 98 V150 M190 98 L208 150" stroke="#ff2e9a" opacity="0.6"/>
+        </g>
+        <g stroke="none">
+          <rect x="132" y="100" width="24" height="10" fill="#4dff6a" opacity="0.55" class="pulse"/>
+          <rect x="170" y="114" width="28" height="11" fill="#b026ff" opacity="0.7"/>
+          <rect x="96" y="128" width="32" height="11" fill="#ff2e9a" opacity="0.6" class="pulse"/>
+          <rect x="204" y="128" width="34" height="11" fill="#4dff6a" opacity="0.4"/>
+        </g>
+      </svg>
+      <div class="body">
+        <div class="title"><h2>Nightclub “PRISM”</h2><span class="tag">New</span><span class="size">~45 × 45 m · two floors</span></div>
+        <div class="swatches">
+          <span class="sw"><i style="background:#b026ff;color:#b026ff"></i>UV purple</span>
+          <span class="sw"><i style="background:#ff2e9a;color:#ff2e9a"></i>Hot pink</span>
+          <span class="sw"><i style="background:#4dff6a;color:#4dff6a"></i>Laser green</span>
+          <span class="sw enemy"><i style="background:#ffe53d;color:#ffe53d"></i>Enemies: acid yellow</span>
+        </div>
+        <div class="grid2">
+          <h3>Outside</h3>
+          <ul>
+            <li>A black monolith with a 20 m vertical “PRISM” sign and a glowing triangle logo.</li>
+            <li>Queue rails, a bouncer booth and a velvet-rope line of NPC silhouettes.</li>
+          </ul>
+          <h3>Inside</h3>
+          <ul>
+            <li><strong>Dance floor:</strong> a 12 × 12 m grid of light-up tiles that pulse to the beat.</li>
+            <li><strong>DJ booth</strong> on a raised stage, flanked by speaker stacks with throbbing cones.</li>
+            <li><strong>Laser fans</strong> sweeping through thick haze, a mirror ball throwing dots, strobes.</li>
+            <li><strong>VIP mezzanine</strong> ringing the floor behind glass rails; a long back-lit bar with glowing bottle shelves; neon-lined back corridors and bathrooms.</li>
+          </ul>
+          <h3>Signature moment</h3><p>Trigger Surge mid-strobe and the club freezes: lasers stop in the haze, the strobe hangs at full flash, and the music drops into a slow, muffled throb. Then shatter the bouncers on the dance floor.</p>
+          <h3>Play</h3><p>Infiltration mission: get up to the VIP mezzanine. Fights on two levels; strobes make enemies flicker in and out of view.</p>
+          <h3>New tech it needs</h3><p>A beat clock that drives the floor tiles, speakers and strobes; laser beams; a haze volume inside the club.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- NIGHT MARKET -->
+    <article class="card" style="--c1:#ff4fa3">
+      <svg viewBox="0 0 320 150" role="img" aria-label="Sketch: rows of market stalls with pitched roofs and hanging lanterns.">
+        <g fill="none" stroke-width="2">
+          <path d="M10 70 L60 40 L110 70 Z M20 70 V130 M100 70 V130 M20 105 H100" stroke="#ff4fa3"/>
+          <path d="M210 70 L260 40 L310 70 Z M220 70 V130 M300 70 V130 M220 105 H300" stroke="#ff4fa3"/>
+          <path d="M120 82 L160 60 L200 82 Z M128 82 V118 M192 82 V118 M128 104 H192" stroke="#ff7ab8" opacity="0.7"/>
+          <path d="M35 98 l8 -8 l8 8 M60 98 l8 -8 l8 8 M235 98 l8 -8 l8 8 M260 98 l8 -8 l8 8" stroke="#ffb13b"/>
+          <path d="M0 140 L320 140 M80 140 L60 150 M240 140 L260 150 M160 118 V150" stroke="#ff4fa3" opacity="0.5"/>
+        </g>
+        <g stroke="none" fill="#ffb13b">
+          <rect x="56" y="72" width="8" height="12" rx="2"/><rect x="256" y="72" width="8" height="12" rx="2"/><rect x="157" y="84" width="6" height="9" rx="2"/>
+        </g>
+      </svg>
+      <div class="body">
+        <div class="title"><h2>Night Market</h2><span class="size">~45 × 50 m</span></div>
+        <div class="swatches">
+          <span class="sw"><i style="background:#ff4fa3;color:#ff4fa3"></i>Pink</span>
+          <span class="sw"><i style="background:#ffb13b;color:#ffb13b"></i>Amber</span>
+          <span class="sw"><i style="background:#ff7a3d;color:#ff7a3d"></i>Lantern orange</span>
+          <span class="sw enemy"><i style="background:#33e0ff;color:#33e0ff"></i>Enemies: cyan</span>
+        </div>
+        <div class="grid2">
+          <h3>What you see</h3>
+          <ul>
+            <li>Rows of pitched-roof stalls with produce piles, crates and hanging lanterns, as in the market reference.</li>
+            <li>Shopkeeper and shopper silhouettes; strings of lights crossing overhead.</li>
+            <li>The warmest area in the game: pink stall lines and amber lanterns.</li>
+          </ul>
+          <h3>Landmark</h3><p>A torii-style gate at the market entrance, lit amber.</p>
+          <h3>Play</h3><p>Close-quarters fights weaving between stalls; produce piles shatter into fruit-coloured shards.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- ZENITH HOTEL -->
+    <article class="card" style="--c1:#8c4dff">
+      <svg viewBox="0 0 320 150" role="img" aria-label="Sketch: hotel lobby with reception desk, logo wall, mezzanine, staircase and tall glass windows.">
+        <g fill="none" stroke-width="2">
+          <path d="M0 20 H200 M0 20 V150 M200 20 V150" stroke="#8c4dff"/>
+          <path d="M60 50 l10 -16 l10 16 l-10 16 Z" stroke="#b890ff"/><path d="M40 78 H100" stroke="#b890ff" opacity="0.7"/>
+          <path d="M10 112 H150 V140 H10 Z" stroke="#8c4dff"/><path d="M60 112 V100 L70 92 L80 100 V112" stroke="#e8e4ff" opacity="0.7"/>
+          <path d="M200 20 H320 M200 20 V150 M240 20 V150 M280 20 V150 M200 60 H320 M200 100 H320" stroke="#3d7bff"/>
+          <path d="M205 140 L255 70 H275" stroke="#3d7bff" opacity="0.7"/>
+          <path d="M120 70 H200 M120 70 V78 H200" stroke="#8c4dff" opacity="0.7"/>
+          <rect x="250" y="40" width="10" height="34" fill="#c06cff" stroke="none" opacity="0.6"/><rect x="292" y="50" width="8" height="40" fill="#3d7bff" stroke="none" opacity="0.6"/>
+        </g>
+      </svg>
+      <div class="body">
+        <div class="title"><h2>Zenith Hotel</h2><span class="size">~45 × 45 m · lobby, mezzanine, tower</span></div>
+        <div class="swatches">
+          <span class="sw"><i style="background:#8c4dff;color:#8c4dff"></i>Violet</span>
+          <span class="sw"><i style="background:#3d7bff;color:#3d7bff"></i>Electric blue</span>
+          <span class="sw"><i style="background:#e8e4ff;color:#e8e4ff"></i>Lavender white</span>
+          <span class="sw enemy"><i style="background:#ffb020;color:#ffb020"></i>Enemies: amber</span>
+        </div>
+        <div class="grid2">
+          <h3>What you see</h3>
+          <ul>
+            <li>The lobby from the interior reference: reception desk, “ZENITH HOTEL” logo wall, pendant lights, angular potted plants.</li>
+            <li>A two-storey glass wall showing the city skyline and a flying car outside.</li>
+            <li>A staircase to a mezzanine lounge with sofas and glass rails.</li>
+          </ul>
+          <h3>Landmark</h3><p>A 30 m tower with the diamond logo on top, visible from everywhere.</p>
+          <h3>Play</h3><p>Interior mission with vertical fights. Glass panels shatter like the enemies do.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- RAIL YARD -->
+    <article class="card" style="--c1:#39ff7a">
+      <svg viewBox="0 0 320 150" role="img" aria-label="Sketch: elevated rail track on pillars over stacked shipping containers.">
+        <g fill="none" stroke-width="2">
+          <path d="M0 40 H320 M0 48 H320" stroke="#39ff7a"/>
+          <path d="M30 48 V150 M110 48 V150 M190 48 V150 M270 48 V150" stroke="#39ff7a" opacity="0.6"/>
+          <rect x="120" y="22" width="90" height="18" stroke="#c8ff3d"/><path d="M130 31 H200" stroke="#c8ff3d" opacity="0.6"/>
+          <rect x="10" y="100" width="70" height="25" stroke="#14d9c4"/><rect x="10" y="125" width="70" height="25" stroke="#14d9c4"/>
+          <rect x="200" y="112" width="80" height="38" stroke="#14d9c4"/><rect x="215" y="86" width="60" height="26" stroke="#39ff7a"/>
+          <path d="M20 100 V150 M40 100 V150 M60 100 V150 M210 112 V150 M230 112 V150 M250 112 V150 M270 112 V150" stroke="#14d9c4" opacity="0.4"/>
+          <path d="M90 150 L140 120 H180 L230 150" stroke="#39ff7a" opacity="0.5"/>
+        </g>
+      </svg>
+      <div class="body">
+        <div class="title"><h2>Rail Yard</h2><span class="size">~45 × 45 m</span></div>
+        <div class="swatches">
+          <span class="sw"><i style="background:#39ff7a;color:#39ff7a"></i>Acid green</span>
+          <span class="sw"><i style="background:#14d9c4;color:#14d9c4"></i>Teal</span>
+          <span class="sw"><i style="background:#c8ff3d;color:#c8ff3d"></i>Lime</span>
+          <span class="sw enemy"><i style="background:#ff3da5;color:#ff3da5"></i>Enemies: magenta</span>
+        </div>
+        <div class="grid2">
+          <h3>What you see</h3>
+          <ul>
+            <li>An elevated track on concrete pillars, with a train that passes every couple of minutes.</li>
+            <li>Stacked shipping containers making a maze below; signal gantries, catwalks.</li>
+          </ul>
+          <h3>Landmark</h3><p>The train itself: a long glowing lime streak overhead.</p>
+          <h3>Play</h3><p>Long sightlines and flanking routes; climb containers for height.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- PLAZA -->
+    <article class="card" style="--c1:#ffd36b">
+      <svg viewBox="0 0 320 150" role="img" aria-label="Sketch: wide open plaza with a tall sign tower in the centre and towers around the edge.">
+        <g fill="none" stroke-width="2">
+          <rect x="146" y="8" width="28" height="112" stroke="#2ee6ff"/>
+          <path d="M152 20 H168 M152 34 H168 M152 48 H168 M152 62 H168 M152 76 H168" stroke="#ffd36b"/>
+          <path d="M0 30 H60 V120 M260 120 V24 H320" stroke="#ffd36b" opacity="0.7"/>
+          <path d="M60 60 H100 V120 M220 120 V50 H260" stroke="#fff4d6" opacity="0.5"/>
+          <ellipse cx="160" cy="132" rx="140" ry="16" stroke="#ffd36b"/>
+          <ellipse cx="160" cy="132" rx="60" ry="7" stroke="#2ee6ff" opacity="0.7"/>
+        </g>
+      </svg>
+      <div class="body">
+        <div class="title"><h2>Plaza</h2><span class="size">~45 m across · centre of the map</span></div>
+        <div class="swatches">
+          <span class="sw"><i style="background:#ffd36b;color:#ffd36b"></i>Gold</span>
+          <span class="sw"><i style="background:#fff4d6;color:#fff4d6"></i>White-gold</span>
+          <span class="sw"><i style="background:#2ee6ff;color:#2ee6ff"></i>Cyan</span>
+          <span class="sw enemy"><i style="background:#ff2e3d;color:#ff2e3d"></i>Enemies: red</span>
+        </div>
+        <div class="grid2">
+          <h3>What you see</h3>
+          <ul>
+            <li>The one wide-open space: a round plaza ringed by the tallest buildings.</li>
+            <li>Benches, planters and a dry fountain ring for cover.</li>
+          </ul>
+          <h3>Landmark</h3><p>A 30 m sign tower in the centre, cycling through each area's colours.</p>
+          <h3>Play</h3><p>Hub between areas and the big set-piece finale fight.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- DOCKS -->
+    <article class="card" style="--c1:#1e5bff">
+      <svg viewBox="0 0 320 150" role="img" aria-label="Sketch: dockside with a gantry crane, warehouses and wavy water lines.">
+        <g fill="none" stroke-width="2">
+          <path d="M40 110 V20 H200 M60 110 V20 M40 20 L60 40 M180 20 V44 M174 44 H186 V56 H174 Z" stroke="#ff8a1e"/>
+          <path d="M210 110 V60 L250 40 L290 60 V110 Z M210 60 H290" stroke="#1e5bff"/>
+          <path d="M100 110 V80 H150 V110" stroke="#1e5bff" opacity="0.6"/>
+          <path d="M0 110 H320" stroke="#7fe9ff"/>
+          <path d="M0 124 Q 40 118 80 124 T 160 124 T 240 124 T 320 124" stroke="#1e5bff"/>
+          <path d="M0 138 Q 40 132 80 138 T 160 138 T 240 138 T 320 138" stroke="#1e5bff" opacity="0.6"/>
+          <path d="M120 124 V150 M170 124 V150" stroke="#ff8a1e" opacity="0.35"/>
+        </g>
+      </svg>
+      <div class="body">
+        <div class="title"><h2>Docks &amp; Canal</h2><span class="size">~150 × 30 m · whole south edge</span></div>
+        <div class="swatches">
+          <span class="sw"><i style="background:#1e5bff;color:#1e5bff"></i>Deep blue</span>
+          <span class="sw"><i style="background:#ff8a1e;color:#ff8a1e"></i>Sodium orange</span>
+          <span class="sw"><i style="background:#7fe9ff;color:#7fe9ff"></i>Ice</span>
+          <span class="sw enemy"><i style="background:#3dff8a;color:#3dff8a"></i>Enemies: green</span>
+        </div>
+        <div class="grid2">
+          <h3>What you see</h3>
+          <ul>
+            <li>The darkest area: a canal of black water lined with glowing ripple lines.</li>
+            <li>Gantry cranes, warehouses and moored boats; orange sodium-light accents against deep blue.</li>
+          </ul>
+          <h3>Landmark</h3><p>A giant gantry crane spanning the canal.</p>
+          <h3>Play</h3><p>Escape route and final mission; boats and crane catwalks as routes.</p>
+        </div>
+      </div>
+    </article>
+
+  </section>
+
+  <footer>
+    <h3>Decide before I build</h3>
+    <ol class="qs">
+      <li>Keep all seven areas, or cut, rename or swap any?</li>
+      <li>Where does the story start and end? (Proposed: start in the Alley, finale in the Plaza, escape by the Docks.)</li>
+      <li>Nightclub: is “PRISM” the right name and vibe? It's proposed as the mid-game infiltration mission.</li>
+      <li>Any landmarks to add or change: sign tower, train, hotel tower, crane?</li>
+    </ol>
+    <p>Source: <code>docs/district-plan.html</code> and <code>docs/specs/08-district-DRAFT.md</code> in the project.</p>
+  </footer>
+</main>
+</body>
+</html>
