@@ -67,6 +67,8 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _dead:
+		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var motion: InputEventMouseMotion = event
 		rotate_y(-motion.relative.x * mouse_sensitivity)
@@ -85,6 +87,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	# Run on the player's own clock so Surge slows the world but not us.
 	# See docs/specs/03-surge.md, "How the player escapes the slow-down".
+	if _dead:
+		_tick_dead(delta)
+		return
 	var time_factor: float = Surge.player_time_scale()
 	var pdt: float = delta * time_factor
 	var on_floor: bool = is_on_floor()
@@ -147,6 +152,17 @@ func take_damage(amount: float, from_position: Vector3) -> void:
 
 func is_dead() -> bool:
 	return _dead
+
+
+## Death: no input; slide to a stop and drop/tilt the camera.
+func _tick_dead(delta: float) -> void:
+	if not is_on_floor():
+		velocity.y -= _gravity * delta
+	velocity.x = move_toward(velocity.x, 0.0, 20.0 * delta)
+	velocity.z = move_toward(velocity.z, 0.0, 20.0 * delta)
+	move_and_slide()
+	_head.position.y = move_toward(_head.position.y, 0.35, 2.5 * delta)
+	_head.rotation.z = move_toward(_head.rotation.z, deg_to_rad(25.0), 1.5 * delta)
 
 
 func _update_health(real_delta: float) -> void:

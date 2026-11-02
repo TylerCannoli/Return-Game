@@ -17,6 +17,8 @@ const MAX_REAL_DELTA: float = 0.1
 ## 0 = normal time, 1 = full Surge. Follows the actual time scale.
 var blend: float = 0.0
 var meter: SurgeMeter = SurgeMeter.new()
+## False while the player is dead (no Surge input). reset() re-enables.
+var enabled: bool = true
 
 var _last_ticks_usec: int = 0
 var _last_value: float = -1.0
@@ -41,10 +43,10 @@ func _process(_delta: float) -> void:
 	if get_tree().paused:
 		return
 
-	if Input.is_action_just_pressed("debug_surge_refill"):
+	if OS.is_debug_build() and Input.is_action_just_pressed("debug_surge_refill"):
 		meter.refill()
 
-	var held: bool = Input.is_action_pressed("surge")
+	var held: bool = enabled and Input.is_action_pressed("surge")
 	if meter.update(real_delta, held):
 		if meter.is_active:
 			surge_started.emit()
@@ -76,6 +78,7 @@ func add_kill() -> void:
 
 
 func reset() -> void:
+	enabled = true
 	meter.reset()
 	blend = 0.0
 	Engine.time_scale = 1.0

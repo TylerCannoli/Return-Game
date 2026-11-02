@@ -54,7 +54,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var pdt: float = delta * Surge.player_time_scale()
-	var captured: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	var owner_body: Node = _find_owner_body()
+	var alive: bool = owner_body == null or not owner_body.has_method("is_dead") or not owner_body.is_dead()
+	var captured: bool = alive and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 
 	_cooldown = maxf(_cooldown - pdt, 0.0)
 	if _reload_left > 0.0:
@@ -94,9 +96,9 @@ func _fire() -> void:
 	var to: Vector3 = from + dir * max_range
 	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, to, RAY_MASK)
 	query.collide_with_areas = true
-	var owner_body: CollisionObject3D = _find_owner_body()
-	if owner_body != null:
-		query.exclude = [owner_body.get_rid()]
+	var body: CollisionObject3D = _find_owner_body()
+	if body != null:
+		query.exclude = [body.get_rid()]
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
 
 	var end_point: Vector3 = to

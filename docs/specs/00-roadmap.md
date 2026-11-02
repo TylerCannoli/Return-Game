@@ -8,6 +8,9 @@
 | **W4** | Nov 23 – Nov 29 | **Build out** | Remaining story missions, district dressing (stalls, lanterns, props), audio pass, HUD. |
 | **W5** | Nov 30 – Dec 4 | **Polish / export / documentary** | Controller support, performance pass, bug fixing, Windows export, documentary/trailer capture. **Ship Dec 4.** |
 
-**Progress:** W1 room + movement done 2026-11-02. The Surge prototype was also pulled forward and done the same day (no kills yet; K refills).
+**Progress:**
+- W1 room + movement: done 2026-11-02.
+- Surge prototype: pulled forward, done 2026-11-02.
+- W2 combat loop (pistol, grunt, shatter, AI, waves, death/restart): first pass done overnight 2026-11-02, ahead of schedule. Remaining W2 time goes to feel tuning and playtest fixes.
 
 Each system gets its own spec (`01-…`, `02-…`) before it is built.

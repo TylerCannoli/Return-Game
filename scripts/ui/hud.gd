@@ -17,10 +17,23 @@ var _mag_size: int = 0
 var _marker_until_usec: int = 0
 var _marker_kill: bool = false
 var _marker_head: bool = false
+var _health: float = 100.0
+var _max_health: float = 100.0
+var _damage_flash: float = 0.0
+var _damage_from: Vector3 = Vector3.ZERO
+var _damage_until_usec: int = 0
+var _wave: int = 0
+var _wave_total: int = 0
+var _banner_until_usec: int = 0
+var _message: String = ""
+var _sub_message: String = ""
+var _last_usec: int = 0
 
 @onready var _screen_fx: ColorRect = %ScreenFX
 @onready var _overlay: Control = %Overlay
 @onready var _fx_material: ShaderMaterial = _screen_fx.material as ShaderMaterial
+@onready var _damage_fx: ColorRect = %DamageFX
+@onready var _damage_material: ShaderMaterial = _damage_fx.material as ShaderMaterial
 
 
 func _ready() -> void:
@@ -28,6 +41,39 @@ func _ready() -> void:
 	_overlay.draw.connect(_draw_overlay)
 	GameEvents.ammo_changed.connect(_on_ammo_changed)
 	GameEvents.hit_confirmed.connect(_on_hit_confirmed)
+	GameEvents.player_health_changed.connect(_on_health_changed)
+	GameEvents.player_damaged.connect(_on_player_damaged)
+	GameEvents.player_died.connect(_on_player_died)
+	GameEvents.wave_changed.connect(_on_wave_changed)
+	GameEvents.room_cleared.connect(_on_room_cleared)
+	_last_usec = Time.get_ticks_usec()
+
+
+func _on_health_changed(health: float, max_health: float) -> void:
+	_health = health
+	_max_health = max_health
+
+
+func _on_player_damaged(amount: float, from_position: Vector3) -> void:
+	_damage_flash = clampf(_damage_flash + amount / 25.0, 0.0, 1.0)
+	_damage_from = from_position
+	_damage_until_usec = Time.get_ticks_usec() + 1_000_000
+
+
+func _on_player_died() -> void:
+	_message = "YOU DIED"
+	_sub_message = "restarting..."
+
+
+func _on_wave_changed(wave: int, total: int) -> void:
+	_wave = wave
+	_wave_total = total
+	_banner_until_usec = Time.get_ticks_usec() + 2_000_000
+
+
+func _on_room_cleared() -> void:
+	_message = "ROOM CLEAR"
+	_sub_message = "press Enter to replay"
 
 
 func _on_ammo_changed(in_mag: int, mag_size: int) -> void:
@@ -43,6 +89,14 @@ func _on_hit_confirmed(is_kill: bool, is_headshot: bool) -> void:
 
 
 func _process(_delta: float) -> void:
+	var now: int = Time.get_ticks_usec()
+	var real_delta: float = minf((now - _last_usec) / 1_000_000.0, 0.1)
+	_last_usec = now
+	_damage_flash = maxf(_damage_flash - real_delta * 1.6, 0.0)
+	var low: float = clampf(1.0 - _health / (_max_health * 0.5), 0.0, 1.0) * 0.55
+	var dmg_intensity: float = maxf(_damage_flash * 0.8, low)
+	_damage_fx.visible = dmg_intensity > 0.001
+	_damage_material.set_shader_parameter("intensity", dmg_intensity)
 	var blend: float = Surge.blend
 	_screen_fx.visible = blend > 0.001
 	_fx_material.set_shader_parameter("intensity", blend)
@@ -68,6 +122,46 @@ func _draw_overlay() -> void:
 		for d: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
 			var n: Vector2 = d.normalized()
 			_overlay.draw_line(centre + n * inner, centre + n * outer, mc, w, true)
+
+	# Damage direction arc around the crosshair.
+	var now_usec: int = Time.get_ticks_usec()
+	if now_usec < _damage_until_usec:
+		var cam: Camera3D = get_viewport().get_camera_3d()
+		if cam != null:
+			var local: Vector3 = cam.global_basis.inverse() * (_damage_from - cam.global_position)
+			var ang: float = atan2(local.x, -local.z) - PI * 0.5  # 0 = screen up
+			var a: float = float(_damage_until_usec - now_usec) / 1_000_000.0
+			_overlay.draw_arc(centre, 70.0, ang - 0.35, ang + 0.35, 16, Color(1.0, 0.25, 0.5, a), 5.0, true)
+
+	# Health bar (bottom left).
+	var font_h: Font = ThemeDB.fallback_font
+	var hb_origin: Vector2 = Vector2(60.0, view.y - bar_bottom_margin)
+	var hb_size: Vector2 = Vector2(260.0, 8.0)
+	var hb_frame: Rect2 = Rect2(hb_origin, hb_size).grow(3.0)
+	var frac: float = clampf(_health / _max_health, 0.0, 1.0)
+	var hcol: Color = Color(0.95, 0.95, 1.0).lerp(Color(1.0, 0.25, 0.5), 1.0 - frac)
+	_overlay.draw_rect(hb_frame, Color(0, 0, 0, 0.55), true)
+	_overlay.draw_rect(hb_frame, Color(hcol, 0.7), false, 1.5)
+	_overlay.draw_rect(Rect2(hb_origin, Vector2(hb_size.x * frac, hb_size.y)), hcol, true)
+	_overlay.draw_string(font_h, Vector2(hb_origin.x, hb_frame.position.y - 8.0), "HEALTH  %d" % ceili(_health),
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(hcol, 0.9))
+
+	# Wave: banner on change, small counter otherwise.
+	if _wave > 0:
+		var enemies_left: int = get_tree().get_nodes_in_group("enemies").filter(
+			func(n: Node) -> bool: return not n.is_queued_for_deletion()).size()
+		if now_usec < _banner_until_usec:
+			_overlay.draw_string(font_h, Vector2(0.0, view.y * 0.22), "WAVE %d / %d" % [_wave, _wave_total],
+				HORIZONTAL_ALIGNMENT_CENTER, view.x, 48, Color(1, 1, 1, 0.95))
+		_overlay.draw_string(font_h, Vector2(0.0, 52.0), "WAVE %d/%d   ·   %d LEFT" % [_wave, _wave_total, enemies_left],
+			HORIZONTAL_ALIGNMENT_CENTER, view.x, 18, Color(1, 1, 1, 0.8))
+
+	# Centre message (death / clear).
+	if _message != "":
+		_overlay.draw_string(font_h, Vector2(0.0, view.y * 0.4), _message,
+			HORIZONTAL_ALIGNMENT_CENTER, view.x, 64, Color(1, 1, 1, 0.95))
+		_overlay.draw_string(font_h, Vector2(0.0, view.y * 0.4 + 44.0), _sub_message,
+			HORIZONTAL_ALIGNMENT_CENTER, view.x, 20, Color(1, 1, 1, 0.7))
 
 	# Ammo (bottom right).
 	var font_a: Font = ThemeDB.fallback_font

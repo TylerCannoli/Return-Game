@@ -2,9 +2,13 @@
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
 [ext_resource type="Shader" path="res://shaders/surge_screen.gdshader" id="2_fx"]
+[ext_resource type="Shader" path="res://shaders/damage_vignette.gdshader" id="3_dmg"]
 
 [sub_resource type="ShaderMaterial" id="Mat_fx"]
 shader = ExtResource("2_fx")
+
+[sub_resource type="ShaderMaterial" id="Mat_dmg"]
+shader = ExtResource("3_dmg")
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -13,6 +17,17 @@ script = ExtResource("1_hud")
 unique_name_in_owner = true
 visible = false
 material = SubResource("Mat_fx")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="DamageFX" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+material = SubResource("Mat_dmg")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

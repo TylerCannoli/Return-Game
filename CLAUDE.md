@@ -62,11 +62,16 @@ Headless runs can't render. To get a real screenshot, use the Windows build (it 
   --path 'C:\Users\FreeGeek\Documents\first-go' --resolution 1920x1080 \
   -s res://tools/capture_screenshot.gd -- 'C:\Users\FreeGeek\AppData\Local\Temp\firstgo_capture.png' 60
 ```
-Add `surge` after the frame count to capture with Surge held. Then read `/mnt/c/Users/FreeGeek/AppData/Local/Temp/firstgo_capture.png`. It briefly opens a window on the user's desktop.
+Add `surge` (hold Surge), `fire` (fire the pistol) and/or `kill` (headshot an enemy 30 frames before capture) after the frame count. Then read `/mnt/c/Users/FreeGeek/AppData/Local/Temp/firstgo_capture.png`. It briefly opens a window on the user's desktop.
 
 ### Building blocks
 - `NeonBox` (`scenes/world/neon_box.tscn`) is for blockout geometry. The origin is at the base centre. Set `size`, `line_color`, `panel_lines` (walls) and `solid_glow` (lights/signs).
 - `Surge` autoload: `Surge.blend` (0..1) for effects, `Surge.add_kill()` to refill, `Surge.player_time_scale()` for anything that must ignore the slow-down (see `docs/specs/03-surge.md`). World objects need nothing special: they slow down automatically through `Engine.time_scale`.
+- `GameEvents` autoload is the signal bus (hits, kills, player health/death, ammo, waves). Prefer it over direct references between systems.
+- Damage: hitscan/bullets hit `Hitbox` areas (layer 4), which forward to an ancestor's `take_hit(damage, point, dir, is_head) -> bool`. The player takes `take_damage(amount, from_position)`.
+- `NeonParts.create(mesh, color, thickness, face_mat, line_mat)` gives any mesh the neon look without physics; `NeonParts.flatten()` gives faceted normals. Viewmodels use `assets/materials/viewmodel_*.tres` (depth-squashed shader variants). **Never write `POSITION` in a shared shader**: it disables the built-in transform for every object using that shader.
+- Collision layers: 1 world, 2 player, 3 enemies, 4 hitboxes, 5 debris.
+- Headless checks that need autoloads: write a throwaway `_check.gd` (extends Node) plus `_check.tscn` and run `godot --headless --path . res://_check.tscn` (autoload identifiers don't compile in `-s` scripts). Wrap it with `timeout`.
 - For any other mesh, get its glowing edges from `EdgeLineBuilder.build_for_mesh(mesh, thickness)` with `assets/materials/neon_line.tres`, and set the `line_color` instance shader parameter.
 
 For the editor, use the Windows build (`Godot_v4.7.2-stable_win64.exe`) and open `Documents\first-go\project.godot`.

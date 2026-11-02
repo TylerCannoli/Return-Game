@@ -20,7 +20,8 @@ func _initialize() -> void:
 		if hold_surge and i == frames / 2:
 			Input.action_press("surge")
 		if kill and i == frames - 30:
-			var g: Node = scene.find_child("Grunt1", true, false)
+			var enemies: Array[Node] = get_nodes_in_group("enemies")
+			var g: Node = enemies[0] if not enemies.is_empty() else null
 			if g != null:
 				var head: Node = g.get_node("HeadHitbox")
 				head.call("hit", 100.0, g.global_position + Vector3.UP * 1.7, Vector3(0.3, 0.1, -1.0))

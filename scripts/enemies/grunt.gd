@@ -54,6 +54,7 @@ var _muzzle: Marker3D
 
 
 func _ready() -> void:
+	add_to_group("enemies")
 	health = max_health
 	collision_layer = 1 << 2  # enemies
 	collision_mask = (1 << 0) | (1 << 1) | (1 << 2)  # world, player, enemies
@@ -200,7 +201,7 @@ func _fire() -> void:
 
 
 func _has_los() -> bool:
-	if _target == null:
+	if _target == null or (_target.has_method("is_dead") and _target.is_dead()):
 		return false
 	return _los_between(global_position + Vector3.UP * EYE_HEIGHT, _target_eye())
 
