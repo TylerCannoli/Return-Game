@@ -74,6 +74,7 @@ def main() -> None:
         '[ext_resource type="Shader" path="res://shaders/neon_floor.gdshader" id="2_floor"]',
         '[ext_resource type="PackedScene" path="res://scenes/world/wave_spawner.tscn" id="3_waves"]',
         '[ext_resource type="PackedScene" path="res://scenes/world/nav_region.tscn" id="5_nav"]',
+        '[ext_resource type="PackedScene" path="res://scenes/world/static_batcher.tscn" id="6_batch"]',
         "",
         '[sub_resource type="ShaderMaterial" id="Mat_floor"]',
         'shader = ExtResource("2_floor")',
@@ -116,6 +117,8 @@ def main() -> None:
         out.append(f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {fmt(pos)})")
         out.append("")
     out.append('[node name="NavRegion" parent="." instance=ExtResource("5_nav")]')
+    out.append("")
+    out.append('[node name="StaticBatcher" parent="." instance=ExtResource("6_batch")]')
     out.append("")
     Path("scenes/world/test_room.tscn").write_text("\n".join(out))
     print(f"wrote {len(BOXES)} blocks")

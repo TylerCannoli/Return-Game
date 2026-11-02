@@ -2,6 +2,11 @@
 
 Running notes for the Week 5 documentary. Newest first. Screenshots are in `docs/screenshots/`.
 
+## 2026-11-02 (night, later): W3 prep, static batching
+- `StaticBatcher` merges every blockout box into 2 meshes per 25 m cell. 3,000-building stress test: **122 → 211 FPS, 2,932 → 139 draw calls, CPU render time 5.4 → 0.4 ms**. It looks identical.
+- First version rendered *nothing*: Godot packed arrays are value types, so appending through a dictionary lookup appended to a temporary copy. Caught by the benchmark (draw calls didn't add up), and now covered by a regression test.
+- Drafted the W3 district spec (`docs/specs/08-district-DRAFT.md`), with 6 proposed areas, for review.
+
 ## 2026-11-02 (night): Week 2 combat, first pass
 Built while the player-director slept, 02:50–03:30.
 - **Pistol:** hitscan, 12-round magazine, neon viewmodel (lavender lines). Shooting runs on the player's clock, so Surge never slows your trigger finger. Tracers, sparks and casings run on world time, so during Surge your own tracers hang in the air.

@@ -1,7 +1,8 @@
 extends SceneTree
 ## Dev tool: GPU/CPU benchmark of the main scene, optionally with N extra
 ## NeonBox "buildings" scattered over a 150x150 m district. Windows build only.
-##   godot.exe --path <proj> --resolution 1920x1080 -s res://tools/benchmark.gd -- [extra_boxes] [merge]
+##   godot.exe --path <proj> --resolution 1920x1080 -s res://tools/benchmark.gd -- [extra_boxes] [nobatch]
+## The test room batches itself; extra boxes are batched too unless "nobatch" is passed.
 ## Prints avg FPS, CPU/GPU frame times, draw calls and primitive count.
 
 const BOX_SCENE: PackedScene = preload("res://scenes/world/neon_box.tscn")
@@ -13,6 +14,8 @@ func _initialize() -> void:
 	Engine.max_fps = 0
 	await process_frame  # root is not inside the tree during _initialize
 	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	if args.has("nobatch"):
+		main.get_node("TestRoom/StaticBatcher").set("enabled", false)  # before _ready
 	root.add_child(main)
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 42
@@ -27,6 +30,11 @@ func _initialize() -> void:
 		if absf(b.position.x) < 6 and b.position.z > -20 and b.position.z < 14:
 			b.position.x += 12.0 * signf(b.position.x + 0.01)  # keep the alley clear
 		district.add_child(b)
+	var batch_district: bool = not args.has("nobatch")
+	if batch_district and extra > 0:
+		var batcher: Node3D = (load("res://scenes/world/static_batcher.tscn") as PackedScene).instantiate()
+		batcher.set("target", NodePath(".."))
+		district.add_child(batcher)
 	# Look down the long axis so most of the district is in view (worst case).
 	var player: Node3D = main.get_node("Player")
 	if extra > 0:
@@ -44,8 +52,8 @@ func _initialize() -> void:
 		cpu += RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu()
 		gpu += RenderingServer.viewport_get_measured_render_time_gpu(vp)
 	var secs: float = (Time.get_ticks_usec() - t0) / 1_000_000.0
-	print("BENCH extra=%d  fps=%.0f  frame=%.2fms  render_cpu=%.2fms  gpu=%.2fms  draw_calls=%d  primitives=%d" % [
-		extra, frames / secs, secs * 1000.0 / frames, cpu / frames, gpu / frames,
+	print("BENCH %s extra=%d  fps=%.0f  frame=%.2fms  render_cpu=%.2fms  gpu=%.2fms  draw_calls=%d  primitives=%d" % [
+		"batched" if batch_district else "unbatched", extra, frames / secs, secs * 1000.0 / frames, cpu / frames, gpu / frames,
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 	quit()

@@ -81,6 +81,23 @@ func _rebuild() -> void:
 	_apply_color()
 
 
+## Visual mesh instances (null before ready). Used by StaticBatcher.
+func get_faces_instance() -> MeshInstance3D:
+	return _faces
+
+
+func get_lines_instance() -> MeshInstance3D:
+	return _lines
+
+
+## Hides/shows this box's own visuals (collision is unaffected).
+func set_visuals_visible(value: bool) -> void:
+	if _faces != null:
+		_faces.visible = value
+	if _lines != null:
+		_lines.visible = value
+
+
 func _apply_color() -> void:
 	if _lines != null:
 		_lines.set_instance_shader_parameter("line_color", line_color)

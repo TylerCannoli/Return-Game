@@ -4,6 +4,7 @@
 [ext_resource type="Shader" path="res://shaders/neon_floor.gdshader" id="2_floor"]
 [ext_resource type="PackedScene" path="res://scenes/world/wave_spawner.tscn" id="3_waves"]
 [ext_resource type="PackedScene" path="res://scenes/world/nav_region.tscn" id="5_nav"]
+[ext_resource type="PackedScene" path="res://scenes/world/static_batcher.tscn" id="6_batch"]
 
 [sub_resource type="ShaderMaterial" id="Mat_floor"]
 shader = ExtResource("2_floor")
@@ -226,3 +227,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 0.5)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, 1)
 
 [node name="NavRegion" parent="." instance=ExtResource("5_nav")]
+
+[node name="StaticBatcher" parent="." instance=ExtResource("6_batch")]

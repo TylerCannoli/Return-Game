@@ -1,8 +1,13 @@
 // Dark faces with optional faint panel lines (the "blueprint" detail on walls).
 // Panel lines are world-aligned on each face, chosen by the face normal.
 
+#ifdef BAKED
+// Static-batched variant: colour in vertex COLOR.rgb (linear), panel strength in COLOR.a.
+varying vec4 v_baked;
+#else
 instance uniform vec4 line_color : source_color = vec4(1.0, 0.2, 0.9, 1.0);
 instance uniform float panel_strength = 0.0; // 0 = plain dark face
+#endif
 uniform vec3 base_color : source_color = vec3(0.012, 0.01, 0.018);
 uniform float face_roughness : hint_range(0.0, 1.0) = 0.35;
 uniform vec2 panel_size = vec2(2.0, 3.0); // horizontal, vertical metres
@@ -13,6 +18,9 @@ varying vec3 world_pos;
 varying vec3 world_normal;
 
 void vertex() {
+#ifdef BAKED
+	v_baked = COLOR;
+#endif
 #ifdef VIEWMODEL
 	// Squash depth toward the near plane so first-person models never clip
 	// into walls (reverse-Z: depth = w at the near plane). Writing POSITION
@@ -46,9 +54,16 @@ void fragment() {
 		uv = world_pos.xy;          // faces pointing along Z
 		cell = panel_size;
 	}
-	float panel = panel_strength > 0.0 ? grid(uv, cell) * panel_strength : 0.0;
+#ifdef BAKED
+	vec3 col = v_baked.rgb;
+	float strength = v_baked.a;
+#else
+	vec3 col = line_color.rgb;
+	float strength = panel_strength;
+#endif
+	float panel = strength > 0.0 ? grid(uv, cell) * strength : 0.0;
 	ALBEDO = base_color;
 	ROUGHNESS = face_roughness;
 	SPECULAR = 0.3;
-	EMISSION = line_color.rgb * panel_energy * panel;
+	EMISSION = col * panel_energy * panel;
 }
