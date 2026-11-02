@@ -5,6 +5,7 @@ extends Node
 const SOUND_NAMES: Array[String] = [
 	"pistol", "reload", "dry_fire", "hit", "kill", "enemy_shot",
 	"telegraph", "hurt", "surge_in", "surge_out", "spawn", "clear",
+	"crash", "thump", "ringing", "rev",
 ]
 const POOL_SIZE: int = 12
 const WORLD_BUS: StringName = &"World"

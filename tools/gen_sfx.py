@@ -151,6 +151,55 @@ def main():
         stab = mix(*[shape(tone(n(0.35), f), lambda t: env_exp(t, 9)) for f in (440.0, 523.25, 659.25)])
         add(stab, bar * beat * 4 + beat * 2.5, 0.12)
     write("club_loop", track, peak=0.8)
+
+    # Engine loop (2 s): low harmonic hum with a little rumble; pitch is set at runtime.
+    eng = [0.0] * n(2.0)
+    for h, g in [(1, 1.0), (2, 0.5), (3, 0.3), (4, 0.15)]:
+        for i in range(len(eng)):
+            eng[i] += math.sin(2 * math.pi * 50 * h * i / RATE) * g
+    rumble = lowpass(noise(n(2.0)), 0.02)
+    write("engine_loop", mix(eng, gain(rumble, 2.5)), peak=0.6)
+    # Radio loop: soft 96 BPM pop (pads + gentle beat), 4 bars.
+    rb = 60.0 / 96
+    rt = [0.0] * n(rb * 16)
+
+    def radd(sig, start_s, g):
+        o = int(start_s * RATE)
+        for i, x in enumerate(sig):
+            if o + i < len(rt):
+                rt[o + i] += x * g
+
+    chords = [(261.6, 329.6, 392.0), (220.0, 261.6, 329.6), (174.6, 220.0, 261.6), (196.0, 246.9, 293.7)]
+    for bar, ch in enumerate(chords):
+        chord_pad = mix(*[shape(tone(n(rb * 4), f), lambda t: min(1.0, t * 4) * env_exp(t, 0.6)) for f in ch])
+        radd(chord_pad, bar * rb * 4, 0.25)
+        for b in range(4):
+            radd(shape(sweep(n(0.2), 110, 50, 0.5), lambda t: env_exp(t, 14)), bar * rb * 4 + b * rb, 0.6)
+            radd(shape(highpass(noise(n(0.04)), 0.4), lambda t: env_exp(t, 80)), bar * rb * 4 + b * rb + rb / 2, 0.2)
+        melody = [ch[2] * 2, ch[1] * 2, ch[2] * 2, ch[0] * 2]
+        for k, f in enumerate(melody):
+            radd(shape(tone(n(rb * 0.9), f), lambda t: min(1.0, t * 30) * env_exp(t, 4)), bar * rb * 4 + k * rb, 0.12)
+    write("radio_loop", rt, peak=0.7)
+    # Crash: huge low impact + metal crunch + glass.
+    boom = shape(sweep(n(1.2), 90, 30, 0.3), lambda t: env_exp(t, 3.5))
+    crunch = shape(lowpass(noise(n(0.9)), 0.25), lambda t: env_exp(t, 5))
+    glass = mix(*[pad(shape(tone(n(0.5), rng.uniform(2500, 7000)), lambda t, r=rng.uniform(8, 20): env_exp(t, r)), rng.uniform(0, 0.3)) for _ in range(12)])
+    write("crash", mix(gain(boom, 1.0), gain(crunch, 0.8), gain(glass, 0.2)))
+    # Head hit: dull thump.
+    write("thump", mix(shape(tone(n(0.35), 60), lambda t: env_exp(t, 10)), gain(shape(lowpass(noise(n(0.2)), 0.05), lambda t: env_exp(t, 20)), 0.6)))
+    # Ringing ears: 6.4 kHz tone fading over 7 s.
+    write("ringing", shape(tone(n(7.0), 6400), lambda t: min(1.0, t * 3) * math.exp(-t * 0.35)), peak=0.35)
+    # Helicopter rotor loop: 0.5 s pulses of low noise.
+    rotor = [0.0] * n(1.0)
+    for k in range(4):
+        thump_k = shape(lowpass(noise(n(0.12)), 0.08), lambda t: env_exp(t, 30))
+        o = int(k * 0.25 * RATE)
+        for i, x in enumerate(thump_k):
+            rotor[o + i] += x
+    write("rotor_loop", rotor, peak=0.7)
+    # Motorcycle rev.
+    write("rev", mix(shape(sweep(n(1.2), 120, 320, 0.7), lambda t: min(1.0, t * 8) * env_exp(t, 1.5)),
+                     gain(shape(lowpass(noise(n(1.2)), 0.3), lambda t: env_exp(t, 2)), 0.4)), peak=0.7)
     print("wrote", len(list(OUT.glob("*.wav"))), "sounds to", OUT)
 
 

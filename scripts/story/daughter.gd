@@ -56,6 +56,13 @@ func sit_on(seat: Node3D) -> void:
 		(_pivots[arm] as Node3D).rotation.x = deg_to_rad(150.0)  # holding the chains
 
 
+## Reaching forward for her dad (crash beat).
+func reach() -> void:
+	for arm: String in ["ShoulderL", "ShoulderR"]:
+		(_pivots[arm] as Node3D).rotation.x = deg_to_rad(100.0)
+	(_pivots["ShoulderL"] as Node3D).rotation.z = deg_to_rad(-30.0)
+
+
 func give_ice_cream() -> void:
 	var cone: CylinderMesh = CylinderMesh.new()
 	cone.top_radius = 0.05

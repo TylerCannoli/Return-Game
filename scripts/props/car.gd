@@ -4,7 +4,7 @@ extends StaticBody3D
 ## seat). Faces -Z. Markers: driver_eye, back_seat, door_point.
 
 @export var body_color: Color = Color(0.5, 0.89, 0.77)
-@export var trim_color: Color = Color(0.9, 0.9, 1.0)
+@export var trim_color: Color = Color(0.55, 0.6, 0.78)
 @export var collide: bool = true
 @export var lights_on: bool = true
 
@@ -52,7 +52,8 @@ func _ready() -> void:
 		var box: BoxMesh = BoxMesh.new()
 		box.size = p[1]
 		var mat: Material = NeonParts.LINE_MATERIAL if p[5] else null
-		var part: Node3D = NeonParts.create(box, p[4], 0.012, mat)
+		# Thin lines: the interior is right in front of the camera.
+		var part: Node3D = NeonParts.create(box, p[4], 0.006, mat)
 		part.name = p[0]
 		part.position = p[2] + Vector3(0, p[1].y * 0.5, 0)
 		part.rotation_degrees = p[3]
@@ -98,11 +99,11 @@ func _add_wheel_ring(centre: Vector3) -> void:
 	for i: int in 10:
 		var seg: BoxMesh = BoxMesh.new()
 		seg.size = Vector3(0.12, 0.03, 0.03)
-		var s: Node3D = NeonParts.create(seg, trim_color, 0.008)
+		var s: Node3D = NeonParts.create(seg, trim_color, 0.004)
 		var a: float = i * TAU / 10.0
 		s.position = Vector3(cos(a), 0, sin(a)) * 0.19
 		s.rotation.y = -a + PI * 0.5
 		ring.add_child(s)
 	var spoke: BoxMesh = BoxMesh.new()
 	spoke.size = Vector3(0.36, 0.025, 0.03)
-	ring.add_child(NeonParts.create(spoke, trim_color, 0.008))
+	ring.add_child(NeonParts.create(spoke, trim_color, 0.004))

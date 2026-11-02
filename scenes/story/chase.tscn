@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Environment" path="res://scenes/story/park_environment.tres" id="1_env"]
+[ext_resource type="PackedScene" path="res://scenes/story/chase_level.tscn" id="2_level"]
+[ext_resource type="PackedScene" path="res://scenes/props/car.tscn" id="3_car"]
+[ext_resource type="PackedScene" path="res://scenes/story/daughter.tscn" id="4_kid"]
+[ext_resource type="Script" path="res://scripts/story/seated_camera.gd" id="5_cam"]
+[ext_resource type="Script" path="res://scripts/story/chase_director.gd" id="6_dir"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="7_hud"]
+
+[node name="Chase" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("1_env")
+
+[node name="Level" parent="." instance=ExtResource("2_level")]
+
+[node name="Car" parent="." instance=ExtResource("3_car")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0, 0)
+collide = false
+
+[node name="Daughter" parent="." instance=ExtResource("4_kid")]
+
+[node name="Director" type="Node3D" parent="."]
+script = ExtResource("6_dir")
+car_path = NodePath("../Car")
+daughter_path = NodePath("../Daughter")
+camera_path = NodePath("../Camera")
+
+[node name="Camera" type="Camera3D" parent="."]
+fov = 78.0
+near = 0.05
+script = ExtResource("5_cam")
+
+[node name="Hud" parent="." instance=ExtResource("7_hud")]
