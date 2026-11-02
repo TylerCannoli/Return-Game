@@ -4,7 +4,10 @@ extends SceneTree
 ##   godot.exe --path <win project path> --resolution 1920x1080 -s res://tools/capture_screenshot.gd -- <win out.png> [frames] [surge]
 ## Extra args after [frames]: "surge" holds Surge for the second half of the frames;
 ## "fire" fires the pistol 3 frames before the capture;
-## "kill" headshots the nearest enemy 30 frames before the capture (shatter shot).
+## "kill" headshots the nearest enemy 30 frames before the capture (shatter shot);
+## "clean" hides the HUD and viewmodel;
+## "at=x,y,z,yaw,pitch" (repeatable) captures one image per viewpoint, saved as
+## <out>_1.png, <out>_2.png ... (player feet position, degrees).
 
 func _initialize() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
@@ -31,7 +34,34 @@ func _initialize() -> void:
 				pistol.call("_fire")
 		await process_frame
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	var img: Image = root.get_texture().get_image()
-	var err: Error = img.save_png(out_path)
-	print("capture -> ", out_path, " err=", err)
+	if args.has("clean"):
+		for n: String in ["Hud"]:
+			var node: Node = scene.get_node_or_null(n)
+			if node != null:
+				node.queue_free()
+		var pistol: Node3D = scene.find_child("Pistol", true, false) as Node3D
+		if pistol != null:
+			pistol.visible = false
+	var views: Array[String] = []
+	for a: String in args:
+		if a.begins_with("at="):
+			views.append(a.substr(3))
+	if views.is_empty():
+		_save(out_path)
+	else:
+		var player: Node3D = scene.get_node("Player")
+		var head: Node3D = player.find_child("Head", true, false)
+		for i: int in views.size():
+			var v: PackedFloat64Array = PackedFloat64Array(Array(views[i].split(",")).map(func(x: String) -> float: return x.to_float()))
+			player.global_position = Vector3(v[0], v[1], v[2])
+			player.rotation.y = deg_to_rad(v[3])
+			head.rotation.x = deg_to_rad(v[4]) if v.size() > 4 else 0.0
+			for k: int in 25:
+				await process_frame
+			_save(out_path.get_basename() + "_%d.png" % (i + 1))
 	quit()
+
+
+func _save(path: String) -> void:
+	var img: Image = root.get_texture().get_image()
+	print("capture -> ", path, " err=", img.save_png(path))

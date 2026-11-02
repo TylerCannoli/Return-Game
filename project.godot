@@ -21,6 +21,7 @@ config/icon="res://icon.svg"
 GameEvents="*res://scripts/autoload/game_events.gd"
 Surge="*res://scripts/autoload/surge.gd"
 Sfx="*res://scripts/autoload/sfx.gd"
+WorldClock="*res://scripts/autoload/world_clock.gd"
 
 [display]
 
@@ -95,6 +96,13 @@ reload={
 3d_physics/layer_3="enemies"
 3d_physics/layer_4="hitboxes"
 3d_physics/layer_5="debris"
+
+[shader_globals]
+
+world_time={
+"type": "float",
+"value": 0.0
+}
 
 [physics]
 
