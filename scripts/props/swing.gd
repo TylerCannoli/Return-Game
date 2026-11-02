@@ -1,10 +1,15 @@
 class_name Swing
 extends StaticBody3D
 ## Swing set with one pendulum seat. push() adds energy; world time.
-## Children are built in code; `seat_marker` is where a rider sits.
+## Visuals are the `swing_frame` + `swing_seat` props (docs/specs/16-props.md);
+## `seat_marker` is where a rider sits, `push_point` where Rhett stands to push.
+
+## The model's top bar is at 2.6 m; the seat hangs 2.05 m below it.
+const BAR_HEIGHT: float = 2.6
+const CHAIN_LENGTH: float = 2.05
 
 @export var color: Color = Color(1.0, 0.78, 0.38)
-@export var bar_height: float = 2.6
+@export var seat_color: Color = Color(1.0, 0.62, 0.42)
 @export var damping: float = 0.25
 @export var push_strength: float = 1.1
 
@@ -16,44 +21,25 @@ var _vel: float = 0.0
 
 
 func _ready() -> void:
-	for sx: float in [-1.4, 1.4]:
-		for sz: float in [-0.7, 0.7]:
-			var post: BoxMesh = BoxMesh.new()
-			post.size = Vector3(0.1, bar_height * 1.05, 0.1)
-			var p: Node3D = NeonParts.create(post, color, 0.015)
-			p.position = Vector3(sx, bar_height * 0.5, sz * 0.5)
-			p.rotation.x = sz * 0.25
-			add_child(p)
-	var bar: BoxMesh = BoxMesh.new()
-	bar.size = Vector3(3.0, 0.1, 0.1)
-	var b: Node3D = NeonParts.create(bar, color, 0.015)
-	b.position.y = bar_height
-	add_child(b)
+	var frame: NeonProp = NeonProp.new()
+	frame.name = "Frame"
+	frame.prop = "swing_frame"
+	frame.line_color = color
+	add_child(frame)
 	_pivot = Node3D.new()
-	_pivot.position.y = bar_height
+	_pivot.name = "Pivot"
+	_pivot.position.y = BAR_HEIGHT
 	add_child(_pivot)
-	for cx: float in [-0.25, 0.25]:
-		var chain: BoxMesh = BoxMesh.new()
-		chain.size = Vector3(0.02, bar_height - 0.55, 0.02)
-		var c: Node3D = NeonParts.create(chain, Color(1, 1, 1), 0.006)
-		c.position = Vector3(cx, -(bar_height - 0.55) * 0.5, 0)
-		_pivot.add_child(c)
-	var seat: BoxMesh = BoxMesh.new()
-	seat.size = Vector3(0.6, 0.05, 0.3)
-	var s: Node3D = NeonParts.create(seat, color, 0.012)
-	s.position.y = -(bar_height - 0.55)
-	_pivot.add_child(s)
+	var seat: NeonProp = NeonProp.new()
+	seat.name = "Seat"
+	seat.prop = "swing_seat"
+	seat.line_color = seat_color
+	seat.collide = false
+	_pivot.add_child(seat)
 	seat_marker = Marker3D.new()
-	seat_marker.position = Vector3(0, -(bar_height - 0.55) + 0.03, 0)
+	seat_marker.position = Vector3(0, -CHAIN_LENGTH + 0.03, 0)
 	_pivot.add_child(seat_marker)
 	push_point = global_position + global_basis * Vector3(0, 0, 1.6)
-	for sx: float in [-1.4, 1.4]:
-		var shape: CollisionShape3D = CollisionShape3D.new()
-		var bs: BoxShape3D = BoxShape3D.new()
-		bs.size = Vector3(0.2, bar_height, 0.9)
-		shape.shape = bs
-		shape.position = Vector3(sx, bar_height * 0.5, 0)
-		add_child(shape)
 
 
 func push() -> void:
@@ -62,7 +48,7 @@ func push() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var g: float = 9.8 / (bar_height - 0.55)
+	var g: float = 9.8 / CHAIN_LENGTH
 	_vel += -g * sin(_angle) * delta
 	_vel *= 1.0 - damping * delta
 	_angle = clampf(_angle + _vel * delta, -1.2, 1.2)
