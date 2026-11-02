@@ -6,6 +6,12 @@ extends RefCounted
 ## spawning many is cheap. See docs/specs/05-enemies.md.
 
 const BODY_MATERIAL: Material = preload("res://assets/materials/neon_enemy.tres")
+const MODEL_PATH: String = "res://assets/models/characters/body.glb"
+## Blender part name -> pivot (tools/blender/build_character.py).
+const PART_PIVOTS: Dictionary = {
+	"Pelvis": "Pelvis", "Chest": "Chest", "Head": "Head", "ArmL": "ShoulderL", "ArmR": "ShoulderR",
+	"ThighL": "HipL", "ThighR": "HipR", "ShinL": "KneeL", "ShinR": "KneeR",
+}
 
 # Pivots: name, parent, position (relative to parent)
 const PIVOTS: Array = [
@@ -33,9 +39,12 @@ const PARTS: Array = [
 ]
 
 static var _cache: Dictionary = {}  # key -> [face_mesh, line_mesh]
+static var _model_parts: Array = []  # [name, pivot, kind ("body"/"gear"/"glow"), face_mesh, line_mesh]
 
 
-static func build(parent: Node3D, color: Color, body_material: Material = BODY_MATERIAL) -> Dictionary:
+## [param gear] adds the guard kit (vest, pads, belt, helmet + visor) when the
+## Blender model is available.
+static func build(parent: Node3D, color: Color, body_material: Material = BODY_MATERIAL, gear: bool = false) -> Dictionary:
 	var pivots: Dictionary = {}
 	var visual: Node3D = Node3D.new()
 	visual.name = "Visual"
@@ -48,6 +57,25 @@ static func build(parent: Node3D, color: Color, body_material: Material = BODY_M
 		var into: Node3D = visual if p[1] == "" else pivots[p[1]]
 		into.add_child(n)
 		pivots[p[0]] = n
+	if _load_model():
+		for part: Array in _model_parts:
+			var kind: String = part[2]
+			if kind != "body" and not gear:
+				continue
+			var mat: Material = body_material
+			var line_mat: Material = null
+			var c: Color = color
+			if kind == "gear":
+				mat = null  # dark armour faces, glowing edges
+				c = color.lerp(Color.WHITE, 0.15)
+			elif kind == "glow":
+				mat = NeonParts.LINE_MATERIAL
+				line_mat = NeonParts.LINE_MATERIAL
+				c = color.lerp(Color.WHITE, 0.6) * 2.0
+			var node: Node3D = NeonParts.create_from(part[3], part[4], c, mat, line_mat)
+			node.name = part[0]
+			(pivots[part[1]] as Node3D).add_child(node)
+		return pivots
 	for p: Array in PARTS:
 		var meshes: Array = _meshes(p[1])
 		var part: Node3D = NeonParts.create_from(meshes[0], meshes[1], color, body_material)
@@ -73,6 +101,29 @@ static func pose_stand(pivots: Dictionary) -> void:
 	(pivots["Pelvis"] as Node3D).position.y = 0.98
 	for n: String in ["HipL", "HipR", "KneeL", "KneeR"]:
 		(pivots[n] as Node3D).rotation.x = 0.0
+
+
+## Loads and caches the Blender body parts once. False if the model is missing.
+static func _load_model() -> bool:
+	if not _model_parts.is_empty():
+		return true
+	if not ResourceLoader.exists(MODEL_PATH):
+		return false
+	var src: Node = (load(MODEL_PATH) as PackedScene).instantiate()
+	for n: Node in src.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = n
+		var nm: String = String(mi.name)
+		var kind: String = "body"
+		var pivot: String = PART_PIVOTS.get(nm, "")
+		if nm.begins_with("Gear_") or nm.begins_with("Glow_"):
+			kind = "gear" if nm.begins_with("Gear_") else "glow"
+			pivot = nm.split("_")[1]
+		if pivot == "":
+			continue
+		var face: Mesh = NeonParts.flatten(mi.mesh)
+		_model_parts.append([nm, pivot, kind, face, EdgeLineBuilder.build_for_mesh(face, 0.01, 30.0)])
+	src.free()
+	return not _model_parts.is_empty()
 
 
 static func _meshes(key: String) -> Array:

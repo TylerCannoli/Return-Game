@@ -25,7 +25,7 @@ enum ViewStyle { BLUEPRINT, WIREFRAME, HYBRID, BOXES }
 @export var max_range: float = 120.0
 
 @export_group("Feel")
-@export var view_style: ViewStyle = ViewStyle.HYBRID
+@export var view_style: ViewStyle = ViewStyle.BLUEPRINT
 @export var model_color: Color = Color(0.88, 0.84, 1.0)
 @export var hand_color: Color = Color(0.45, 0.85, 1.0)
 @export var sleeve_color: Color = Color(0.55, 0.48, 0.78)

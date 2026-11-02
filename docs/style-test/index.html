@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rhett Turn Her Style Test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@600;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Single-theme by choice: the game is a black neon world. */
+  /* Layout: three style cards stacked on phones, side by side on wide screens; in-game view last. */
+  --bg: #07060b; --panel: #100e18; --line: #2a2540; --text: #ece9f7; --muted: #9a94b5; --accent: #ff4fd8;
+  --display: "Oxanium", "Segoe UI", system-ui, sans-serif; --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); line-height: 1.5; }
+main { max-width: 1200px; margin: 0 auto; padding: 20px 16px 48px; display: grid; gap: 20px; }
+h1, h2 { font-family: var(--display); margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.5rem, 5vw, 2.2rem); }
+h2 { font-size: 1.15rem; }
+p { margin: 0; max-width: 65ch; color: var(--muted); }
+.grid { display: grid; gap: 16px; grid-template-columns: 1fr; }
+@media (min-width: 900px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; display: grid; }
+img { width: 100%; height: auto; display: block; }
+figcaption { padding: 12px 14px; display: grid; gap: 4px; }
+.letter { font-family: var(--display); color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Style test: Rhett's pistol and hand</h1>
+  <p>The same Blender-modelled gun, in the same spot, drawn three ways. Whichever you pick becomes the look for everything: walls, characters, vehicles, props.</p>
+  <div class="grid">
+    <figure><img src="a.png" alt="Style A: pistol with only its sharp edges glowing"><figcaption><h2><span class="letter">A</span> · Blueprint</h2><p>Only the sharp edges glow. Clean and graphic; closest to the reference image.</p></figcaption></figure>
+    <figure><img src="b.png" alt="Style B: pistol with every triangle edge glowing"><figcaption><h2><span class="letter">B</span> · Wireframe</h2><p>Every edge glows: the "waveform" look. Busier.</p></figcaption></figure>
+    <figure><img src="c.png" alt="Style C: bright sharp edges over a faint wireframe"><figcaption><h2><span class="letter">C</span> · Hybrid</h2><p>Bright sharp edges over a faint wireframe. Detail without the noise. This is what's in the game right now.</p></figcaption></figure>
+  </div>
+  <figure><img src="play.png" alt="The pistol in the normal first-person view in the neon alley"><figcaption><h2>In normal play</h2><p>How the gun sits on screen while you play (style A shown). The hand is a first pass; it gets proper fingers once the style is chosen.</p></figcaption></figure>
+</main>
+</body>
+</html>

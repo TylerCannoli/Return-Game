@@ -5,7 +5,7 @@ extends MultiMeshInstance3D
 ## See docs/specs/05-enemies.md.
 
 const SHARD_MATERIAL: Material = preload("res://assets/materials/neon_shard.tres")
-const MAX_SHARDS: int = 400
+const MAX_SHARDS: int = 700
 const MIN_AREA: float = 0.0001  # m^2 (1 cm^2)
 const GRAVITY: float = 9.8
 const RESTITUTION: float = 0.35

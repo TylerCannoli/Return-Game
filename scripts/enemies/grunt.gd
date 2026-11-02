@@ -264,7 +264,7 @@ func _animate(delta: float, speed: float) -> void:
 
 
 func _build_visual() -> void:
-	_pivots = NeonMannequin.build(self, faction_color)
+	_pivots = NeonMannequin.build(self, faction_color, NeonMannequin.BODY_MATERIAL, true)
 	_visual = _pivots["Visual"]
 	# Gun held at the end of the right arm.
 	var gun_box: BoxMesh = BoxMesh.new()
