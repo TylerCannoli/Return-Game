@@ -21,6 +21,16 @@ const T_TRUCK_SPAWN: float = 40.0
 const T_TRUCK_SURGE: float = 43.55
 const T_IMPACT: float = 44.0
 const TRUCK_SPEED: float = 26.0
+const BEAM_LENGTH: float = 26.0
+const BEAM_SHADER: String = """
+shader_type spatial;
+render_mode blend_add, unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+void fragment() {
+	float along = 1.0 - UV.y;
+	float rim = pow(abs(dot(NORMAL, VIEW)), 1.5);
+	ALBEDO = vec3(1.0, 0.95, 0.85) * 0.09 * along * rim;
+}
+"""
 
 ## Lines: [time, speaker, text]
 const LINES: Array = [
@@ -56,7 +66,6 @@ var _lateral: float = 0.0
 var _suv: Node3D
 var _bikes: Array[Node3D] = []
 var _heli: Node3D
-var _rotor: Node3D
 var _truck: Node3D
 var _crashed: bool = false
 var _roll_t: float = 0.0
@@ -68,6 +77,8 @@ var _engine: AudioStreamPlayer
 var _radio: AudioStreamPlayer
 var _heli_sound: AudioStreamPlayer3D
 var _done_events: Dictionary = {}
+var _pre: Dictionary = {}
+var _spot: Node3D
 
 
 func _ready() -> void:
@@ -76,6 +87,7 @@ func _ready() -> void:
 	_cam = get_node(camera_path)
 	_intersection = get_node_or_null(intersection_path)
 	_cam.anchor = _car.driver_eye
+	_prebuild()
 	_kid.sit_on(_car.back_seat)
 	Surge.enabled = false
 	GameEvents.combat_hud_visible.emit.call_deferred(false)
@@ -204,8 +216,11 @@ func _update_actors(delta: float) -> void:
 			var e2: float = smoothstep(0.0, 1.0, (hk - 2.4) / 3.0)
 			rel_h = Vector3(lerpf(1.0, 10.0, e2), lerpf(4.6, 30.0, e2), lerpf(-24.0, 20.0, e2))
 		_heli.global_position = car_pos + rel_h if hk < 5.4 else _heli.global_position
-		_heli.rotation.y = deg_to_rad(90.0)
-		_rotor.rotation.y += delta * 30.0
+		_heli.rotation.y = deg_to_rad(-90.0)  # nose along its travel (+X)
+		_heli.rotation.x = deg_to_rad(lerpf(9.0, -7.0, smoothstep(1.8, 3.2, hk)))  # flare, then dip away
+		(_heli as VehicleProp).spin_rotors(delta * 30.0)
+		if _spot != null and _heli.visible:
+			_spot.look_at(car_pos + Vector3(0, 0.8, 0), Vector3.UP)
 		if hk > 7.0:
 			_heli.visible = false
 			_heli_sound.stop()
@@ -273,7 +288,7 @@ func _black_out() -> void:
 	get_tree().change_scene_to_file(NEXT_SCENE)
 
 
-# --- Vehicle builders (neon boxes) ------------------------------------------------
+# --- Vehicles (Blender models, spec 15) ------------------------------------------
 
 func _box_part(size: Vector3, color: Color, glow: bool = false) -> Node3D:
 	var b: BoxMesh = BoxMesh.new()
@@ -281,68 +296,67 @@ func _box_part(size: Vector3, color: Color, glow: bool = false) -> Node3D:
 	return NeonParts.create(b, color, 0.02, NeonParts.LINE_MATERIAL if glow else null)
 
 
-func _assemble(parts: Array) -> Node3D:
-	var root: Node3D = Node3D.new()
-	for p: Array in parts:
-		var n: Node3D = _box_part(p[0], p[2], p.size() > 3 and p[3])
-		n.position = p[1]
-		root.add_child(n)
-	return root
+## Builds every antagonist vehicle up front (line meshes take a moment), so
+## nothing hitches when it appears.
+func _prebuild() -> void:
+	_pre["suv"] = VehicleProp.create("suv", BLACK, 0.014)
+	(_pre["suv"] as VehicleProp).add_lamps(["LampL", "LampR"], WHITE, 2.5, 30.0, 28.0)
+	_pre["bike0"] = VehicleProp.create("motorcycle", BLACK, 0.008)
+	_pre["bike1"] = VehicleProp.create("motorcycle", BLACK, 0.008)
+	_pre["heli"] = VehicleProp.create("helicopter", BLACK, 0.02)
+	_pre["truck"] = VehicleProp.create("armored_truck", BLACK, 0.022)
+	(_pre["truck"] as VehicleProp).add_lamps(["LampL", "LampR"], WHITE, 9.0, 45.0, 32.0)
 
 
 func _build_suv() -> Node3D:
-	return _assemble([
-		[Vector3(2.1, 1.0, 4.8), Vector3(0, 0.85, 0), BLACK],
-		[Vector3(1.9, 0.8, 2.8), Vector3(0, 1.75, 0.3), BLACK],
-		[Vector3(2.0, 0.08, 0.04), Vector3(0, 1.2, -2.42), RED, true],
-		[Vector3(0.5, 0.15, 0.04), Vector3(-0.7, 0.95, -2.42), WHITE, true],
-		[Vector3(0.5, 0.15, 0.04), Vector3(0.7, 0.95, -2.42), WHITE, true],
-		[Vector3(2.3, 0.7, 0.7), Vector3(0, 0.35, -1.6), BLACK],
-		[Vector3(2.3, 0.7, 0.7), Vector3(0, 0.35, 1.6), BLACK],
-	])
+	return _pre["suv"]
 
 
 func _build_bike() -> Node3D:
-	var bike: Node3D = _assemble([
-		[Vector3(0.35, 0.45, 1.9), Vector3(0, 0.7, 0), BLACK],
-		[Vector3(0.12, 0.8, 0.8), Vector3(0, 0.4, -0.75), BLACK],
-		[Vector3(0.12, 0.8, 0.8), Vector3(0, 0.4, 0.75), BLACK],
-		[Vector3(0.3, 0.05, 0.6), Vector3(0, 0.95, 0.2), RED, true],
-		[Vector3(0.4, 0.7, 0.5), Vector3(0, 1.35, 0.1), BLACK],
-		[Vector3(0.3, 0.3, 0.3), Vector3(0, 1.85, -0.05), RED],
-	])
+	var bike: Node3D = _pre["bike%d" % _bikes.size()]
 	bike.visible = false
 	return bike
 
 
 func _build_heli() -> Node3D:
-	var heli: Node3D = _assemble([
-		[Vector3(2.4, 2.2, 5.0), Vector3(0, 0, 0), BLACK],
-		[Vector3(0.5, 0.5, 6.0), Vector3(0, 0.5, 5.2), BLACK],
-		[Vector3(0.1, 1.6, 1.0), Vector3(0, 1.0, 8.0), BLACK],
-		[Vector3(0.1, 0.1, 4.0), Vector3(-1.0, -1.5, 0), BLACK],
-		[Vector3(0.1, 0.1, 4.0), Vector3(1.0, -1.5, 0), BLACK],
-		[Vector3(2.45, 0.1, 0.04), Vector3(0, 0.3, -2.52), RED, true],
-		[Vector3(1.8, 0.7, 0.04), Vector3(0, 0.5, -2.51), WHITE, true],
-	])
-	_rotor = Node3D.new()
-	_rotor.position.y = 1.4
-	heli.add_child(_rotor)
-	for a: float in [0.0, PI * 0.5]:
-		var blade: Node3D = _box_part(Vector3(13.0, 0.05, 0.35), BLACK)
-		blade.rotation.y = a
-		_rotor.add_child(blade)
+	var heli: VehicleProp = _pre["heli"]
+	_spot = heli.part("Spot")
+	if _spot != null:
+		_add_spotlight(_spot)
 	return heli
 
 
 func _build_truck() -> Node3D:
-	return _assemble([
-		[Vector3(3.2, 3.4, 8.0), Vector3(0, 2.2, 1.5), BLACK],
-		[Vector3(3.0, 3.0, 3.0), Vector3(0, 1.9, -4.0), BLACK],
-		[Vector3(3.5, 1.3, 0.7), Vector3(0, 0.9, -5.8), BLACK],
-		[Vector3(3.0, 0.1, 0.05), Vector3(0, 3.3, -5.52), RED, true],
-		[Vector3(0.9, 0.5, 0.05), Vector3(-1.0, 1.9, -5.53), WHITE * 2.0, true],
-		[Vector3(0.9, 0.5, 0.05), Vector3(1.0, 1.9, -5.53), WHITE * 2.0, true],
-		[Vector3(3.6, 1.2, 1.2), Vector3(0, 0.6, -2.5), BLACK],
-		[Vector3(3.6, 1.2, 1.2), Vector3(0, 0.6, 3.5), BLACK],
-	])
+	return _pre["truck"]
+
+
+## The helicopter's searchlight: a real spot plus a faint additive beam.
+func _add_spotlight(at: Node3D) -> void:
+	var light: SpotLight3D = SpotLight3D.new()
+	light.light_color = Color(1.0, 0.96, 0.88)
+	light.light_energy = 2.5
+	light.spot_range = 60.0
+	light.spot_angle = 7.0
+	light.spot_attenuation = 0.4
+	light.shadow_enabled = false
+	at.add_child(light)
+	var cone: CylinderMesh = CylinderMesh.new()
+	cone.top_radius = 0.12
+	cone.bottom_radius = 3.6
+	cone.height = BEAM_LENGTH
+	cone.radial_segments = 16
+	cone.rings = 1
+	cone.cap_top = false
+	cone.cap_bottom = false
+	var beam: MeshInstance3D = MeshInstance3D.new()
+	beam.name = "Beam"
+	beam.mesh = cone
+	beam.rotation.x = PI * 0.5  # cylinder top (narrow) at the lamp, wide end along -Z
+	beam.position.z = -BEAM_LENGTH * 0.5
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var sh: Shader = Shader.new()
+	sh.code = BEAM_SHADER
+	var mat: ShaderMaterial = ShaderMaterial.new()
+	mat.shader = sh
+	beam.material_override = mat
+	light.add_child(beam)
