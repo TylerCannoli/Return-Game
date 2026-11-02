@@ -9,10 +9,11 @@
 [ext_resource type="Script" path="res://scripts/world/color_cycler.gd" id="7_r"]
 [ext_resource type="PackedScene" path="res://scenes/world/wave_spawner.tscn" id="8_r"]
 [ext_resource type="PackedScene" path="res://scenes/world/area_zone.tscn" id="9_r"]
-[ext_resource type="Script" path="res://scripts/world/door.gd" id="10_r"]
-[ext_resource type="Script" path="res://scripts/missions/mission_director.gd" id="11_r"]
-[ext_resource type="Script" path="res://scripts/missions/mission_step.gd" id="12_r"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/target.tscn" id="13_r"]
+[ext_resource type="Script" path="res://scripts/world/kit_building.gd" id="10_r"]
+[ext_resource type="Script" path="res://scripts/world/door.gd" id="11_r"]
+[ext_resource type="Script" path="res://scripts/missions/mission_director.gd" id="12_r"]
+[ext_resource type="Script" path="res://scripts/missions/mission_step.gd" id="13_r"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/target.tscn" id="14_r"]
 
 [sub_resource type="BoxShape3D" id="S1"]
 size = Vector3(140, 1, 240)
@@ -169,233 +170,461 @@ cast_shadow = 0
 
 [node name="Skyline" type="Node3D" parent="."]
 
-[node name="Bldg" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73.9702, 0, -136)
+script = ExtResource("10_r")
 size = Vector3(15.7596, 41.9234, 12)
 line_color = Color(0.948195, 0.155622, 0.87028, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 1
+kit_seed = 1046367842
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg2" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg2" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.8655, 0, -136)
+script = ExtResource("10_r")
 size = Vector3(21.8498, 37.101, 12)
 line_color = Color(0.824939, 0.171331, 0.916199, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 1
+kit_seed = 607091771
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg3" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg3" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.9757, 0, -136)
+script = ExtResource("10_r")
 size = Vector3(21.3297, 38.6764, 12)
 line_color = Color(0.683714, 0.189331, 0.968812, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 1
+kit_seed = 19683595
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg4" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg4" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.2852, 0, -136)
+script = ExtResource("10_r")
 size = Vector3(17.4515, 59.7767, 12)
 line_color = Color(0.546061, 0.264982, 1, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 1
+kit_seed = 525300213
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg5" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg5" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.16136, 0, -136)
+script = ExtResource("10_r")
 size = Vector3(18.8416, 37.1105, 12)
 line_color = Color(0.397882, 0.443497, 1, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 1
+kit_seed = 605837452
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg6" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg6" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.8321, 0, -136)
+script = ExtResource("10_r")
 size = Vector3(19.8998, 54.0345, 12)
 line_color = Color(0.239869, 0.633859, 1, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 1
+kit_seed = 120977598
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg7" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg7" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.466, 0, -136)
+script = ExtResource("10_r")
 size = Vector3(6.768, 31.9258, 12)
 line_color = Color(0.130349, 0.7658, 1, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 1
+kit_seed = 9154807
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg8" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg8" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -71.9482, 0, 81)
+script = ExtResource("10_r")
 size = Vector3(19.8035, 41.6795, 12)
 line_color = Color(0.93515, 0.157285, 0.87514, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 2
+kit_seed = 643026357
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg9" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg9" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.7247, 0, 81)
+script = ExtResource("10_r")
 size = Vector3(16.0436, 53.5266, 12)
 line_color = Color(0.817578, 0.172269, 0.918941, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 2
+kit_seed = 837042983
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg10" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg10" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.9158, 0, 81)
+script = ExtResource("10_r")
 size = Vector3(18.9741, 31.356, 12)
 line_color = Color(0.702683, 0.186913, 0.961746, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 2
+kit_seed = 56384340
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg11" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg11" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5531, 0, 81)
+script = ExtResource("10_r")
 size = Vector3(23.1514, 47.3495, 12)
 line_color = Color(0.556245, 0.252712, 1, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 2
+kit_seed = 111733190
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg12" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg12" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.00456, 0, 81)
+script = ExtResource("10_r")
 size = Vector3(17.3639, 33.9488, 12)
 line_color = Color(0.391108, 0.451657, 1, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 2
+kit_seed = 320705252
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg13" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg13" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.3668, 0, 81)
+script = ExtResource("10_r")
 size = Vector3(22.7606, 38.0104, 12)
 line_color = Color(0.227541, 0.648711, 1, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 2
+kit_seed = 710762207
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg14" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg14" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.9485, 0, 81)
+script = ExtResource("10_r")
 size = Vector3(3.80294, 50.3133, 12)
 line_color = Color(0.11844, 0.780147, 1, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 2
+kit_seed = 157776005
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg15" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg15" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76, 0, -122.317)
+script = ExtResource("10_r")
 size = Vector3(12, 38.7471, 15.0658)
 line_color = Color(0.96129, 0.153953, 0.865402, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 4
+kit_seed = 182394287
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg16" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg16" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76, 0, -103.688)
+script = ExtResource("10_r")
 size = Vector3(12, 37.9061, 21.5927)
 line_color = Color(0.96129, 0.153953, 0.865402, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 4
+kit_seed = 249915685
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg17" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg17" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76, 0, -85.6564)
+script = ExtResource("10_r")
 size = Vector3(12, 45.505, 13.8703)
 line_color = Color(0.96129, 0.153953, 0.865402, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 4
+kit_seed = 841288397
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg18" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg18" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76, 0, -68.2581)
+script = ExtResource("10_r")
 size = Vector3(12, 34.3821, 20.3264)
 line_color = Color(0.96129, 0.153953, 0.865402, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 4
+kit_seed = 514825574
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg19" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg19" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76, 0, -47.8611)
+script = ExtResource("10_r")
 size = Vector3(12, 33.8692, 19.8677)
 line_color = Color(0.96129, 0.153953, 0.865402, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 4
+kit_seed = 857806279
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg20" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg20" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76, 0, -30.7262)
+script = ExtResource("10_r")
 size = Vector3(12, 40.2662, 13.8021)
 line_color = Color(0.96129, 0.153953, 0.865402, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 4
+kit_seed = 420280067
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg21" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg21" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76, 0, -15.6722)
+script = ExtResource("10_r")
 size = Vector3(12, 37.5607, 15.7058)
 line_color = Color(0.96129, 0.153953, 0.865402, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 4
+kit_seed = 13845660
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg22" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg22" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76, 0, 3.26016)
+script = ExtResource("10_r")
 size = Vector3(12, 30.5532, 21.5589)
 line_color = Color(0.96129, 0.153953, 0.865402, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 4
+kit_seed = 983486228
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg23" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg23" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76, 0, 24.058)
+script = ExtResource("10_r")
 size = Vector3(12, 41.8439, 19.4369)
 line_color = Color(0.96129, 0.153953, 0.865402, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 4
+kit_seed = 686210260
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg24" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg24" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76, 0, 42.3214)
+script = ExtResource("10_r")
 size = Vector3(12, 38.1387, 16.4897)
 line_color = Color(0.96129, 0.153953, 0.865402, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 4
+kit_seed = 747467967
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg25" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg25" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76, 0, 60.9614)
+script = ExtResource("10_r")
 size = Vector3(12, 45.1624, 20.1904)
 line_color = Color(0.96129, 0.153953, 0.865402, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 4
+kit_seed = 356080643
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg26" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg26" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76, 0, 73.1033)
+script = ExtResource("10_r")
 size = Vector3(12, 44.66, 3.49338)
 line_color = Color(0.96129, 0.153953, 0.865402, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 4
+kit_seed = 732939857
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg27" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg27" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, -118.746)
+script = ExtResource("10_r")
 size = Vector3(12, 39.8792, 22.2076)
 line_color = Color(0.150158, 0.741935, 1, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 8
+kit_seed = 477577671
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg28" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg28" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, -99.5338)
+script = ExtResource("10_r")
 size = Vector3(12, 34.6412, 15.6171)
 line_color = Color(0.150158, 0.741935, 1, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 8
+kit_seed = 451652024
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg29" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg29" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, -80.3889)
+script = ExtResource("10_r")
 size = Vector3(12, 46.5827, 22.0727)
 line_color = Color(0.150158, 0.741935, 1, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 8
+kit_seed = 418115803
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg30" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg30" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, -61.7251)
+script = ExtResource("10_r")
 size = Vector3(12, 31.8253, 14.655)
 line_color = Color(0.150158, 0.741935, 1, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 8
+kit_seed = 844589794
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg31" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg31" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, -42.3284)
+script = ExtResource("10_r")
 size = Vector3(12, 42.2059, 23.5384)
 line_color = Color(0.150158, 0.741935, 1, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 8
+kit_seed = 645870128
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg32" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg32" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, -21.7687)
+script = ExtResource("10_r")
 size = Vector3(12, 53.6822, 16.981)
 line_color = Color(0.150158, 0.741935, 1, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 8
+kit_seed = 181591816
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg33" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg33" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, -4.52511)
+script = ExtResource("10_r")
 size = Vector3(12, 58.6047, 16.9062)
 line_color = Color(0.150158, 0.741935, 1, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 8
+kit_seed = 102104802
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg34" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg34" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, 13.4918)
+script = ExtResource("10_r")
 size = Vector3(12, 39.2912, 18.5276)
 line_color = Color(0.150158, 0.741935, 1, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 8
+kit_seed = 724341251
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg35" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg35" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, 30.0701)
+script = ExtResource("10_r")
 size = Vector3(12, 50.4624, 14.029)
 line_color = Color(0.150158, 0.741935, 1, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 8
+kit_seed = 915933601
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg36" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg36" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, 44.8859)
+script = ExtResource("10_r")
 size = Vector3(12, 38.2877, 15.0025)
 line_color = Color(0.150158, 0.741935, 1, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 8
+kit_seed = 772123459
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg37" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg37" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, 61.8822)
+script = ExtResource("10_r")
 size = Vector3(12, 40.3844, 18.3902)
 line_color = Color(0.150158, 0.741935, 1, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 8
+kit_seed = 762330384
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
-[node name="Bldg38" parent="Skyline" instance=ExtResource("1_r")]
+[node name="Bldg38" type="StaticBody3D" parent="Skyline"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, 73.1136)
+script = ExtResource("10_r")
 size = Vector3(12, 47.7183, 3.47271)
 line_color = Color(0.150158, 0.741935, 1, 1)
-panel_lines = 1.0
+kit_style = 2
+kit_faces = 8
+kit_seed = 404995499
+panel_lines = 0.15
+accent_color = Color(1, 0.435294, 0.709804, 1)
+lit_ratio = 0.3
 
 [node name="Courtyard" type="Node3D" parent="Rooms"]
 
@@ -408,37 +637,73 @@ cast_shadow = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 30.25)
 size = Vector3(4, 4.8, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
 
-[node name="Wall" parent="Rooms/Courtyard" instance=ExtResource("1_r")]
+[node name="Wall" type="StaticBody3D" parent="Rooms/Courtyard"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 30.25)
+script = ExtResource("10_r")
 size = Vector3(14, 8, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 5
+kit_faces = 1
+kit_seed = 386327377
+panel_lines = 0.15
+accent_color = Color(0.901961, 0.94902, 1, 1)
+lit_ratio = 0.35
+kit_roof = false
+kit_clear = Vector3(4.4, 13.6, 10)
 
-[node name="Wall2" parent="Rooms/Courtyard" instance=ExtResource("1_r")]
+[node name="Wall2" type="StaticBody3D" parent="Rooms/Courtyard"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 30.25)
+script = ExtResource("10_r")
 size = Vector3(14, 8, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 5
+kit_faces = 1
+kit_seed = 245315653
+panel_lines = 0.15
+accent_color = Color(0.901961, 0.94902, 1, 1)
+lit_ratio = 0.35
+kit_roof = false
+kit_clear = Vector3(-13.6, -4.4, 10)
 
-[node name="Wall3" parent="Rooms/Courtyard" instance=ExtResource("1_r")]
+[node name="Wall3" type="StaticBody3D" parent="Rooms/Courtyard"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 61.75)
+script = ExtResource("10_r")
 size = Vector3(32, 8, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 5
+kit_faces = 2
+kit_seed = 263256359
+panel_lines = 0.15
+accent_color = Color(0.901961, 0.94902, 1, 1)
+lit_ratio = 0.35
+kit_roof = false
 
-[node name="Wall4" parent="Rooms/Courtyard" instance=ExtResource("1_r")]
+[node name="Wall4" type="StaticBody3D" parent="Rooms/Courtyard"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.75, 0, 46)
+script = ExtResource("10_r")
 size = Vector3(0.5, 8, 31)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 5
+kit_faces = 4
+kit_seed = 841479974
+panel_lines = 0.15
+accent_color = Color(0.901961, 0.94902, 1, 1)
+lit_ratio = 0.35
+kit_roof = false
 
-[node name="Wall5" parent="Rooms/Courtyard" instance=ExtResource("1_r")]
+[node name="Wall5" type="StaticBody3D" parent="Rooms/Courtyard"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.75, 0, 46)
+script = ExtResource("10_r")
 size = Vector3(0.5, 8, 31)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 5
+kit_faces = 8
+kit_seed = 32133378
+panel_lines = 0.15
+accent_color = Color(0.901961, 0.94902, 1, 1)
+lit_ratio = 0.35
+kit_roof = false
 
 [node name="GuardBooth" parent="Rooms/Courtyard" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 52)
@@ -745,11 +1010,19 @@ line_color = Color(0.901961, 0.94902, 1, 1)
 solid_glow = true
 collide = false
 
-[node name="Facade" parent="Rooms/Courtyard" instance=ExtResource("1_r")]
+[node name="Facade" type="StaticBody3D" parent="Rooms/Courtyard"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 30.25)
+script = ExtResource("10_r")
 size = Vector3(40, 6, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 1.0
+kit_style = 5
+kit_faces = 1
+kit_seed = 802787663
+panel_lines = 0.15
+accent_color = Color(0.901961, 0.94902, 1, 1)
+lit_ratio = 0.35
+kit_roof = false
+kit_clear = Vector3(-4.6, 4.6, 2)
 
 [node name="Lobby" type="Node3D" parent="Rooms"]
 
@@ -762,49 +1035,71 @@ cast_shadow = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0.25)
 size = Vector3(4, 8.8, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
 
-[node name="Wall" parent="Rooms/Lobby" instance=ExtResource("1_r")]
+[node name="Wall" type="StaticBody3D" parent="Rooms/Lobby"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, 0.25)
+script = ExtResource("10_r")
 size = Vector3(18, 12, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 1
+kit_seed = 309107593
+kit_roof = false
 
-[node name="Wall2" parent="Rooms/Lobby" instance=ExtResource("1_r")]
+[node name="Wall2" type="StaticBody3D" parent="Rooms/Lobby"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 0.25)
+script = ExtResource("10_r")
 size = Vector3(18, 12, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 1
+kit_seed = 472863741
+kit_roof = false
 
 [node name="Lintel2" parent="Rooms/Lobby" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 29.75)
 size = Vector3(4, 8.8, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
 
-[node name="Wall3" parent="Rooms/Lobby" instance=ExtResource("1_r")]
+[node name="Wall3" type="StaticBody3D" parent="Rooms/Lobby"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, 29.75)
+script = ExtResource("10_r")
 size = Vector3(18, 12, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 2
+kit_seed = 820767393
+kit_roof = false
 
-[node name="Wall4" parent="Rooms/Lobby" instance=ExtResource("1_r")]
+[node name="Wall4" type="StaticBody3D" parent="Rooms/Lobby"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 29.75)
+script = ExtResource("10_r")
 size = Vector3(18, 12, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 2
+kit_seed = 1071299589
+kit_roof = false
 
-[node name="Wall5" parent="Rooms/Lobby" instance=ExtResource("1_r")]
+[node name="Wall5" type="StaticBody3D" parent="Rooms/Lobby"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.75, 0, 15)
+script = ExtResource("10_r")
 size = Vector3(0.5, 12, 29)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 4
+kit_seed = 771362884
+kit_roof = false
 
-[node name="Wall6" parent="Rooms/Lobby" instance=ExtResource("1_r")]
+[node name="Wall6" type="StaticBody3D" parent="Rooms/Lobby"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.75, 0, 15)
+script = ExtResource("10_r")
 size = Vector3(0.5, 12, 29)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 8
+kit_seed = 393610672
+kit_roof = false
 
 [node name="Ceiling" parent="Rooms/Lobby" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12, 15)
@@ -1099,61 +1394,86 @@ cast_shadow = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -23.75)
 size = Vector3(4, 0.8, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
 
-[node name="Wall" parent="Rooms/Security" instance=ExtResource("1_r")]
+[node name="Wall" type="StaticBody3D" parent="Rooms/Security"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -23.75)
+script = ExtResource("10_r")
 size = Vector3(1, 4, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 1
+kit_seed = 933545188
+kit_roof = false
 
-[node name="Wall2" parent="Rooms/Security" instance=ExtResource("1_r")]
+[node name="Wall2" type="StaticBody3D" parent="Rooms/Security"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, -23.75)
+script = ExtResource("10_r")
 size = Vector3(1, 4, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 1
+kit_seed = 870545094
+kit_roof = false
 
 [node name="Lintel2" parent="Rooms/Security" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -0.25)
 size = Vector3(4, 0.8, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
 
-[node name="Wall3" parent="Rooms/Security" instance=ExtResource("1_r")]
+[node name="Wall3" type="StaticBody3D" parent="Rooms/Security"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -0.25)
+script = ExtResource("10_r")
 size = Vector3(1, 4, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 2
+kit_seed = 7407864
+kit_roof = false
 
-[node name="Wall4" parent="Rooms/Security" instance=ExtResource("1_r")]
+[node name="Wall4" type="StaticBody3D" parent="Rooms/Security"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, -0.25)
+script = ExtResource("10_r")
 size = Vector3(1, 4, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 2
+kit_seed = 289585506
+kit_roof = false
 
-[node name="Wall5" parent="Rooms/Security" instance=ExtResource("1_r")]
+[node name="Wall5" type="StaticBody3D" parent="Rooms/Security"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.75, 0, -12)
+script = ExtResource("10_r")
 size = Vector3(0.5, 4, 23)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 4
+kit_seed = 257542900
+kit_roof = false
 
 [node name="Lintel3" parent="Rooms/Security" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 3.2, -12)
 size = Vector3(0.5, 0.8, 4)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
 
-[node name="Wall6" parent="Rooms/Security" instance=ExtResource("1_r")]
+[node name="Wall6" type="StaticBody3D" parent="Rooms/Security"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 0, -18.75)
+script = ExtResource("10_r")
 size = Vector3(0.5, 4, 9.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 8
+kit_seed = 14537144
+kit_roof = false
 
-[node name="Wall7" parent="Rooms/Security" instance=ExtResource("1_r")]
+[node name="Wall7" type="StaticBody3D" parent="Rooms/Security"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 0, -5.25)
+script = ExtResource("10_r")
 size = Vector3(0.5, 4, 9.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 8
+kit_seed = 460126304
+kit_roof = false
 
 [node name="Ceiling" parent="Rooms/Security" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -12)
@@ -1161,41 +1481,60 @@ size = Vector3(6, 0.4, 24)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
 panel_lines = 0.5
 
-[node name="Wall8" parent="Rooms/Security" instance=ExtResource("1_r")]
+[node name="Wall8" type="StaticBody3D" parent="Rooms/Security"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -15.75)
+script = ExtResource("10_r")
 size = Vector3(7, 4, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 1
+kit_seed = 873164866
+kit_roof = false
 
-[node name="Wall9" parent="Rooms/Security" instance=ExtResource("1_r")]
+[node name="Wall9" type="StaticBody3D" parent="Rooms/Security"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -8.25)
+script = ExtResource("10_r")
 size = Vector3(7, 4, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 2
+kit_seed = 638402038
+kit_roof = false
 
 [node name="Lintel4" parent="Rooms/Security" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.25, 3.2, -12)
 size = Vector3(0.5, 0.8, 4)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
 
-[node name="Wall10" parent="Rooms/Security" instance=ExtResource("1_r")]
+[node name="Wall10" type="StaticBody3D" parent="Rooms/Security"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.25, 0, -14.75)
+script = ExtResource("10_r")
 size = Vector3(0.5, 4, 1.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 4
+kit_seed = 540889908
+kit_roof = false
 
-[node name="Wall11" parent="Rooms/Security" instance=ExtResource("1_r")]
+[node name="Wall11" type="StaticBody3D" parent="Rooms/Security"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.25, 0, -9.25)
+script = ExtResource("10_r")
 size = Vector3(0.5, 4, 1.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 4
+kit_seed = 18851612
+kit_roof = false
 
-[node name="Wall12" parent="Rooms/Security" instance=ExtResource("1_r")]
+[node name="Wall12" type="StaticBody3D" parent="Rooms/Security"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.75, 0, -12)
+script = ExtResource("10_r")
 size = Vector3(0.5, 4, 7)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 8
+kit_seed = 710496386
+kit_roof = false
 
 [node name="Ceiling2" parent="Rooms/Security" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 4, -12)
@@ -1345,53 +1684,75 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, -38)
 mesh = SubResource("S11")
 cast_shadow = 0
 
-[node name="Wall" parent="Rooms/ServerHall" instance=ExtResource("1_r")]
+[node name="Wall" type="StaticBody3D" parent="Rooms/ServerHall"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -51.75)
+script = ExtResource("10_r")
 size = Vector3(36, 5, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 1
+kit_seed = 849260341
+kit_roof = false
 
 [node name="Lintel" parent="Rooms/ServerHall" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -24.25)
 size = Vector3(4, 1.8, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
 
-[node name="Wall2" parent="Rooms/ServerHall" instance=ExtResource("1_r")]
+[node name="Wall2" type="StaticBody3D" parent="Rooms/ServerHall"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -24.25)
+script = ExtResource("10_r")
 size = Vector3(16, 5, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 2
+kit_seed = 825537349
+kit_roof = false
 
-[node name="Wall3" parent="Rooms/ServerHall" instance=ExtResource("1_r")]
+[node name="Wall3" type="StaticBody3D" parent="Rooms/ServerHall"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -24.25)
+script = ExtResource("10_r")
 size = Vector3(16, 5, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 2
+kit_seed = 864295789
+kit_roof = false
 
 [node name="Lintel2" parent="Rooms/ServerHall" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.75, 3.2, -44)
 size = Vector3(0.5, 1.8, 4)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
 
-[node name="Wall4" parent="Rooms/ServerHall" instance=ExtResource("1_r")]
+[node name="Wall4" type="StaticBody3D" parent="Rooms/ServerHall"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.75, 0, -48.75)
+script = ExtResource("10_r")
 size = Vector3(0.5, 5, 5.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 4
+kit_seed = 992993240
+kit_roof = false
 
-[node name="Wall5" parent="Rooms/ServerHall" instance=ExtResource("1_r")]
+[node name="Wall5" type="StaticBody3D" parent="Rooms/ServerHall"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.75, 0, -33.25)
+script = ExtResource("10_r")
 size = Vector3(0.5, 5, 17.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 4
+kit_seed = 531739396
+kit_roof = false
 
-[node name="Wall6" parent="Rooms/ServerHall" instance=ExtResource("1_r")]
+[node name="Wall6" type="StaticBody3D" parent="Rooms/ServerHall"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.75, 0, -38)
+script = ExtResource("10_r")
 size = Vector3(0.5, 5, 27)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 8
+kit_seed = 487524392
+kit_roof = false
 
 [node name="Ceiling" parent="Rooms/ServerHall" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -38)
@@ -3459,49 +3820,71 @@ cast_shadow = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 3.2, -51.75)
 size = Vector3(4, 1.3, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
 
-[node name="Wall" parent="Rooms/Offices" instance=ExtResource("1_r")]
+[node name="Wall" type="StaticBody3D" parent="Rooms/Offices"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 0, -51.75)
+script = ExtResource("10_r")
 size = Vector3(16, 4.5, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 1
+kit_seed = 405708808
+kit_roof = false
 
-[node name="Wall2" parent="Rooms/Offices" instance=ExtResource("1_r")]
+[node name="Wall2" type="StaticBody3D" parent="Rooms/Offices"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 0, -51.75)
+script = ExtResource("10_r")
 size = Vector3(14, 4.5, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 1
+kit_seed = 80053606
+kit_roof = false
 
-[node name="Wall3" parent="Rooms/Offices" instance=ExtResource("1_r")]
+[node name="Wall3" type="StaticBody3D" parent="Rooms/Offices"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 0, -20.25)
+script = ExtResource("10_r")
 size = Vector3(34, 4.5, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 2
+kit_seed = 742951542
+kit_roof = false
 
-[node name="Wall4" parent="Rooms/Offices" instance=ExtResource("1_r")]
+[node name="Wall4" type="StaticBody3D" parent="Rooms/Offices"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51.75, 0, -36)
+script = ExtResource("10_r")
 size = Vector3(0.5, 4.5, 31)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 4
+kit_seed = 370400865
+kit_roof = false
 
 [node name="Lintel2" parent="Rooms/Offices" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.25, 3.2, -44)
 size = Vector3(0.5, 1.3, 4)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
 
-[node name="Wall5" parent="Rooms/Offices" instance=ExtResource("1_r")]
+[node name="Wall5" type="StaticBody3D" parent="Rooms/Offices"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.25, 0, -48.75)
+script = ExtResource("10_r")
 size = Vector3(0.5, 4.5, 5.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 8
+kit_seed = 296629201
+kit_roof = false
 
-[node name="Wall6" parent="Rooms/Offices" instance=ExtResource("1_r")]
+[node name="Wall6" type="StaticBody3D" parent="Rooms/Offices"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.25, 0, -31.25)
+script = ExtResource("10_r")
 size = Vector3(0.5, 4.5, 21.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 8
+kit_seed = 697733409
+kit_roof = false
 
 [node name="Ceiling" parent="Rooms/Offices" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 4.5, -36)
@@ -4660,49 +5043,71 @@ cast_shadow = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 3.2, -81.75)
 size = Vector3(4, 1.8, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
 
-[node name="Wall" parent="Rooms/Executive" instance=ExtResource("1_r")]
+[node name="Wall" type="StaticBody3D" parent="Rooms/Executive"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.5, 0, -81.75)
+script = ExtResource("10_r")
 size = Vector3(1, 5, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 1
+kit_seed = 202135690
+kit_roof = false
 
-[node name="Wall2" parent="Rooms/Executive" instance=ExtResource("1_r")]
+[node name="Wall2" type="StaticBody3D" parent="Rooms/Executive"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.5, 0, -81.75)
+script = ExtResource("10_r")
 size = Vector3(1, 5, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 1
+kit_seed = 424057896
+kit_roof = false
 
 [node name="Lintel2" parent="Rooms/Executive" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 3.2, -52.25)
 size = Vector3(4, 1.8, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
 
-[node name="Wall3" parent="Rooms/Executive" instance=ExtResource("1_r")]
+[node name="Wall3" type="StaticBody3D" parent="Rooms/Executive"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.5, 0, -52.25)
+script = ExtResource("10_r")
 size = Vector3(1, 5, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 2
+kit_seed = 759619538
+kit_roof = false
 
-[node name="Wall4" parent="Rooms/Executive" instance=ExtResource("1_r")]
+[node name="Wall4" type="StaticBody3D" parent="Rooms/Executive"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.5, 0, -52.25)
+script = ExtResource("10_r")
 size = Vector3(1, 5, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 2
+kit_seed = 976318864
+kit_roof = false
 
-[node name="Wall5" parent="Rooms/Executive" instance=ExtResource("1_r")]
+[node name="Wall5" type="StaticBody3D" parent="Rooms/Executive"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.75, 0, -67)
+script = ExtResource("10_r")
 size = Vector3(0.5, 5, 29)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 4
+kit_seed = 932903932
+kit_roof = false
 
-[node name="Wall6" parent="Rooms/Executive" instance=ExtResource("1_r")]
+[node name="Wall6" type="StaticBody3D" parent="Rooms/Executive"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.25, 0, -67)
+script = ExtResource("10_r")
 size = Vector3(0.5, 5, 29)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 8
+kit_seed = 531556836
+kit_roof = false
 
 [node name="Ceiling" parent="Rooms/Executive" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 5, -67)
@@ -4957,31 +5362,46 @@ shape = SubResource("S18")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 3.2, -82.25)
 size = Vector3(4, 2.8, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
 
-[node name="Wall" parent="Rooms/Office" instance=ExtResource("1_r")]
+[node name="Wall" type="StaticBody3D" parent="Rooms/Office"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42, 0, -82.25)
+script = ExtResource("10_r")
 size = Vector3(12, 6, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 2
+kit_seed = 788883471
+kit_roof = false
 
-[node name="Wall2" parent="Rooms/Office" instance=ExtResource("1_r")]
+[node name="Wall2" type="StaticBody3D" parent="Rooms/Office"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0, -82.25)
+script = ExtResource("10_r")
 size = Vector3(12, 6, 0.5)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 2
+kit_seed = 671884015
+kit_roof = false
 
-[node name="Wall3" parent="Rooms/Office" instance=ExtResource("1_r")]
+[node name="Wall3" type="StaticBody3D" parent="Rooms/Office"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.75, 0, -93)
+script = ExtResource("10_r")
 size = Vector3(0.5, 6, 21)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 4
+kit_seed = 60232120
+kit_roof = false
 
-[node name="Wall4" parent="Rooms/Office" instance=ExtResource("1_r")]
+[node name="Wall4" type="StaticBody3D" parent="Rooms/Office"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.25, 0, -93)
+script = ExtResource("10_r")
 size = Vector3(0.5, 6, 21)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
-panel_lines = 0.6
+kit_style = 6
+kit_faces = 8
+kit_seed = 13189252
+kit_roof = false
 
 [node name="Ceiling" parent="Rooms/Office" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 6, -93)
@@ -5142,12 +5562,12 @@ line_color = Color(1, 0.85098, 0.54902, 1)
 solid_glow = true
 collide = false
 
-[node name="Target" parent="Rooms/Office" instance=ExtResource("13_r")]
+[node name="Target" parent="Rooms/Office" instance=ExtResource("14_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -34, 0, -98.1)
 
 [node name="DoorA" type="Node3D" parent="Doors"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 30)
-script = ExtResource("10_r")
+script = ExtResource("11_r")
 width = 4.0
 axis_z = false
 
@@ -5172,7 +5592,7 @@ collide = false
 
 [node name="DoorB" type="Node3D" parent="Doors"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-script = ExtResource("10_r")
+script = ExtResource("11_r")
 width = 4.0
 axis_z = false
 
@@ -5197,7 +5617,7 @@ collide = false
 
 [node name="DoorC" type="Node3D" parent="Doors"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -24)
-script = ExtResource("10_r")
+script = ExtResource("11_r")
 width = 4.0
 axis_z = false
 
@@ -5222,7 +5642,7 @@ collide = false
 
 [node name="DoorD" type="Node3D" parent="Doors"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, -44)
-script = ExtResource("10_r")
+script = ExtResource("11_r")
 width = 4.0
 axis_z = true
 
@@ -5247,7 +5667,7 @@ collide = false
 
 [node name="DoorE" type="Node3D" parent="Doors"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 0, -52)
-script = ExtResource("10_r")
+script = ExtResource("11_r")
 width = 4.0
 axis_z = false
 
@@ -5272,7 +5692,7 @@ collide = false
 
 [node name="DoorF" type="Node3D" parent="Doors"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 0, -82)
-script = ExtResource("10_r")
+script = ExtResource("11_r")
 width = 4.0
 axis_z = false
 
@@ -5497,12 +5917,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 0, -54.5)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 0, -84)
 
 [node name="Mission" type="Node" parent="."]
-script = ExtResource("11_r")
+script = ExtResource("12_r")
 mission_title = "THE LAST JOB"
 complete_subtitle = "Mission complete"
 
 [node name="Step1" type="Node" parent="Mission"]
-script = ExtResource("12_r")
+script = ExtResource("13_r")
 text = "Breach the checkpoint"
 waypoint = NodePath("../../Waypoints/WpDoorA")
 checkpoint_spawn = NodePath("../../Checkpoints/CpCourtyard")
@@ -5510,7 +5930,7 @@ encounter = NodePath("../../Encounters/CourtyardEncounter")
 opens = NodePath("../../Doors/DoorA")
 
 [node name="Step2" type="Node" parent="Mission"]
-script = ExtResource("12_r")
+script = ExtResource("13_r")
 text = "Get inside"
 waypoint = NodePath("../../Waypoints/WpDoorB")
 checkpoint_spawn = NodePath("../../Checkpoints/CpLobby")
@@ -5518,7 +5938,7 @@ encounter = NodePath("../../Encounters/LobbyEncounter")
 opens = NodePath("../../Doors/DoorB")
 
 [node name="Step3" type="Node" parent="Mission"]
-script = ExtResource("12_r")
+script = ExtResource("13_r")
 text = "Push through security"
 waypoint = NodePath("../../Waypoints/WpDoorC")
 checkpoint_spawn = NodePath("../../Checkpoints/CpSecurity")
@@ -5526,7 +5946,7 @@ encounter = NodePath("../../Encounters/SecurityEncounter")
 opens = NodePath("../../Doors/DoorC")
 
 [node name="Step4" type="Node" parent="Mission"]
-script = ExtResource("12_r")
+script = ExtResource("13_r")
 text = "Cross the server hall"
 waypoint = NodePath("../../Waypoints/WpDoorD")
 checkpoint_spawn = NodePath("../../Checkpoints/CpServer")
@@ -5534,7 +5954,7 @@ encounter = NodePath("../../Encounters/ServerHallEncounter")
 opens = NodePath("../../Doors/DoorD")
 
 [node name="Step5" type="Node" parent="Mission"]
-script = ExtResource("12_r")
+script = ExtResource("13_r")
 text = "Clear the office floor"
 waypoint = NodePath("../../Waypoints/WpDoorE")
 checkpoint_spawn = NodePath("../../Checkpoints/CpOffices")
@@ -5542,7 +5962,7 @@ encounter = NodePath("../../Encounters/OfficesEncounter")
 opens = NodePath("../../Doors/DoorE")
 
 [node name="Step6" type="Node" parent="Mission"]
-script = ExtResource("12_r")
+script = ExtResource("13_r")
 text = "Take the executive corridor"
 waypoint = NodePath("../../Waypoints/WpDoorF")
 checkpoint_spawn = NodePath("../../Checkpoints/CpExecutive")
@@ -5550,7 +5970,7 @@ encounter = NodePath("../../Encounters/ExecutiveEncounter")
 opens = NodePath("../../Doors/DoorF")
 
 [node name="Step7" type="Node" parent="Mission"]
-script = ExtResource("12_r")
+script = ExtResource("13_r")
 text = "Eliminate the target"
 waypoint = NodePath("../../Waypoints/WpTarget")
 checkpoint_spawn = NodePath("../../Checkpoints/CpOffice")

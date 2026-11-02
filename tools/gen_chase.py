@@ -43,10 +43,11 @@ for side in (-1, 1):
         x = side * rng.uniform(16, 24)
         w, d, h = rng.uniform(7, 10), rng.uniform(7, 9), rng.uniform(3.5, 6)
         col = rng.choice([GOLD, PEACH, MINT])
-        box("Suburbs", "House", (x, 0, z), (w, h, d), col, panel=0.3)
+        # Kit house facade toward the road (lit windows at golden hour).
+        kit("Suburbs", "House", (x, 0, z), (w, h, d), col, "house", faces=PX if side < 0 else NX, accent=GOLD,
+            lit=0.4, roof=False)
         for s2 in (-1, 1):
             box("Suburbs", "Roof", (x, h, z + s2 * d * 0.25), (w + 0.4, 0.15, d * 0.56), col, rot=(s2 * 30, 0, 0))
-        box("Suburbs", "Window", (x - side * (w / 2 + 0.03), h * 0.45, z), (0.04, 1.0, 1.6), GOLD, glow=True, collide=False)
         if rng.random() < 0.8:
             S.node("Tree", parent="Suburbs", instance=TREE, props={
                 "transform": xf((x - side * rng.uniform(6, 8), 0, z + rng.uniform(-6, 6))), "height": round(rng.uniform(4, 7), 2)})
@@ -63,14 +64,17 @@ for side in (-1, 1):
         t = min(1.0, (-z - 520) / 800)
         h = rng.uniform(18, 35) + t * rng.uniform(25, 60)
         w = rng.uniform(12, 20)
-        box("City", "Tower", (side * rng.uniform(20, 30), 0, z), (rng.uniform(12, 18), h, w), rng.choice(CITY), panel=1.0)
+        road = PX if side < 0 else NX
+        kit("City", "Tower", (side * rng.uniform(20, 30), 0, z), (rng.uniform(12, 18), h, w), rng.choice(CITY), "tower",
+            faces=road | PZ | NZ, accent=hexc("ff6fb5"), lit=0.3)
         if rng.random() < 0.5:
             box("City", "Sign", (side * 12.9, rng.uniform(6, 16), z), (0.1, rng.uniform(3, 7), 1.2), rng.choice(CITY + [GOLD]), glow=True, collide=False)
         z -= w + rng.uniform(1, 5)
     # Back row of taller towers for the skyline.
     z = -600.0
     while z > -1480:
-        box("City", "BackTower", (side * rng.uniform(45, 70), 0, z), (rng.uniform(14, 24), rng.uniform(50, 110), rng.uniform(14, 24)), rng.choice(CITY), panel=1.0)
+        kit("City", "BackTower", (side * rng.uniform(45, 70), 0, z), (rng.uniform(14, 24), rng.uniform(50, 110), rng.uniform(14, 24)),
+            rng.choice(CITY), "tower", faces=PX if side < 0 else NX, accent=hexc("ff6fb5"), lit=0.3)
         z -= rng.uniform(26, 40)
 
 # Intersection (positioned at the impact point at runtime).
@@ -86,4 +90,4 @@ for x in range(-200, 201, 12):
 
 S.node("StaticBatcher", parent=".", instance=BATCH)
 S.write("scenes/story/chase_level.tscn")
-print(f"wrote scenes/story/chase_level.tscn: {COUNT['boxes']} boxes")
+print(f"wrote scenes/story/chase_level.tscn: {COUNT['boxes']} boxes ({COUNT['kit']} kit buildings)")

@@ -40,7 +40,8 @@ group("Checkpoints")
 collider("Ground", "Ground", (-20, -0.5, -30), (140, 1, 240))
 floor_plane("Plaza", -80, 40, -140, 85, STEEL, ICE, y=0.0, energy=0.25, cell=4.0)
 group("Skyline")
-ring("Skyline", -82, 42, -142, 87, [hexc("ff26d9"), hexc("9933ff"), hexc("1accff")], (30, 60), depth=12, seg=(14, 24))
+ring("Skyline", -82, 42, -142, 87, [hexc("ff26d9"), hexc("9933ff"), hexc("1accff")], (30, 60), depth=12, seg=(14, 24),
+     style="tower", faces="in", ends=False, accent=hexc("ff6fb5"), lit=0.3)
 
 
 def door(name, x, z, width=4.0, axis_z=False):
@@ -70,7 +71,9 @@ R = "Rooms"
 A = group("Courtyard", R)
 AP = f"{R}/{A}"
 floor_plane("CourtyardFloor", -16, 16, 30, 62, WHITE, ICE, energy=0.55)
-shell(AP, -16, 16, 30, 62, 8.0, STEEL, door=("n", -2, 2), ceiling=False)
+# The courtyard walls are the complex's facades: windows, pilasters, ledge, cornice (kit "wall").
+shell(AP, -16, 16, 30, 62, 8.0, STEEL, door=("n", -2, 2), ceiling=False, trim="wall", accent=WHITE, lit=0.35,
+      clear={"n": (-4.6, 4.6, 10.0)})
 box(AP, "GuardBooth", (9, 0, 52), (3, 3, 3), WHITE, panel=0.6)
 box(AP, "BoothWindow", (7.48, 1.2, 52), (0.04, 1.0, 2.2), ICE, glow=True, collide=False)
 box(AP, "BoothRoof", (9, 3, 52), (3.6, 0.2, 3.6), STEEL)
@@ -91,7 +94,8 @@ for k in range(8):
     box(AP, "Seal", (2.2 * math.cos(th), 7.5 + 2.2 * math.sin(th), 30.65), (1.8, 0.14, 0.06), ICE,
         rot=(0, 0, k * 45 + 90 + 22.5), glow=True, collide=False)
 box(AP, "SealStar", (0, 7.5, 30.65), (1.2, 1.2, 0.05), WHITE, rot=(0, 0, 45), glow=True, collide=False)
-box(AP, "Facade", (0, 8, 30.25), (40, 6, 0.5), STEEL, panel=1.0)  # wall above the 8 m courtyard wall
+kit(AP, "Facade", (0, 8, 30.25), (40, 6, 0.5), STEEL, "wall", faces=PZ, accent=WHITE, lit=0.35, roof=False,
+    clear=(-4.6, 4.6, 2.0))  # wall above the 8 m courtyard wall
 
 # --- B: lobby atrium ----------------------------------------------------------------
 B = group("Lobby", R)
@@ -306,4 +310,4 @@ S.node("StaticBatcher", parent=".", instance=BATCH)
 
 Path("scenes/missions").mkdir(parents=True, exist_ok=True)
 S.write("scenes/missions/complex.tscn")
-print(f"wrote scenes/missions/complex.tscn: {COUNT['boxes']} boxes")
+print(f"wrote scenes/missions/complex.tscn: {COUNT['boxes']} boxes ({COUNT['kit']} kit buildings)")
