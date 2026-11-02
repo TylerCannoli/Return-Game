@@ -13,6 +13,8 @@ import neon_gen  # noqa: E402
 
 neon_gen.init(909)
 from neon_gen import *  # noqa: E402,F401,F403
+import neon_props  # noqa: E402
+from neon_props import prop  # noqa: E402
 
 DOOR_SCRIPT = S.ext_res("Script", "res://scripts/world/door.gd")
 DIRECTOR = S.ext_res("Script", "res://scripts/missions/mission_director.gd")
@@ -62,6 +64,18 @@ def marker(parent, name, pos, yaw=0.0):
     return S.node(name, "Marker3D", parent=parent, props={"transform": xf(pos, (0, yaw, 0))})
 
 
+def sprop(parent, name, pos, rot=(0, 0, 0), scale=1.0, **kw):
+    """prop() with a uniform scale (NeonProp compensates line thickness for it)."""
+    n = prop(parent, name, pos, rot=rot, **kw)
+    if scale != 1.0:
+        m = basis_rows(*rot)
+        vals = [v * scale for row in m for v in row] + list(pos)
+        node = S.nodes[-1].split("\n")
+        node[1] = "transform = Transform3D(" + ", ".join(f"{v:.6g}" for v in vals) + ")"
+        S.nodes[-1] = "\n".join(node)
+    return n
+
+
 def jersey(parent, pos, yaw=0.0):
     box(parent, "Barrier", pos, (2.2, 0.9, 0.6), WHITE, rot=(0, yaw, 0), panel=0.3)
 
@@ -79,15 +93,22 @@ box(AP, "BoothWindow", (7.48, 1.2, 52), (0.04, 1.0, 2.2), ICE, glow=True, collid
 box(AP, "BoothRoof", (9, 3, 52), (3.6, 0.2, 3.6), STEEL)
 for x, z, yaw in [(-8, 50, 10), (-3, 46, -15), (4, 44, 5), (10, 40, -20), (-11, 41, 25), (0, 39, 0), (-6, 36, -5), (7, 35, 15)]:
     jersey(AP, (x, 0, z), yaw)
+# Vehicle barrier: a striped arm across the drive beside the booth (visual only).
+box(AP, "BarrierPost", (7.1, 0, 56), (0.4, 1.1, 0.4), WHITE, panel=0.3)
+for k in range(5):
+    box(AP, "BarrierArm", (6.5 - k * 1.0 - 0.5, 0.95, 56), (1.0, 0.12, 0.12), ALARM if k % 2 else WHITE,
+        glow=k % 2 == 1, collide=False)
 for x in range(-14, 15, 3):
-    box(AP, "Bollard", (x, 0, 33.2), (0.3, 0.9, 0.3), ICE)
+    prop(AP, "bollard", (x, 0, 33.2), color=ICE)
+for x, yaw in ((-15.2, -90), (15.2, 90)):
+    for z in (45.5, 54.5):
+        prop(AP, "bench", (x, 0, z), rot=(0, yaw, 0), color=ICE)
 for x in (-12, -9, 9, 12):
     box(AP, "FlagPole", (x, 0, 31.5), (0.14, 10, 0.14), WHITE)
     box(AP, "Flag", (x + 0.85, 8.2, 31.5), (1.6, 1.0, 0.03), WHITE if x < 0 else ICE, glow=True, collide=False)
 for x in (-14, 14):
     for z in (40, 50, 58):
-        box(AP, "LampPost", (x, 0, z), (0.18, 5, 0.18), STEEL, collide=False)
-        box(AP, "Lamp", (x, 5, z), (0.5, 0.25, 0.5), WHITE, glow=True, collide=False)
+        prop(AP, "lamp_post", (x, 0, z), color=WHITE)
 # Seal on the facade above the main door (outside face of the lobby's south wall).
 for k in range(8):
     th = math.radians(k * 45)
@@ -108,8 +129,23 @@ for x in (-7.5, -4.5, 4.5, 7.5):
     box(BP, "ScannerTop", (x, 2.4, 24), (1.4, 0.25, 0.8), ICE, glow=True, collide=False)
 for a, b in [(-19.5, -8.3), (-3.7, -2.2), (2.2, 3.7), (8.3, 19.5)]:
     box(BP, "QueueRail", ((a + b) / 2, 0, 24), (b - a, 1.0, 0.08), ICE, thickness=0.012)
-box(BP, "Reception", (0, 0, 12), (8, 1.1, 1.6), WHITE, panel=0.4)
-box(BP, "ReceptionTop", (0, 1.1, 12), (8.4, 0.08, 1.9), ICE, glow=True, collide=False)
+for x in (-2.03, 2.03):  # counters face the entrance (+Z); staff side and monitors to the north
+    prop(BP, "reception_desk", (x, 0, 12), rot=(0, 180, 0), color=WHITE)
+for x in (-5.2, 5.2):
+    prop(BP, "planter", (x, 0, 12), color=ICE)
+# Waiting areas under the mezzanines: two sofas facing across a coffee table, plants at the ends.
+for sx in (-1, 1):
+    for z in (5.5, 12.5):
+        prop(BP, "sofa", (sx * 18.9, 0, z), rot=(0, sx * 90, 0), color=ICE)
+        prop(BP, "sofa", (sx * 15.4, 0, z), rot=(0, -sx * 90, 0), color=ICE)
+        prop(BP, "coffee_table", (sx * 17.15, 0, z), rot=(0, 90, 0), color=WHITE)
+    for z in (2.0, 9.0, 16.0):
+        prop(BP, "potted_plant", (sx * 19.1, 0, z), color=ICE, collide=False)
+    prop(BP, "planter", (sx * 13.5, 0, 28.6), color=ICE)
+# Vending machines against the west wall by the ramp, facing into the hall.
+for z in (19.6, 20.6):
+    prop(BP, "vending_machine", (-19.25, 0, z), rot=(0, -90, 0), color=ICE)
+prop(BP, "water_cooler", (19.5, 0, 20.0), rot=(0, 90, 0), color=ICE)
 for x in (-8, 8):
     for z in (4, 12, 20):
         box(BP, "Column", (x, 0, z), (1.2, 12, 1.2), WHITE, panel=0.5)
@@ -144,11 +180,13 @@ for a, b in [(-2.5, -1.0), (1.0, 2.5)]:
 for x in (-0.9, 0.9):  # 1.55 m passage: wide enough for the navmesh agents
     box(CP, "Turnstile", (x, 0, -12), (0.2, 1.0, 0.9), WHITE)
 box(CP, "TurnstileArm", (0, 0.9, -12), (1.5, 0.05, 0.05), ALARM, glow=True, collide=False)
-box(CP, "GuardDesk", (7.5, 0, -12), (1.0, 0.8, 4), WHITE)
-for z in (-13.4, -12, -10.6):
-    box(CP, "Monitor", (8.0, 0.8, z), (0.06, 0.5, 0.8), ICE, glow=True, collide=False)
-for z in range(-15, -8, 1):
-    box(CP, "Locker", (9.4, 0, z + 0.5), (0.6, 2.2, 0.9), STEEL, panel=0.2)
+# Guard desk: two desks along the window, guards sit on the east side watching the corridor.
+for z in (-12.8, -11.2):
+    prop(CP, "office_desk", (7.7, 0, z), rot=(0, -90, 0), color=WHITE)
+    prop(CP, "office_chair", (8.6, 0, z), rot=(0, 90 + (12 if z < -12 else -10), 0), color=STEEL, collide=False)
+for z in (-15.4, -14.9, -14.4, -9.6, -9.1, -8.6):
+    prop(CP, "filing_cabinet", (9.4, 0, z), rot=(0, 90, 0), color=STEEL)
+prop(CP, "water_cooler", (3.5, 0, -15.5), rot=(0, -90, 0), color=ICE)
 for z in (-4, -20):
     box(CP, "CeilingLight", (0, 3.8, z), (1.4, 0.08, 0.3), WHITE, glow=True, collide=False)
 
@@ -157,16 +195,20 @@ D = group("ServerHall", R)
 DP = f"{R}/{D}"
 floor_plane("ServerFloor", -18, 18, -52, -24, ICE, STEEL, energy=0.7, cell=1.0)
 shell(DP, -18, 18, -52, -24, 5.0, STEEL, door=[("s", -2, 2), ("w", -46, -42)])
+# Rack rows (9 m) along z: two runs of 7 racks with a 0.6 m service gap. Fronts face the
+# cold aisles: the ±6 rows face the centre aisle, ±10 and ±14 face each other.
+RACK_W = 0.6
 for x in (-14, -10, -6, 6, 10, 14):
+    face_neg_x = x in (6, -10, 14)  # front toward -X (rot 90) or +X (rot -90)
+    col = ICE if abs(x) != 10 else STEEL
     for zc in (-32.5, -43.5):
-        box(DP, "Rack", (x, 0, zc), (1.0, 2.4, 9), STEEL, panel=0.5)
-        for side in (-1, 1):
-            for k in range(10):
-                z = zc - 4 + k * 0.85 + rng.uniform(-0.1, 0.1)
-                y = rng.uniform(0.4, 2.1)
-                box(DP, "LED", (x + side * 0.51, y, z), (0.02, 0.05, 0.12), rng.choice([ICE, ICE, WHITE, hexc("39ff7a")]),
-                    glow=True, collide=False, thickness=0.004)
-    box(DP, "CableTray", (x, 4.3, -38), (0.5, 0.1, 26), STEEL, collide=False)
+        for run in (-1, 1):
+            for k in range(7):
+                z = zc + run * (0.3 + RACK_W * (k + 0.5))
+                prop(DP, "server_rack", (x, 0, z), rot=(0, 90 if face_neg_x else -90, 0), color=col)
+        # Cable trays hang from the ceiling over each run of racks.
+        for dz in (-3.0, 0.0, 3.0):
+            prop(DP, "cable_tray", (x, 5.0, zc + dz), rot=(0, 90, 0), color=STEEL)
 for z in (-28, -38, -48):
     box(DP, "AisleLight", (0, 4.85, z), (4, 0.06, 0.4), ICE, glow=True, collide=False)
 
@@ -178,14 +220,16 @@ shell(EP, -52, -18, -52, -20, 4.5, STEEL, door=[("e", -46, -42), ("n", -36, -32)
 
 
 def pod(parent, x, z):
-    """Two facing desks with low partitions, monitors and chairs."""
-    box(parent, "PartitionMid", (x, 0, z), (3.4, 1.3, 0.06), WHITE, thickness=0.01)
-    box(parent, "PartitionEnd", (x - 1.7, 0, z), (0.06, 1.3, 2.6), WHITE, thickness=0.01)
-    for side in (-1, 1):
-        box(parent, "Desk", (x, 0, z + side * 0.6), (3.2, 0.75, 0.9), WHITE, panel=0.2)
+    """Two rows of two desks facing a mid partition, an end partition, chairs."""
+    for dx in (-0.83, 0.83):
+        prop(parent, "cubicle_partition", (x + dx, 0, z), color=WHITE)
+    prop(parent, "cubicle_partition", (x - 1.7, 0, z), rot=(0, 90, 0), color=WHITE)
+    for side in (-1, 1):  # side -1: desks north of the partition, users sit to the north facing +Z
         for dx in (-0.8, 0.8):
-            box(parent, "Monitor", (x + dx, 0.75, z + side * 0.25), (0.55, 0.35, 0.04), ICE, glow=True, collide=False)
-            box(parent, "Chair", (x + dx, 0, z + side * 1.5), (0.5, 0.5, 0.5), STEEL)
+            prop(parent, "office_desk", (x + dx, 0, z + side * 0.45), rot=(0, 0 if side < 0 else 180, 0), color=ICE)
+            yaw = (180 if side < 0 else 0) + rng.uniform(-25, 25)
+            prop(parent, "office_chair", (x + dx + rng.uniform(-0.1, 0.1), 0, z + side * 1.25), rot=(0, yaw, 0),
+                 color=STEEL, collide=False)
 
 
 # Pods leave the central aisle (door to F at x -36..-32) and a 3.8 m strip by the east door clear.
@@ -193,11 +237,34 @@ for x in (-46, -40, -30, -24):
     for z in (-44, -38, -32, -26):
         if (x, z) != (-24, -44):  # keep the lane from the east door clear
             pod(EP, x, z)
-for a, b in [(-50.5, -40), (-28, -19)]:
-    box(EP, "MeetingGlass", ((a + b) / 2, 0, -46), (b - a - 2.0, 3.0, 0.04), ICE, thickness=0.006)
-    box(EP, "MeetingTable", ((a + b) / 2, 0, -49), (4, 0.75, 1.6), WHITE)
-box(EP, "Printer", (-50.5, 0, -22), (1.0, 1.1, 0.8), STEEL)
-box(EP, "Cooler", (-19, 0, -22), (0.5, 1.4, 0.5), ICE)
+# Meeting room (west): a conference table with chairs; lounge (east): sofa, armchairs, coffee table.
+box(EP, "MeetingGlass", (-45.25, 0, -46), (8.5, 3.0, 0.04), ICE, thickness=0.006)
+box(EP, "MeetingTable", (-45.25, 0, -49), (4, 0.75, 1.6), WHITE)
+box(EP, "MeetingTableTop", (-45.25, 0.75, -49), (3.6, 0.03, 1.2), ICE, glow=True, collide=False)
+for x in (-46.6, -43.9):
+    prop(EP, "office_chair", (x, 0, -47.8), rot=(0, 0, 0), color=STEEL, collide=False)
+prop(EP, "office_chair", (-46.6, 0, -50.2), rot=(0, 180, 0), color=STEEL, collide=False)
+prop(EP, "office_chair", (-43.9, 0, -50.2), rot=(0, 170, 0), color=STEEL, collide=False)
+for x, yaw in ((-47.7, -90), (-42.8, 90)):
+    prop(EP, "office_chair", (x, 0, -49), rot=(0, yaw, 0), color=STEEL, collide=False)
+prop(EP, "potted_plant", (-51.2, 0, -51.2), color=ICE, collide=False)
+box(EP, "LoungeGlass", (-23.5, 0, -46), (7.0, 3.0, 0.04), ICE, thickness=0.006)
+prop(EP, "sofa", (-23.5, 0, -51.1), rot=(0, 180, 0), color=ICE)
+prop(EP, "coffee_table", (-23.5, 0, -49.4), color=WHITE)
+for x, yaw in ((-26.0, -90), (-21.0, 90)):
+    prop(EP, "armchair", (x, 0, -49.4), rot=(0, yaw, 0), color=ICE)
+prop(EP, "planter", (-19.2, 0, -51.0), color=ICE)
+# Along the walls: printers, coolers, filing cabinets, plants.
+prop(EP, "printer", (-50.5, 0, -20.7), color=STEEL)
+prop(EP, "printer", (-49.6, 0, -20.7), color=STEEL)
+prop(EP, "water_cooler", (-19.0, 0, -20.6), color=ICE)
+prop(EP, "water_cooler", (-35.0, 0, -20.6), color=ICE)
+for k in range(6):
+    prop(EP, "filing_cabinet", (-48.2 + k * 0.5, 0, -20.6), color=STEEL)
+    prop(EP, "filing_cabinet", (-51.4, 0, -36.2 - k * 0.5), rot=(0, -90, 0), color=STEEL)
+for x, z in ((-37.0, -20.9), (-31.0, -20.9), (-36.8, -51.2), (-31.2, -51.2), (-51.2, -22.0), (-18.9, -40.6),
+             (-21.5, -20.9)):
+    prop(EP, "potted_plant", (x, 0, z), color=ICE, collide=False)
 for x in (-46, -40, -30, -24):
     box(EP, "CeilingLight", (x, 4.35, -35), (0.4, 0.06, 18), WHITE, glow=True, collide=False)
 
@@ -212,19 +279,27 @@ for z in range(-78, -55, 5):
         box(FP, "Portrait", (x, 1.6, z), (1.2, 1.6, 0.05), GOLD, rot=(0, ry, 0), collide=False)
         box(FP, "PortraitLight", (x + (0.15 if x < -34 else -0.15), 3.4, z), (0.05, 0.06, 0.8), WHITE, glow=True, collide=False)
 for z in (-75.5, -64.5):
-    box(FP, "Bench", (-36.2, 0, z), (0.7, 0.45, 2.0), WHITE)
-    box(FP, "Plant", (-31.8, 0, z), (0.7, 0.9, 0.7), GOLD)
+    prop(FP, "bench", (-36.4, 0, z), rot=(0, -90, 0), color=WHITE)
+    prop(FP, "potted_plant", (-31.8, 0, z), color=GOLD)
+for x in (-36.3, -31.7):
+    prop(FP, "potted_plant", (x, 0, -81.2), color=GOLD, collide=False)
 
 # --- G: target office --------------------------------------------------------------------
 G = group("Office", R)
 GP = f"{R}/{G}"
 floor_plane("TargetFloor", -48, -20, -104, -82, GOLD, WHITE, energy=0.45)
 shell(GP, -48, -20, -104, -82, 6.0, STEEL, door=("s", -36, -32), glass_side="n")
-box(GP, "Desk", (-34, 0, -96), (5, 0.8, 2.0), WHITE, panel=0.3)
-box(GP, "DeskTop", (-34, 0.8, -96), (5.2, 0.06, 2.2), GOLD, glow=True, collide=False)
-box(GP, "DeskLamp", (-35.8, 0.86, -96.4), (0.2, 0.5, 0.2), GOLD, glow=True, collide=False)
-box(GP, "Chair", (-34, 0, -98.1), (0.8, 0.55, 0.8), STEEL, collide=False)
-box(GP, "ChairBack", (-34, 0.55, -98.6), (0.8, 1.2, 0.12), STEEL, collide=False)
+# The target's desk stays a custom executive desk (an office_desk prop, even scaled, reads as a
+# clerk's desk in this hall and its monitor would hide his head). He sits behind it, centred.
+box(GP, "Desk", (-34, 0, -96), (4.4, 0.8, 1.8), WHITE, panel=0.3)
+box(GP, "DeskTop", (-34, 0.8, -96), (4.6, 0.06, 2.0), GOLD, panel=0.3, collide=False)
+box(GP, "DeskTrim", (-34, 0.83, -95.0), (4.6, 0.03, 0.04), GOLD, glow=True, collide=False)
+box(GP, "DeskLamp", (-35.7, 0.86, -96.5), (0.16, 0.4, 0.16), GOLD, glow=True, collide=False)
+box(GP, "DeskScreen", (-32.5, 0.9, -96.7), (0.7, 0.42, 0.03), WHITE, rot=(0, 200, 0), collide=False)
+sprop(GP, "office_chair", (-34, 0, -98.2), rot=(0, 180, 0), scale=1.05, color=STEEL, collide=False)
+for x in (-36.4, -31.6):  # credenza of filing cabinets behind him
+    for k in range(3):
+        prop(GP, "filing_cabinet", (x + (k - 1) * 0.5, 0, -100.2), rot=(0, 180, 0), color=GOLD)
 for x in (-38.5, -29.5):
     box(GP, "FlagPole", (x, 0, -101), (0.1, 3.2, 0.1), GOLD)
     box(GP, "Flag", (x + 0.55, 1.9, -101), (1.0, 1.2, 0.03), WHITE if x < -34 else ICE, glow=True, collide=False)
@@ -232,9 +307,12 @@ for x, ry in ((-47.3, 90), (-20.7, -90)):
     box(GP, "Bookshelf", (x, 0, -93), (0.8, 3.2, 8), STEEL, panel=0.3)
     for y in (0.6, 1.4, 2.2):
         box(GP, "Books", (x + (0.45 if x < -34 else -0.45), y, -93), (0.06, 0.4, 7), GOLD, collide=False, thickness=0.006)
-box(GP, "Sofa", (-44, 0, -86), (3.0, 0.8, 1.0), WHITE)
-box(GP, "SofaSide", (-46, 0, -88.5), (1.0, 0.8, 3.0), WHITE)
-box(GP, "CoffeeTable", (-43.5, 0, -88.5), (1.6, 0.45, 1.6), GOLD)
+prop(GP, "sofa", (-44, 0, -86), color=WHITE)
+prop(GP, "coffee_table", (-44, 0, -88.2), color=GOLD)
+for x, yaw in ((-46.3, -90), (-41.7, 90)):
+    prop(GP, "armchair", (x, 0, -88.2), rot=(0, yaw, 0), color=WHITE)
+for x, z in ((-46.9, -83.2), (-21.1, -83.2), (-46.9, -102.9), (-21.1, -102.9), (-38.3, -83.0), (-29.7, -83.0)):
+    prop(GP, "planter", (x, 0, z), color=GOLD)
 for dx, dz, sx, sz in [(0, -2.5, 8, 0.06), (0, 2.5, 8, 0.06), (-4, 0, 0.06, 5), (4, 0, 0.06, 5)]:
     box(GP, "Rug", (-34 + dx, 0, -91 + dz), (sx, 0.02, sz), GOLD, glow=True, collide=False)
 S.node("Target", parent=GP, instance=TARGET, props={"transform": xf((-34, 0, -98.1), (0, 180, 0))})
@@ -310,4 +388,5 @@ S.node("StaticBatcher", parent=".", instance=BATCH)
 
 Path("scenes/missions").mkdir(parents=True, exist_ok=True)
 S.write("scenes/missions/complex.tscn")
-print(f"wrote scenes/missions/complex.tscn: {COUNT['boxes']} boxes ({COUNT['kit']} kit buildings)")
+print(f"wrote scenes/missions/complex.tscn: {COUNT['boxes']} boxes ({COUNT['kit']} kit buildings), "
+      f"{neon_props.COUNT['props']} props")
