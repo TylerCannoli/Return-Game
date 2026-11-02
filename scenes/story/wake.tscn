@@ -27,6 +27,7 @@ shape = SubResource("Shape_ground")
 unique_name_in_owner = true
 transform = Transform3D(-0.906, -0.423, 0, 0.423, -0.906, 0, 0, 0, 1, -9, 1.5, -1115)
 lights_on = false
+wrecked = true
 
 [node name="Player" parent="." instance=ExtResource("4_player")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -12.2, 0, -1113.5)
