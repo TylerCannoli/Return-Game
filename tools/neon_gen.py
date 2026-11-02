@@ -361,8 +361,10 @@ def collider(name, parent, pos, size, rot=(0, 0, 0)):
     S.node("Shape", "CollisionShape3D", parent=path_of(parent, n), props={"shape": f'SubResource("{shape}")'})
 
 
-def encounter(area, waves, color, trigger_pos, trigger_size, spawns, health=0.0):
-    """A WaveSpawner that starts when the player enters its Trigger volume."""
+def encounter(area, waves, color, trigger_pos, trigger_size, spawns, health=0.0,
+              tiers=None, heavy_from=None, max_heavy=None):
+    """A WaveSpawner that starts when the player enters its Trigger volume.
+    tiers = {"grunt": w, "armored": w, "heavy": w} enemy variant weights (spec 13)."""
     props = {
         "autostart": "false",
         "waves": "Array[int]([" + ", ".join(str(w) for w in waves) + "])",
@@ -370,6 +372,12 @@ def encounter(area, waves, color, trigger_pos, trigger_size, spawns, health=0.0)
     }
     if health:
         props["enemy_health"] = health
+    if tiers:
+        props["variant_weights"] = "Dictionary[String, float]({" + ", ".join(f'"{k}": {float(v)}' for k, v in tiers.items()) + "})"
+    if heavy_from is not None:
+        props["heavy_from_wave"] = heavy_from
+    if max_heavy is not None:
+        props["max_heavy_per_wave"] = max_heavy
     n = S.node(f"{area}Encounter", parent="Encounters", instance=WAVES, props=props)
     path = f"Encounters/{n}"
     trig = S.node("Trigger", "Area3D", parent=path, props={"transform": xf(trigger_pos)})

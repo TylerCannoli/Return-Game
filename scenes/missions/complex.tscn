@@ -5721,6 +5721,7 @@ collide = false
 autostart = false
 waves = Array[int]([3, 3])
 enemy_color = Color(1, 0.45098, 0.0980392, 1)
+variant_weights = Dictionary[String, float]({"grunt": 1.0})
 
 [node name="Trigger" type="Area3D" parent="Encounters/CourtyardEncounter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 52)
@@ -5747,6 +5748,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, 45)
 autostart = false
 waves = Array[int]([3, 4])
 enemy_color = Color(1, 0.45098, 0.0980392, 1)
+variant_weights = Dictionary[String, float]({"grunt": 3.0, "armored": 1.0})
 
 [node name="Trigger" type="Area3D" parent="Encounters/LobbyEncounter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 26.5)
@@ -5776,6 +5778,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 5, 24)
 autostart = false
 waves = Array[int]([2, 3])
 enemy_color = Color(1, 0.45098, 0.0980392, 1)
+variant_weights = Dictionary[String, float]({"grunt": 1.0, "armored": 1.0})
 
 [node name="Trigger" type="Area3D" parent="Encounters/SecurityEncounter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -4)
@@ -5799,6 +5802,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -21.5)
 autostart = false
 waves = Array[int]([3, 4])
 enemy_color = Color(1, 0.45098, 0.0980392, 1)
+variant_weights = Dictionary[String, float]({"grunt": 2.0, "armored": 2.0, "heavy": 1.0})
+heavy_from_wave = 1
+max_heavy_per_wave = 1
 
 [node name="Trigger" type="Area3D" parent="Encounters/ServerHallEncounter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -27)
@@ -5828,6 +5834,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -38)
 autostart = false
 waves = Array[int]([4, 4])
 enemy_color = Color(1, 0.45098, 0.0980392, 1)
+variant_weights = Dictionary[String, float]({"grunt": 2.0, "armored": 2.0})
 
 [node name="Trigger" type="Area3D" parent="Encounters/OfficesEncounter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 1.5, -44)
@@ -5858,6 +5865,9 @@ autostart = false
 waves = Array[int]([2, 2])
 enemy_color = Color(1, 0.8, 0.25098, 1)
 enemy_health = 90.0
+variant_weights = Dictionary[String, float]({"armored": 1.0, "heavy": 1.0})
+heavy_from_wave = 0
+max_heavy_per_wave = 1
 
 [node name="Trigger" type="Area3D" parent="Encounters/ExecutiveEncounter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 1.5, -56)

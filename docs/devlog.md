@@ -2,6 +2,10 @@
 
 Running notes for the Week 5 documentary. Newest first. Screenshots are in `docs/screenshots/`.
 
+## 2026-11-02 (evening): the full Blender rebuild, five agents at once
+- Character style locked by the user after five iterations (faceted realism → smooth → lined → outline → angular): **angular clean**, an even low-poly body with glowing polygon edges, a dim fill and a bright outline.
+- Five parallel agents, each in its own git worktree, then merged: shoot-off armour + hats (grunt / armored / heavy tiers); a modular facade kit on every building (270–318 fps); a 51-prop library (park rebuilt); every vehicle, including a car interior and the wreck; Rhett's cyber hands with slide, reload and inspect animations. 69 tests passing after the merge.
+
 ## 2026-11-02 (day): the prologue, "The Last Job"
 - The story arrived: a highly trained assassin with powerful cyberware (Surge is his cyberware). His last job is to fight through a government complex and kill the man behind the desk. Then the game cuts to him and his family.
 - `tools/gen_complex.py` builds a 7-room complex in a cold white, ice-cyan and steel palette: checkpoint courtyard → lobby atrium with mezzanines → security corridor → server hall → office floor → executive corridor → the target's office, with the city behind a glass wall.
