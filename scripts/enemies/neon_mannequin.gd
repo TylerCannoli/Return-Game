@@ -13,6 +13,9 @@ const SMOOTH_MATERIAL: Material = preload("res://assets/materials/neon_smooth.tr
 ## Angular, slightly misshapen low-poly body: every polygon edge glows, dim
 ## fill, bright outline (built from averaged normals so it doesn't crack).
 const ANGULAR_PATH: String = "res://assets/models/characters/angular.glb"
+## The chosen character body (user, 2026-11-02): angular, clean, even facets.
+const ANGULAR_CLEAN_PATH: String = "res://assets/models/characters/angular_clean.glb"
+const DEFAULT_MODEL: String = ANGULAR_CLEAN_PATH
 const ANGULAR_FILL: Material = preload("res://assets/materials/neon_body_fill.tres")
 const OUTLINE_MATERIAL: Material = preload("res://assets/materials/neon_outline.tres")
 ## Blender part name -> pivot (tools/blender/build_character.py).
@@ -53,7 +56,7 @@ static var _models: Dictionary = {}  # path -> Array of [name, pivot, kind ("bod
 ## [param gear] adds the guard kit (vest, pads, belt, helmet + visor) when the
 ## Blender model is available.
 static func build(parent: Node3D, color: Color, body_material: Material = BODY_MATERIAL, gear: bool = false,
-		model: String = MODEL_PATH) -> Dictionary:
+		model: String = DEFAULT_MODEL) -> Dictionary:
 	var pivots: Dictionary = {}
 	var visual: Node3D = Node3D.new()
 	visual.name = "Visual"
@@ -81,7 +84,7 @@ static func build(parent: Node3D, color: Color, body_material: Material = BODY_M
 				mat = NeonParts.LINE_MATERIAL
 				line_mat = NeonParts.LINE_MATERIAL
 				c = color.lerp(Color.WHITE, 0.6) * 2.0
-			if model == ANGULAR_PATH and kind == "body":
+			if _is_angular(model) and kind == "body":
 				mat = ANGULAR_FILL
 			var node: Node3D = NeonParts.create_from(part[3], part[4], c, mat, line_mat)
 			node.name = part[0]
@@ -129,7 +132,7 @@ static func _load_model(path: String) -> bool:
 	if not ResourceLoader.exists(path):
 		return false
 	var smooth: bool = path == SMOOTH_PATH
-	var angular: bool = path == ANGULAR_PATH
+	var angular: bool = _is_angular(path)
 	var parts: Array = []
 	var src: Node = (load(path) as PackedScene).instantiate()
 	for n: Node in src.find_children("*", "MeshInstance3D", true, false):
@@ -152,6 +155,10 @@ static func _load_model(path: String) -> bool:
 	src.free()
 	_models[path] = parts
 	return not parts.is_empty()
+
+
+static func _is_angular(path: String) -> bool:
+	return path == ANGULAR_PATH or path == ANGULAR_CLEAN_PATH
 
 
 static func _meshes(key: String) -> Array:
