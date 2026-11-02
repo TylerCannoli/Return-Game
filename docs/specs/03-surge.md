@@ -27,7 +27,7 @@
 ## Time scaling
 - `Engine.time_scale` eases toward `world_time_scale` (0.1) with a time constant of `ease_in` (0.08 s), and back to 1.0 with `ease_out` (0.2 s). It uses real delta measured with `Time.get_ticks_usec()`, because the frame `delta` is itself scaled.
 - `blend = (1 − time_scale) / (1 − world_time_scale)`, clamped to 0..1, so effects follow the actual time scale.
-- `AudioServer.playback_speed_scale` follows the time scale (world audio slows down). A proper low-pass filter comes with the audio pass.
+- Audio: superseded by spec 07. World sounds pitch down and get muffled with `blend`; player sounds stay crisp.
 
 ## How the player escapes the slow-down
 Physics still ticks 60 times per real second, but each tick's `delta` is scaled by `Engine.time_scale` (k).

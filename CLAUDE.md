@@ -35,7 +35,7 @@ Locked decisions live in `DECISIONS.md`. The schedule is in `docs/specs/00-roadm
 | `tests/` | gdUnit4 test suites (`test_<thing>.gd`). |
 | `addons/` | Third-party plugins (gdUnit4, etc.). Do not edit vendored code. |
 | `assets/materials/` | Shared `.tres` materials (`neon_line`, `neon_face`). |
-| `tools/` | Dev tools, not shipped: `gen_test_room.py` (regenerates the test room from a layout table) and `capture_screenshot.gd` (GPU screenshot). |
+| `tools/` | Dev tools, not shipped: `gen_test_room.py` (test room layout), `gen_sfx.py` (placeholder sounds), `capture_screenshot.gd` (GPU screenshot), `benchmark.gd` (FPS/draw-call stress test). |
 | `docs/screenshots/` | Progress captures (for the documentary). |
 
 ## GDScript style
@@ -70,6 +70,7 @@ Add `surge` (hold Surge), `fire` (fire the pistol) and/or `kill` (headshot an en
 - `GameEvents` autoload is the signal bus (hits, kills, player health/death, ammo, waves). Prefer it over direct references between systems.
 - Damage: hitscan/bullets hit `Hitbox` areas (layer 4), which forward to an ancestor's `take_hit(damage, point, dir, is_head) -> bool`. The player takes `take_damage(amount, from_position)`.
 - `NeonParts.create(mesh, color, thickness, face_mat, line_mat)` gives any mesh the neon look without physics; `NeonParts.flatten()` gives faceted normals. Viewmodels use `assets/materials/viewmodel_*.tres` (depth-squashed shader variants). **Never write `POSITION` in a shared shader**: it disables the built-in transform for every object using that shader.
+- `Sfx` autoload: `Sfx.play(name)` for player/UI sounds (crisp), `Sfx.play_at(name, pos)` for world sounds (pitched down and muffled by Surge). Placeholder WAVs come from `tools/gen_sfx.py`; drop in a real WAV with the same name to replace one.
 - Collision layers: 1 world, 2 player, 3 enemies, 4 hitboxes, 5 debris.
 - Headless checks that need autoloads: write a throwaway `_check.gd` (extends Node) plus `_check.tscn` and run `godot --headless --path . res://_check.tscn` (autoload identifiers don't compile in `-s` scripts). Wrap it with `timeout`.
 - For any other mesh, get its glowing edges from `EdgeLineBuilder.build_for_mesh(mesh, thickness)` with `assets/materials/neon_line.tres`, and set the `line_color` instance shader parameter.

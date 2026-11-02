@@ -142,6 +142,7 @@ func take_damage(amount: float, from_position: Vector3) -> void:
 	if _dead:
 		return
 	health = maxf(health - amount, 0.0)
+	Sfx.play("hurt", -2.0)
 	_since_damage = 0.0
 	GameEvents.player_damaged.emit(amount, from_position)
 	GameEvents.player_health_changed.emit(health, max_health)

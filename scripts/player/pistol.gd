@@ -69,6 +69,7 @@ func _process(delta: float) -> void:
 		_start_reload()
 	if captured and Input.is_action_just_pressed("fire"):
 		if _in_mag <= 0:
+			Sfx.play("dry_fire", -6.0)
 			_start_reload()
 		elif _cooldown <= 0.0 and _reload_left <= 0.0:
 			_fire()
@@ -84,11 +85,13 @@ func _start_reload() -> void:
 	if _reload_left > 0.0 or _in_mag == mag_size:
 		return
 	_reload_left = reload_time
+	Sfx.play("reload", -4.0)
 
 
 func _fire() -> void:
 	_in_mag -= 1
 	_cooldown = fire_interval
+	Sfx.play("pistol", -3.0, 0.06)
 	GameEvents.ammo_changed.emit(_in_mag, mag_size)
 
 	var from: Vector3 = _camera.global_position
@@ -109,6 +112,8 @@ func _fire() -> void:
 			var hb: Hitbox = collider
 			var killed: bool = hb.hit(damage, end_point, dir)
 			GameEvents.hit_confirmed.emit(killed, hb.is_head)
+			if not killed:
+				Sfx.play("hit", -8.0 if not hb.is_head else -4.0, 0.0)
 		else:
 			var sparks: ImpactSparks = SPARKS_SCENE.instantiate()
 			_fx_parent().add_child(sparks)

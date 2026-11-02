@@ -58,6 +58,7 @@ func _spawn_next_wave() -> void:
 		get_parent().add_child(sparks)
 		sparks.amount = 24
 		sparks.setup(point.global_position + Vector3.UP * 0.9, Vector3.UP, Color(1.0, 0.5, 0.2) * 1.5)
+		Sfx.play_at("spawn", point.global_position + Vector3.UP, -4.0)
 
 
 func _on_enemy_gone(enemy: Node3D) -> void:

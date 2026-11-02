@@ -32,7 +32,6 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
-	AudioServer.playback_speed_scale = 1.0
 
 
 func _process(_delta: float) -> void:
@@ -82,7 +81,6 @@ func reset() -> void:
 	meter.reset()
 	blend = 0.0
 	Engine.time_scale = 1.0
-	AudioServer.playback_speed_scale = 1.0
 
 
 func _update_time_scale(real_delta: float) -> void:
@@ -92,5 +90,4 @@ func _update_time_scale(real_delta: float) -> void:
 	if absf(k - target) < 0.001:
 		k = target
 	Engine.time_scale = k
-	AudioServer.playback_speed_scale = k
 	blend = clampf((1.0 - k) / (1.0 - world_time_scale), 0.0, 1.0)

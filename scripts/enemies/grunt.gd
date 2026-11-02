@@ -112,6 +112,7 @@ func _die(point: Vector3, direction: Vector3) -> void:
 	_dead = true
 	var parent: Node = get_parent()
 	Shatter.spawn(parent, _visual, faction_color, point, direction)
+	Sfx.play_at("kill", point, 2.0)
 	var sparks: ImpactSparks = SPARKS_SCENE.instantiate()
 	parent.add_child(sparks)
 	sparks.amount = 40
@@ -135,6 +136,8 @@ func _enter(new_state: State) -> void:
 	match new_state:
 		State.REPOSITION:
 			_agent.target_position = _pick_position()
+		State.AIM:
+			Sfx.play_at("telegraph", global_position + Vector3.UP * 1.4, -8.0)
 		State.COOLDOWN:
 			_cooldown = randf_range(cooldown_range.x, cooldown_range.y)
 
@@ -198,6 +201,7 @@ func _fire() -> void:
 	var bullet: EnemyBullet = BULLET_SCENE.instantiate()
 	get_parent().add_child(bullet)
 	bullet.launch(from, dir, bullet_speed, bullet_damage, faction_color)
+	Sfx.play_at("enemy_shot", from, -2.0)
 
 
 func _has_los() -> bool:
