@@ -10,13 +10,14 @@ A first-person cyberpunk game built in **Godot 4.7** (GDScript, Forward+ rendere
 
   What they share:
   - Black void sky, no skybox. Faces are near-black; **only the edges glow**, as thin lines with bloom.
-  - **Colour is split across the frame:** hot magenta/pink on one side, through violet, to **electric blue/cyan** on the other. Each prop is mostly one colour; the transition happens across space (e.g. per building or block), not as a rainbow inside a single object.
+  - **Each area has its own palette.** Within a scene, colour shifts across space: one side of the frame in one hue, blending through to another (e.g. magenta → violet → cyan in the alley). Each prop is mostly one colour; the blend happens per building or block, not as a rainbow inside a single object.
+  - **Different areas of the district use different colours.** Magenta/violet/cyan is the first set, not the only one. Any neon hue is allowed (red, orange, amber, green, etc.), as long as each area has a clear identity of its own and the player can tell where they are from the colour alone. Area palettes get defined in the district spec (W3).
   - A glossy black floor with a glowing tile grid and long, streaky wet-look reflections (SSR plus a roughness that smears the reflections vertically).
   - Small solid emissive accents (pendant lights, lanterns, signs, logos) are the brightest things on screen.
   - Distance haze fades far geometry into dark violet/blue.
   - Readable signage is itself neon line-art (katakana sign, "ZENITH HOTEL" logo). Glass shows the city through it.
 - **Player view:** a first-person viewmodel gun drawn as **white/lavender edge lines** over dark faces; a white starburst muzzle flash; ejected shell casings glow white.
-- **Enemies:** red low-poly humanoids. The edges are bright red-orange lines and the faces are deep translucent red, so enemies read as solid red silhouettes from range and the edge detail shows up close. They shatter into red shards on death. **Red is reserved for enemies and hostile fire.** Nothing else in the world uses it.
+- **Enemies:** red low-poly humanoids. The edges are bright red-orange lines and the faces are deep translucent red, so enemies read as solid red silhouettes from range and the edge detail shows up close. They shatter into red shards on death. What separates them from the world is the **filled body**: world geometry has dark faces and glowing edges only, while enemies are lit all the way through. That way they stay readable even in areas that use red.
 - **Combat VFX:** bright tracer streaks; red shard bursts on impact and death.
 - **Signature mechanic: Surge.** A Dead Eye-style time-dilation ability on a meter. Hold to slow the world to ~0.1x while the player keeps moving at close to full speed. It drains over ~4 s, and kills refill it.
 - **Structure:** one open district (~150×150 m), story missions, real-time gunplay.
