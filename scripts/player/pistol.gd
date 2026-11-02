@@ -10,6 +10,12 @@ const CASING_SCENE: PackedScene = preload("res://scenes/combat/casing.tscn")
 const VM_LINE: Material = preload("res://assets/materials/viewmodel_line.tres")
 const VM_FACE: Material = preload("res://assets/materials/viewmodel_face.tres")
 const RAY_MASK: int = (1 << 0) | (1 << 3)  # world + hitboxes
+const MODEL_SCENE: String = "res://assets/models/pistol/pistol.glb"
+
+## Viewmodel line style (style test, docs/specs/11-art-style.md):
+## BLUEPRINT = feature edges only; WIREFRAME = every edge; HYBRID = bright
+## feature edges over a faint full wireframe; BOXES = the original placeholder.
+enum ViewStyle { BLUEPRINT, WIREFRAME, HYBRID, BOXES }
 
 @export_group("Stats")
 @export var damage: float = 25.0
@@ -19,7 +25,10 @@ const RAY_MASK: int = (1 << 0) | (1 << 3)  # world + hitboxes
 @export var max_range: float = 120.0
 
 @export_group("Feel")
+@export var view_style: ViewStyle = ViewStyle.HYBRID
 @export var model_color: Color = Color(0.88, 0.84, 1.0)
+@export var hand_color: Color = Color(0.45, 0.85, 1.0)
+@export var sleeve_color: Color = Color(0.55, 0.48, 0.78)
 @export var tracer_color: Color = Color(1.0, 0.9, 1.0)
 @export var spark_color: Color = Color(1.0, 0.85, 0.95)
 @export var recoil_pitch_deg: float = 1.2
@@ -178,7 +187,52 @@ func _find_owner_body() -> CollisionObject3D:
 	return null
 
 
+## Rebuilds the viewmodel in another style (style test / debug).
+func rebuild_viewmodel(style: ViewStyle) -> void:
+	view_style = style
+	for c: Node in _model.get_children():
+		if c != _muzzle and c != _eject:
+			c.queue_free()
+	_build_viewmodel()
+
+
 func _build_viewmodel() -> void:
+	if view_style != ViewStyle.BOXES and ResourceLoader.exists(MODEL_SCENE):
+		_build_from_model()
+		return
+	_build_box_viewmodel()
+
+
+func _build_from_model() -> void:
+	var src: Node = (load(MODEL_SCENE) as PackedScene).instantiate()
+	var colors: Dictionary = {"Gun": model_color, "Hand": hand_color, "Sleeve": sleeve_color}
+	for n: Node in src.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = n
+		var col: Color = colors.get(String(mi.name), model_color)
+		var holder: Node3D = Node3D.new()
+		holder.name = String(mi.name)
+		holder.transform = mi.transform
+		_model.add_child(holder)
+		var mesh: Mesh = mi.mesh
+		match view_style:
+			ViewStyle.BLUEPRINT:
+				holder.add_child(NeonParts.create(mesh, col, 0.0011, VM_FACE, VM_LINE, 30.0))
+			ViewStyle.WIREFRAME:
+				holder.add_child(NeonParts.create(mesh, col, 0.0008, VM_FACE, VM_LINE, 0.0))
+			ViewStyle.HYBRID:
+				holder.add_child(NeonParts.create(mesh, col, 0.0011, VM_FACE, VM_LINE, 30.0))
+				var faint: Node3D = NeonParts.create(mesh, col * 0.3, 0.0006, VM_FACE, VM_LINE, 0.0)
+				faint.get_node("Faces").queue_free()
+				holder.add_child(faint)
+	for marker: String in ["Muzzle", "Eject"]:
+		var e: Node3D = src.find_child(marker, true, false) as Node3D
+		if e != null:
+			(_muzzle if marker == "Muzzle" else _eject).position = e.position
+	src.free()
+	_add_flash()
+
+
+func _build_box_viewmodel() -> void:
 	# name, size, position, rotation (deg)
 	var parts: Array = [
 		["Slide", Vector3(0.034, 0.038, 0.2), Vector3(0, 0.02, -0.1), Vector3.ZERO],
@@ -198,6 +252,12 @@ func _build_viewmodel() -> void:
 		part.position = p[2]
 		part.rotation_degrees = p[3]
 		_model.add_child(part)
+	_add_flash()
+
+
+func _add_flash() -> void:
+	for c: Node in _flash.get_children():
+		c.queue_free()
 	# Muzzle flash: crossed thin bars, billboarded by being a child of the camera-facing model.
 	for i: int in 4:
 		var bar: BoxMesh = BoxMesh.new()

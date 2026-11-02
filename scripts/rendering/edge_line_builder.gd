@@ -9,7 +9,8 @@ const WELD_EPSILON: float = 0.0001
 
 ## Returns feature edges as pairs [a0, b0, a1, b1, ...] in mesh-local space.
 ## An edge is a feature if it borders exactly one face (boundary), or if its two
-## faces meet at more than [param angle_threshold_deg].
+## faces meet at more than [param angle_threshold_deg]. A threshold <= 0 returns
+## every edge (full wireframe, triangle diagonals included).
 static func find_feature_edges(mesh: Mesh, angle_threshold_deg: float = 30.0) -> PackedVector3Array:
 	var cos_threshold: float = cos(deg_to_rad(angle_threshold_deg))
 	var edge_normals: Dictionary = {}  # String key -> Array[Vector3] face normals
@@ -46,7 +47,7 @@ static func find_feature_edges(mesh: Mesh, angle_threshold_deg: float = 30.0) ->
 	var result: PackedVector3Array = PackedVector3Array()
 	for key: String in edge_normals:
 		var normals: Array = edge_normals[key]
-		var is_feature: bool = normals.size() == 1
+		var is_feature: bool = normals.size() == 1 or angle_threshold_deg <= 0.0
 		if normals.size() >= 2:
 			# Feature if any pair of adjacent faces bends past the threshold.
 			for i: int in normals.size():
