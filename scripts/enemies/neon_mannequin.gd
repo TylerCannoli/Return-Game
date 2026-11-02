@@ -10,6 +10,11 @@ const MODEL_PATH: String = "res://assets/models/characters/body.glb"
 ## Smooth stylised body (simple glossy forms, faceless egg head, neon seam rings).
 const SMOOTH_PATH: String = "res://assets/models/characters/smooth.glb"
 const SMOOTH_MATERIAL: Material = preload("res://assets/materials/neon_smooth.tres")
+## Angular, slightly misshapen low-poly body: every polygon edge glows, dim
+## fill, bright outline (built from averaged normals so it doesn't crack).
+const ANGULAR_PATH: String = "res://assets/models/characters/angular.glb"
+const ANGULAR_FILL: Material = preload("res://assets/materials/neon_body_fill.tres")
+const OUTLINE_MATERIAL: Material = preload("res://assets/materials/neon_outline.tres")
 ## Blender part name -> pivot (tools/blender/build_character.py).
 const PART_PIVOTS: Dictionary = {
 	"Pelvis": "Pelvis", "Chest": "Chest", "Head": "Head", "ArmL": "ShoulderL", "ArmR": "ShoulderR",
@@ -76,8 +81,18 @@ static func build(parent: Node3D, color: Color, body_material: Material = BODY_M
 				mat = NeonParts.LINE_MATERIAL
 				line_mat = NeonParts.LINE_MATERIAL
 				c = color.lerp(Color.WHITE, 0.6) * 2.0
+			if model == ANGULAR_PATH and kind == "body":
+				mat = ANGULAR_FILL
 			var node: Node3D = NeonParts.create_from(part[3], part[4], c, mat, line_mat)
 			node.name = part[0]
+			if part.size() > 5 and part[5] != null:
+				var shell: MeshInstance3D = MeshInstance3D.new()
+				shell.name = "Outline"
+				shell.mesh = part[5]
+				shell.material_override = OUTLINE_MATERIAL
+				shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				shell.set_instance_shader_parameter("line_color", c)
+				node.add_child(shell)
 			(pivots[part[1]] as Node3D).add_child(node)
 		return pivots
 	for p: Array in PARTS:
@@ -114,6 +129,7 @@ static func _load_model(path: String) -> bool:
 	if not ResourceLoader.exists(path):
 		return false
 	var smooth: bool = path == SMOOTH_PATH
+	var angular: bool = path == ANGULAR_PATH
 	var parts: Array = []
 	var src: Node = (load(path) as PackedScene).instantiate()
 	for n: Node in src.find_children("*", "MeshInstance3D", true, false):
@@ -129,8 +145,10 @@ static func _load_model(path: String) -> bool:
 		# Smooth bodies keep their normals (glossy rim light) and only get lines at
 		# hard seams; faceted bodies are flattened and traced at 30 degrees.
 		var face: Mesh = mi.mesh if smooth else NeonParts.flatten(mi.mesh)
-		var lines: Mesh = EdgeLineBuilder.build_for_mesh(face, 0.006 if smooth else 0.01, 70.0 if smooth else 30.0)
-		parts.append([nm, pivot, kind, face, lines])
+		var threshold: float = 70.0 if smooth else (10.0 if angular else 30.0)
+		var lines: Mesh = EdgeLineBuilder.build_for_mesh(face, 0.006 if smooth else (0.0045 if angular else 0.01), threshold)
+		var shell: Mesh = NeonParts.smooth_normals(mi.mesh) if angular and kind == "body" else null
+		parts.append([nm, pivot, kind, face, lines, shell])
 	src.free()
 	_models[path] = parts
 	return not parts.is_empty()

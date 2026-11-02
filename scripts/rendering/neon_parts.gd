@@ -53,3 +53,30 @@ static func flatten(mesh: Mesh) -> ArrayMesh:
 	st.deindex()
 	st.generate_normals()
 	return st.commit()
+
+
+## Copy of [param mesh] with normals averaged across vertices that share a
+## position (flat-shaded exports split them). Used for outline shells, so the
+## inflated hull doesn't crack open at hard edges.
+static func smooth_normals(mesh: Mesh) -> ArrayMesh:
+	var out: ArrayMesh = ArrayMesh.new()
+	for si: int in mesh.get_surface_count():
+		var arrays: Array = mesh.surface_get_arrays(si)
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var norms: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var sums: Dictionary = {}
+		for i: int in verts.size():
+			var k: Vector3i = Vector3i((verts[i] * 10000.0).round())
+			sums[k] = (sums.get(k, Vector3.ZERO) as Vector3) + norms[i]
+		var new_norms: PackedVector3Array = PackedVector3Array()
+		new_norms.resize(verts.size())
+		for i: int in verts.size():
+			var k: Vector3i = Vector3i((verts[i] * 10000.0).round())
+			new_norms[i] = (sums[k] as Vector3).normalized()
+		var clean: Array = []
+		clean.resize(Mesh.ARRAY_MAX)
+		clean[Mesh.ARRAY_VERTEX] = verts
+		clean[Mesh.ARRAY_NORMAL] = new_norms
+		clean[Mesh.ARRAY_INDEX] = arrays[Mesh.ARRAY_INDEX]
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, clean)
+	return out
