@@ -3,6 +3,8 @@ extends Node
 ## See docs/specs/04-weapons.md.
 
 signal hit_confirmed(is_kill: bool, is_headshot: bool)
+## A shot landed on shoot-off armour (emitted before hit_confirmed). docs/specs/13.
+signal armor_hit(broke: bool)
 signal enemy_killed(enemy: Node3D)
 signal player_damaged(amount: float, from_position: Vector3)
 signal player_health_changed(health: float, max_health: float)

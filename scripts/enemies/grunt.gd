@@ -3,6 +3,7 @@ extends CharacterBody3D
 ## Grunt enemy: faceted glass mannequin with a pistol. Repositions, aims with a
 ## visible telegraph, fires dodgeable tracer bullets. Everything runs in world
 ## time, so Surge slows it. See docs/specs/05-enemies.md.
+## Tiers ([member variant]) add hats or shoot-off armour: docs/specs/13-gear-armour.md.
 
 signal died(grunt: Grunt)
 
@@ -13,8 +14,20 @@ const EYE_HEIGHT: float = 1.65
 
 enum State { REPOSITION, AIM, COOLDOWN }
 
+## Tier rules: health and speed multipliers, armour set, armour HP scale.
+const TIERS: Dictionary = {
+	"grunt": {"health": 1.0, "speed": 1.0, "armor": [], "armor_hp": 1.0},
+	"armored": {"health": 1.0, "speed": 1.0, "armor": Outfit.SET_ARMORED, "armor_hp": 1.0},
+	"heavy": {"health": 2.0, "speed": 0.75, "armor": Outfit.SET_HEAVY, "armor_hp": 1.6},
+}
+
 @export var faction_color: Color = Color(1.0, 0.35, 0.1)
 @export var max_health: float = 60.0
+## Tier: "grunt" (light, maybe a hat), "armored" (helmet + chest plate),
+## "heavy" (full shoot-off armour, x2 health, slower).
+@export_enum("grunt", "armored", "heavy") var variant: String = "grunt"
+## Explicit hats/accessories; empty = a random light look (grunt tier only).
+@export var accessories: Array[String] = []
 
 @export_group("Movement")
 @export var move_speed: float = 3.2
@@ -48,12 +61,14 @@ var _visual: Node3D
 var _pivots: Dictionary = {}  # name -> Node3D
 var _gun: Node3D
 var _muzzle: Marker3D
+var _armor: Array[ArmorPiece] = []
 
 @onready var _agent: NavigationAgent3D = %Agent
 
 
 func _ready() -> void:
 	add_to_group("enemies")
+	_apply_tier()
 	health = max_health
 	collision_layer = 1 << 2  # enemies
 	collision_mask = (1 << 0) | (1 << 1) | (1 << 2)  # world, player, enemies
@@ -105,6 +120,21 @@ func take_hit(damage: float, point: Vector3, direction: Vector3, _is_head: bool)
 	if state == State.AIM and randf() < 0.5:
 		_enter(State.COOLDOWN)
 	return false
+
+
+## Armour absorbed a shot: flash and flinch, but keep the telegraph going.
+func _on_armor_struck(_piece: ArmorPiece, _point: Vector3, direction: Vector3, _broke: bool) -> void:
+	_flash = maxf(_flash, 0.6)
+	_flinch = direction.normalized() * 0.15
+
+
+## Intact armour pieces.
+func armor_pieces() -> Array[ArmorPiece]:
+	var out: Array[ArmorPiece] = []
+	for a: Variant in _armor:
+		if is_instance_valid(a) and not (a as ArmorPiece).is_broken():
+			out.append(a)
+	return out
 
 
 func _die(point: Vector3, direction: Vector3) -> void:
@@ -264,8 +294,9 @@ func _animate(delta: float, speed: float) -> void:
 
 
 func _build_visual() -> void:
-	_pivots = NeonMannequin.build(self, faction_color, NeonMannequin.BODY_MATERIAL, true)
+	_pivots = NeonMannequin.build(self, faction_color)
 	_visual = _pivots["Visual"]
+	_dress()
 	# Gun held at the end of the right arm.
 	var gun_box: BoxMesh = BoxMesh.new()
 	gun_box.size = Vector3(0.05, 0.22, 0.09)
@@ -275,3 +306,46 @@ func _build_visual() -> void:
 	_muzzle = Marker3D.new()
 	_muzzle.position = Vector3(0, -0.13, 0)
 	_gun.add_child(_muzzle)
+
+
+func _apply_tier() -> void:
+	var tier: Dictionary = TIERS.get(variant, TIERS["grunt"])
+	max_health *= float(tier["health"])
+	move_speed *= float(tier["speed"])
+
+
+## Hats/accessories and shoot-off armour for the tier.
+func _dress() -> void:
+	var tier: Dictionary = TIERS.get(variant, TIERS["grunt"])
+	var armor_tint: Color = Outfit.tint_of(faction_color)
+	for piece: String in tier["armor"]:
+		var a: ArmorPiece = Outfit.attach_armor(_pivots, piece, armor_tint, float(tier["armor_hp"]))
+		if a != null:
+			a.struck.connect(_on_armor_struck)
+			_armor.append(a)
+	var extras: Array[String] = accessories.duplicate()
+	if extras.is_empty() and variant == "grunt":
+		extras = _random_light_look()
+	var taken: Array[String] = []
+	taken.assign(tier["armor"])
+	taken.append_array(extras)
+	for piece: String in Outfit.compatible(taken):
+		if not Outfit.is_armor(piece):
+			Outfit.attach(_pivots, piece, Outfit.accent_of(faction_color), 0.8)
+
+
+func _random_light_look() -> Array[String]:
+	var look: Array[String] = []
+	var r: float = randf()
+	if r < 0.35:
+		look.append("Cap")
+	elif r < 0.6:
+		look.append("Beanie")
+	elif r < 0.7:
+		look.append("Hood")
+	r = randf()
+	if r < 0.2:
+		look.append("Shades")
+	elif r < 0.3:
+		look.append("Visor")
+	return look

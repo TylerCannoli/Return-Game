@@ -18,6 +18,15 @@ const SPARKS_SCENE: PackedScene = preload("res://scenes/combat/impact_sparks.tsc
 ## Health applied to spawned enemies (0 = keep the enemy's default).
 @export var enemy_health: float = 0.0
 
+@export_group("Tiers")
+## Relative odds of each Grunt variant ("grunt", "armored", "heavy") per spawn.
+## See docs/specs/13-gear-armour.md.
+@export var variant_weights: Dictionary[String, float] = {"grunt": 3.0, "armored": 1.0}
+## First wave (0-based) that may contain heavies.
+@export var heavy_from_wave: int = 1
+## Most heavies in one wave.
+@export var max_heavy_per_wave: int = 1
+
 var wave_index: int = -1
 var _alive: Array[Node3D] = []
 var _timer: float = 0.0
@@ -81,9 +90,15 @@ func _spawn_next_wave() -> void:
 	GameEvents.wave_changed.emit(wave_index + 1, waves.size())
 	var points: Array[Marker3D] = _sorted_points()
 	var count: int = waves[wave_index]
+	var heavies: int = 0
 	for i: int in count:
 		var point: Marker3D = points[i % points.size()]
 		var enemy: Node3D = enemy_scene.instantiate()
+		if "variant" in enemy:
+			var v: String = pick_variant(wave_index, heavies, randf())
+			if v == "heavy":
+				heavies += 1
+			enemy.set("variant", v)
 		if enemy_color.a > 0.0 and "faction_color" in enemy:
 			enemy.set("faction_color", enemy_color)
 		if enemy_health > 0.0 and "max_health" in enemy:
@@ -98,6 +113,27 @@ func _spawn_next_wave() -> void:
 		var spark_color: Color = enemy_color if enemy_color.a > 0.0 else Color(1.0, 0.5, 0.2)
 		sparks.setup(point.global_position + Vector3.UP * 0.9, Vector3.UP, spark_color * 1.5)
 		Sfx.play_at("spawn", point.global_position + Vector3.UP, -4.0)
+
+
+## Weighted tier pick for one spawn. [param roll] is uniform in [0, 1).
+## Heavies are skipped before [member heavy_from_wave] and past
+## [member max_heavy_per_wave] (their weight is dropped from the draw).
+func pick_variant(wave: int, heavies_in_wave: int, roll: float) -> String:
+	var allow_heavy: bool = wave >= heavy_from_wave and heavies_in_wave < max_heavy_per_wave
+	var total: float = 0.0
+	for v: String in variant_weights:
+		if v != "heavy" or allow_heavy:
+			total += maxf(variant_weights[v], 0.0)
+	if total <= 0.0:
+		return "grunt"
+	var t: float = roll * total
+	for v: String in variant_weights:
+		if v == "heavy" and not allow_heavy:
+			continue
+		t -= maxf(variant_weights[v], 0.0)
+		if t < 0.0:
+			return v
+	return "grunt"
 
 
 func _on_enemy_gone(enemy: Node3D) -> void:

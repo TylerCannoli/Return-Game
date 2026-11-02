@@ -203,6 +203,19 @@ def main():
     # Motorcycle rev.
     write("rev", mix(shape(sweep(n(1.2), 120, 320, 0.7), lambda t: min(1.0, t * 8) * env_exp(t, 1.5)),
                      gain(shape(lowpass(noise(n(1.2)), 0.3), lambda t: env_exp(t, 2)), 0.4)), peak=0.7)
+    # Armour hit: short metallic ping (inharmonic partials) over a click (spec 13).
+    arng = random.Random(4321)
+    ping = mix(*[gain(shape(tone(n(0.35), f), lambda t, r=r: env_exp(t, r)), g)
+                 for f, r, g in ((1180, 16, 1.0), (2710, 22, 0.6), (4130, 30, 0.35), (5900, 40, 0.2))])
+    click = shape([arng.uniform(-1, 1) for _ in range(n(0.03))], lambda t: env_exp(t, 160))
+    write("armor_hit", mix(ping, gain(highpass(click, 0.3), 0.7)), peak=0.6)
+    # Armour break: heavy clank + crunch + falling tinkles.
+    clank = mix(*[gain(shape(tone(n(0.6), f), lambda t, r=r: env_exp(t, r)), g)
+                  for f, r, g in ((520, 9, 1.0), (1370, 12, 0.7), (2260, 16, 0.45), (3480, 22, 0.3))])
+    crunch = shape(lowpass([arng.uniform(-1, 1) for _ in range(n(0.25))], 0.35), lambda t: env_exp(t, 18))
+    tinks = mix(*[pad(shape(tone(n(0.15), arng.uniform(3000, 6500)), lambda t: env_exp(t, 35)), arng.uniform(0.06, 0.4))
+                  for _ in range(7)])
+    write("armor_break", mix(gain(clank, 0.9), gain(crunch, 0.8), gain(tinks, 0.25)), peak=0.8)
     print("wrote", len(list(OUT.glob("*.wav"))), "sounds to", OUT)
 
 

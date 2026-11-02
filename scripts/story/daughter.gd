@@ -13,6 +13,8 @@ enum Mode { IDLE, FOLLOW, GOTO, SEATED }
 @export var walk_speed: float = 2.0
 @export var run_speed: float = 3.8
 @export var follow_distance: float = 1.8
+## Something small and cute in her colour (docs/specs/13-gear-armour.md).
+@export var accessory: String = "Bow"
 
 var mode: Mode = Mode.IDLE
 var _goal: Vector3
@@ -28,6 +30,8 @@ func _ready() -> void:
 	collision_mask = 1
 	_pivots = NeonMannequin.build(self, color)
 	(_pivots["Visual"] as Node3D).scale = Vector3.ONE * size_scale
+	if accessory != "":
+		Outfit.attach(_pivots, accessory, color.lerp(Color(1.0, 0.8, 0.3), 0.3), 1.0)
 	var shape: CollisionShape3D = CollisionShape3D.new()
 	var cap: CapsuleShape3D = CapsuleShape3D.new()
 	cap.radius = 0.22

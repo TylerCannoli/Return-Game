@@ -9,6 +9,9 @@ const SPARKS_SCENE: PackedScene = preload("res://scenes/combat/impact_sparks.tsc
 
 @export var color: Color = Color(1.0, 0.9, 0.65)
 @export var notice_distance: float = 7.0
+## Suit look (docs/specs/13-gear-armour.md).
+@export var outfit: Array[String] = ["Collar", "Tie"]
+@export var suit_color: Color = Color(0.75, 0.85, 1.0)
 
 var _pivots: Dictionary = {}
 var _dead: bool = false
@@ -20,6 +23,8 @@ func _ready() -> void:
 	collision_layer = 0
 	collision_mask = 0
 	_pivots = NeonMannequin.build(self, color)
+	for piece: String in outfit:
+		Outfit.attach(_pivots, piece, suit_color if piece != "Tie" else Color(1.0, 0.35, 0.3), 0.7)
 	_sit()
 
 

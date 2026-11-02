@@ -5,7 +5,7 @@ extends MultiMeshInstance3D
 ## See docs/specs/05-enemies.md.
 
 const SHARD_MATERIAL: Material = preload("res://assets/materials/neon_shard.tres")
-const MAX_SHARDS: int = 700
+const MAX_SHARDS: int = 900
 const MIN_AREA: float = 0.0001  # m^2 (1 cm^2)
 const GRAVITY: float = 9.8
 const RESTITUTION: float = 0.35
@@ -23,13 +23,15 @@ var _age: float = 0.0
 var _max_life: float = 0.0
 
 
-## Spawns a shatter of every "Faces" mesh under [param visual_root].
+## Spawns a shatter of every "Faces" mesh under [param visual_root] (and every
+## mesh carrying a "shatter_mesh" meta: merged gear meshes, docs/specs/13).
+## [param max_shards] caps the burst (triangles are sampled evenly).
 static func spawn(parent: Node, visual_root: Node3D, color: Color,
-		hit_point: Vector3, hit_dir: Vector3) -> Shatter:
+		hit_point: Vector3, hit_dir: Vector3, max_shards: int = MAX_SHARDS) -> Shatter:
 	var s: Shatter = Shatter.new()
 	parent.add_child(s)
 	s.global_transform = Transform3D.IDENTITY
-	s._build(visual_root, color, hit_point, hit_dir)
+	s._build(visual_root, color, hit_point, hit_dir, max_shards)
 	return s
 
 
@@ -39,25 +41,34 @@ static func collect_triangles(visual_root: Node3D) -> PackedVector3Array:
 	while not stack.is_empty():
 		var n: Node = stack.pop_back()
 		stack.append_array(n.get_children())
-		if not (n is MeshInstance3D) or n.name != "Faces":
+		if not (n is MeshInstance3D):
 			continue
 		var mi: MeshInstance3D = n
+		var source: Mesh = null
+		if mi.has_meta("shatter_mesh"):
+			source = mi.get_meta("shatter_mesh") as Mesh
+		elif mi.name == "Faces":
+			source = mi.mesh
+		if source == null:
+			continue
 		var xf: Transform3D = mi.global_transform
-		var faces: PackedVector3Array = mi.mesh.get_faces()
+		var faces: PackedVector3Array = source.get_faces()
 		for v: Vector3 in faces:
 			tris.append(xf * v)
 	return tris
 
 
-func _build(visual_root: Node3D, color: Color, hit_point: Vector3, hit_dir: Vector3) -> void:
+func _build(visual_root: Node3D, color: Color, hit_point: Vector3, hit_dir: Vector3,
+		max_shards: int = MAX_SHARDS) -> void:
 	var tris: PackedVector3Array = collect_triangles(visual_root)
 	# Dense (smooth) meshes: sample triangles evenly across the whole body and
 	# enlarge each shard so the burst still covers the full silhouette.
 	var tri_count: int = tris.size() / 3
-	var stride: int = maxi(1, ceili(float(tri_count) / MAX_SHARDS))
-	var grow: float = sqrt(float(stride)) * (1.3 if stride > 1 else 1.0)
+	var stride: int = maxi(1, ceili(float(tri_count) / max_shards))
+	# (A deliberately small burst, max_shards below the cap, keeps true-size shards.)
+	var grow: float = sqrt(float(stride)) * (1.3 if stride > 1 else 1.0) if max_shards >= MAX_SHARDS else 1.0
 	for i: int in range(0, tris.size() - 2, 3 * stride):
-		if _basis.size() >= MAX_SHARDS:
+		if _basis.size() >= max_shards:
 			break
 		var a: Vector3 = tris[i]
 		var e1: Vector3 = (tris[i + 1] - a) * grow
