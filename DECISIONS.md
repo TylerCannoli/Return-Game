@@ -14,7 +14,7 @@ Locked decisions. Changing one requires an explicit, dated entry below.
 7. **Week 1 = one room + movement only.** Surge moves to W2. Start small; get a working build.
 8. **Surge is pure time dilation.** No Dead Eye-style target marking. While active, the player moves at **1.25× normal speed** (real time) while the world runs at ~0.1x.
 9. **Edge lines are generated geometry** (`EdgeLineBuilder` feature-edge prisms), not a screen-space post-process, so they bloom and reflect.
-10. **Moveset:** walk, sprint, jump, crouch. No slide or dash for now.
+10. **Moveset:** walk, sprint, jump, crouch, **dash (F)**. The dash was added 2026-11-02 at the user's request; no slide.
 11. **Asset pipeline:** architecture and blockout are built in Godot (`NeonBox`); characters, the gun and props are made in Blender (scripted), exported as glTF; Mixamo for humanoid animation.
 
 ## 2026-11-02 — District approved
@@ -28,3 +28,5 @@ Locked decisions. Changing one requires an explicit, dated entry below.
 17. **Names and title:** the player is **Rhett**. Game title **"RHETT TURN HER"**.
 18. **Antagonists:** his former employers, the people who let him leave; they take his daughter. The organisation's name and logo are TBD and must be original.
 19. **Timing:** six months after the last job; he's a little rusty. The drive home becomes a chase (tail → speed-up → motorcycles over ramps → helicopter → armoured truck crash), with scripted Surge slow-motion beats. Simple first; polish with Blender later.
+20. **Surge is on the right mouse button** (was Q), 2026-11-02.
+21. **Next up is a style pass with Blender** (pistol + hands first). Known bugs and bare-bones areas (plain walls, a square district rather than a route) are logged and fixed once the style is locked.

@@ -14,6 +14,7 @@
 | `jump` | Space |
 | `sprint` | Shift (hold) |
 | `crouch` | Ctrl or C (hold) |
+| `dash` | F |
 | release mouse | Esc; left-click recaptures |
 
 ## Behaviour and default tunables
@@ -24,6 +25,12 @@
 - **Coyote time and jump buffer:** 0.12 s each.
 - **Crouch:** the capsule shrinks 1.8 → 1.0 m and the eye height follows smoothly. You can't stand up under a ceiling (checked with `test_move`).
 - **Sprint FOV kick:** +8°, eased in and out.
+
+## Dash (added 2026-11-02, user request)
+- Press **F**: a short burst of 4.5 m over 0.16 s (player time) in the current movement direction, or straight ahead if there is no input. No gravity during the dash. Afterwards you keep sprint-speed momentum in that direction.
+- 0.8 s cooldown. One air dash, reset on landing. Blocked while crouched, dead or staggered.
+- Feel: an FOV kick (+12°), a whoosh, a slight camera dip.
+- Runs on the player's clock, so in Surge a dash covers the same distance in the same real time while the world is frozen around you.
 
 ## Surge compatibility (W2)
 Surge slows the world with `Engine.time_scale` (~0.1). While Surge is active the player moves at **1.25× normal speed in real time**, so movement code must divide by the time scale. This is noted here so nothing in the controller assumes `delta` is real time. The Surge spec has the details.

@@ -256,7 +256,7 @@ func _draw_overlay() -> void:
 	_overlay.draw_line(Vector2(tick_x, frame.position.y), Vector2(tick_x, frame.end.y), Color(1, 1, 1, 0.5), 1.0)
 	# Label.
 	var font: Font = ThemeDB.fallback_font
-	_overlay.draw_string(font, Vector2(origin.x, frame.position.y - 8.0), "SURGE  [Q]",
+	_overlay.draw_string(font, Vector2(origin.x, frame.position.y - 8.0), "SURGE  [RMB]",
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(col, 0.9))
 
 

@@ -12,7 +12,7 @@
 | Slow-mo showcase | `scenes/world/bolt_emitter.tscn`, `bolt.tscn`, `spinner.gd` | Harmless glowing bolts fired down the alley and spinning blocks, so the slow-down is visible before enemies exist. |
 
 ## Input
-- `surge`: **Q** (hold).
+- `surge`: **right mouse button** (hold). Changed from Q on 2026-11-02 at the user's request.
 - `debug_surge_refill`: **K** (refills the meter; stands in for kills until W2 combat).
 
 ## Rules (all timing in **real** seconds)

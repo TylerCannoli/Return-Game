@@ -19,7 +19,7 @@ A first-person cyberpunk game built in **Godot 4.7** (GDScript, Forward+ rendere
 - **Player view:** a first-person viewmodel gun drawn as **white/lavender edge lines** over dark faces; a white starburst muzzle flash; ejected shell casings glow white.
 - **Enemies:** glowing low-poly humanoid silhouettes that shatter into shards on death. **They don't have to be red.** Their colour can vary (by enemy type, faction or area). Red, as in `art-target.png`, is just one option. Whatever the colour, the body is lit all the way through and the edges are brighter, while world geometry has dark faces and glowing edges only, so enemies stay readable against any area palette.
 - **Combat VFX:** bright tracer streaks; shard bursts in the enemy's colour on impact and death.
-- **Signature mechanic: Surge.** A Dead Eye-style time-dilation ability on a meter. Pure time dilation, with no target marking. Hold to slow the world to ~0.1x while the player moves at **1.25× normal speed** (real time). It drains over ~4 s, and kills refill it. Prototype built 2026-11-02 (Q to hold, K debug refill).
+- **Signature mechanic: Surge.** A Dead Eye-style time-dilation ability on a meter. Pure time dilation, with no target marking. Hold to slow the world to ~0.1x while the player moves at **1.25× normal speed** (real time). It drains over ~4 s, and kills refill it. Prototype built 2026-11-02 (hold the right mouse button; K is a debug refill). The moveset includes a dash on F.
 - **Structure:** one open district (~150×150 m), story missions, real-time gunplay.
 
 Locked decisions live in `DECISIONS.md`. The schedule is in `docs/specs/00-roadmap.md`.

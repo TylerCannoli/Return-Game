@@ -22,6 +22,12 @@ extends CharacterBody3D
 ## Upward velocity is multiplied by this when jump is released early.
 @export_range(0.0, 1.0) var jump_cut_factor: float = 0.5
 
+@export_group("Dash")
+@export var dash_distance: float = 4.5
+@export var dash_time: float = 0.16
+@export var dash_cooldown: float = 0.8
+@export var dash_fov_bonus: float = 12.0
+
 @export_group("Crouch")
 @export var stand_height: float = 1.8
 @export var crouch_height: float = 1.0
@@ -63,6 +69,10 @@ var health: float = 100.0
 var _since_damage: float = 999.0
 var _dead: bool = false
 var _stagger_t: float = 0.0
+var _dash_left: float = 0.0
+var _dash_cd: float = 0.0
+var _dash_dir: Vector3 = Vector3.ZERO
+var _air_dash_used: bool = false
 
 @onready var _head: Node3D = %Head
 @onready var _camera: Camera3D = %Camera
@@ -117,6 +127,32 @@ func _physics_process(delta: float) -> void:
 
 	_update_crouch(pdt)
 	_is_sprinting = Input.is_action_pressed("sprint") and not _is_crouching and input.y < -0.1
+
+	# Dash: short burst on the player's clock (works the same in Surge).
+	_dash_cd = maxf(_dash_cd - pdt, 0.0)
+	if on_floor:
+		_air_dash_used = false
+	if Input.is_action_just_pressed("dash") and _can_dash(on_floor):
+		var dir: Vector3 = transform.basis * Vector3(input.x, 0.0, input.y)
+		if dir.length() < 0.1:
+			dir = -transform.basis.z
+		_dash_dir = Vector3(dir.x, 0.0, dir.z).normalized()
+		_dash_left = dash_time
+		_dash_cd = dash_cooldown
+		if not on_floor:
+			_air_dash_used = true
+		Sfx.play("surge_out", -6.0, 0.08)
+	if _dash_left > 0.0:
+		_dash_left -= pdt
+		var v: Vector3 = _dash_dir * (dash_distance / dash_time)
+		_velocity_p = Vector3(v.x, 0.0, v.z)
+		if _dash_left <= 0.0:
+			_velocity_p = _dash_dir * sprint_speed  # carry momentum out of the dash
+		velocity = _velocity_p * time_factor
+		move_and_slide()
+		_velocity_p = velocity / time_factor
+		_update_fov(delta / maxf(Engine.time_scale, 0.001))
+		return
 
 	# Gravity.
 	if not on_floor:
@@ -200,6 +236,15 @@ func _update_health(real_delta: float) -> void:
 		GameEvents.player_health_changed.emit(health, max_health)
 
 
+func _can_dash(on_floor: bool) -> bool:
+	return _dash_cd <= 0.0 and not move_locked and not _is_crouching and stagger < 0.5 \
+			and (on_floor or not _air_dash_used)
+
+
+func is_dashing() -> bool:
+	return _dash_left > 0.0
+
+
 func _current_speed() -> float:
 	if _is_crouching:
 		return crouch_speed
@@ -236,7 +281,7 @@ func _apply_height() -> void:
 
 func _update_fov(real_delta: float) -> void:
 	var moving_fast: bool = _is_sprinting and Vector2(_velocity_p.x, _velocity_p.z).length() > walk_speed
-	var target_fov: float = base_fov + (sprint_fov_bonus if moving_fast else 0.0)
+	var target_fov: float = base_fov + (sprint_fov_bonus if moving_fast else 0.0) + (dash_fov_bonus if _dash_left > 0.0 else 0.0)
 	_camera.fov = lerpf(_camera.fov, target_fov, 1.0 - exp(-fov_lerp_speed * real_delta))
 
 
