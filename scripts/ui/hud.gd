@@ -11,12 +11,18 @@ extends CanvasLayer
 @export var hit_marker_time: float = 0.12
 @export var kill_marker_time: float = 0.25
 @export var kill_color: Color = Color(1.0, 0.3, 0.8)
+## Hit marker colour when the shot landed on shoot-off armour (docs/specs/13).
+@export var armor_color: Color = Color(0.45, 0.8, 1.0)
 
 var _ammo: int = 0
 var _mag_size: int = 0
 var _marker_until_usec: int = 0
 var _marker_kill: bool = false
 var _marker_head: bool = false
+var _marker_armor: bool = false
+var _marker_armor_broke: bool = false
+var _armor_hit_frame: int = -1
+var _armor_broke: bool = false
 var _health: float = 100.0
 var _max_health: float = 100.0
 var _damage_flash: float = 0.0
@@ -51,6 +57,7 @@ func _ready() -> void:
 	_overlay.draw.connect(_draw_overlay)
 	GameEvents.ammo_changed.connect(_on_ammo_changed)
 	GameEvents.hit_confirmed.connect(_on_hit_confirmed)
+	GameEvents.armor_hit.connect(_on_armor_hit)
 	GameEvents.player_health_changed.connect(_on_health_changed)
 	GameEvents.player_damaged.connect(_on_player_damaged)
 	GameEvents.player_died.connect(_on_player_died)
@@ -125,6 +132,14 @@ func _on_hit_confirmed(is_kill: bool, is_headshot: bool) -> void:
 	_marker_until_usec = Time.get_ticks_usec() + int(t * 1_000_000.0)
 	_marker_kill = is_kill
 	_marker_head = is_headshot
+	# armor_hit fires inside the same shot, just before hit_confirmed.
+	_marker_armor = _armor_hit_frame == Engine.get_process_frames() and not is_kill
+	_marker_armor_broke = _marker_armor and _armor_broke
+
+
+func _on_armor_hit(broke: bool) -> void:
+	_armor_hit_frame = Engine.get_process_frames()
+	_armor_broke = broke
 
 
 func _process(_delta: float) -> void:
@@ -157,10 +172,12 @@ func _draw_overlay() -> void:
 
 	# Hit marker (real time, so it reads the same during Surge).
 	if Time.get_ticks_usec() < _marker_until_usec:
-		var mc: Color = kill_color if _marker_kill else Color.WHITE
+		var mc: Color = kill_color if _marker_kill else (armor_color if _marker_armor else Color.WHITE)
 		var inner: float = 10.0 if not _marker_kill else 12.0
 		var outer: float = 18.0 if not _marker_kill else 26.0
-		var w: float = 3.0 if _marker_head or _marker_kill else 2.0
+		if _marker_armor_broke:
+			outer = 24.0
+		var w: float = 3.0 if _marker_head or _marker_kill or _marker_armor_broke else 2.0
 		for d: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
 			var n: Vector2 = d.normalized()
 			_overlay.draw_line(centre + n * inner, centre + n * outer, mc, w, true)
