@@ -58,6 +58,23 @@ static func build(parent: Node3D, color: Color, body_material: Material = BODY_M
 	return pivots
 
 
+## Seated pose: pelvis at `pelvis_y` (unscaled) above the origin, thighs
+## forward, shins down. Origin on the floor: 0.55 (chair); on a seat: ~0.1.
+static func pose_sit(pivots: Dictionary, pelvis_y: float) -> void:
+	(pivots["Pelvis"] as Node3D).position.y = pelvis_y
+	for hip: String in ["HipL", "HipR"]:
+		(pivots[hip] as Node3D).rotation.x = deg_to_rad(90.0)
+	for knee: String in ["KneeL", "KneeR"]:
+		(pivots[knee] as Node3D).rotation.x = deg_to_rad(-90.0)
+
+
+## Standing pose (undo pose_sit).
+static func pose_stand(pivots: Dictionary) -> void:
+	(pivots["Pelvis"] as Node3D).position.y = 0.98
+	for n: String in ["HipL", "HipR", "KneeL", "KneeR"]:
+		(pivots[n] as Node3D).rotation.x = 0.0
+
+
 static func _meshes(key: String) -> Array:
 	if _cache.has(key):
 		return _cache[key]

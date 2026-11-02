@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Environment" path="res://scenes/story/park_environment.tres" id="1_env"]
+[ext_resource type="PackedScene" path="res://scenes/story/park_level.tscn" id="2_level"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
+[ext_resource type="PackedScene" path="res://scenes/story/daughter.tscn" id="5_kid"]
+[ext_resource type="Script" path="res://scripts/story/park_story.gd" id="6_story"]
+
+[node name="Park" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("1_env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.94, 0.12, -0.32, 0, 0.94, 0.35, 0.34, -0.33, 0.88, 0, 10, 0)
+light_color = Color(1, 0.82, 0.6, 1)
+light_energy = 0.2
+
+[node name="Level" parent="." instance=ExtResource("2_level")]
+unique_name_in_owner = true
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 12)
+armed = false
+
+[node name="Daughter" parent="." instance=ExtResource("5_kid")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0, 11)
+
+[node name="Hud" parent="." instance=ExtResource("4_hud")]
+
+[node name="ParkStory" type="Node" parent="."]
+script = ExtResource("6_story")
