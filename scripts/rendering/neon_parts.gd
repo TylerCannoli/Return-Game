@@ -1,0 +1,39 @@
+class_name NeonParts
+extends RefCounted
+## Builds neon-styled visual parts (dark faces + glowing feature edges) from any
+## mesh, without physics. Used for viewmodels, enemies and props.
+
+const LINE_MATERIAL: Material = preload("res://assets/materials/neon_line.tres")
+const FACE_MATERIAL: Material = preload("res://assets/materials/neon_face.tres")
+
+
+## Returns a Node3D holding a face mesh and an edge-line mesh.
+## [param face_material] defaults to the dark neon face; pass another for
+## special looks (enemy fill, viewmodel). [param line_material] likewise.
+static func create(mesh: Mesh, color: Color, thickness: float,
+		face_material: Material = null, line_material: Material = null,
+		angle_threshold_deg: float = 30.0) -> Node3D:
+	var root: Node3D = Node3D.new()
+	var faces: MeshInstance3D = MeshInstance3D.new()
+	faces.name = "Faces"
+	faces.mesh = mesh
+	faces.material_override = face_material if face_material != null else FACE_MATERIAL
+	faces.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	faces.set_instance_shader_parameter("line_color", color)
+	root.add_child(faces)
+	var lines: MeshInstance3D = MeshInstance3D.new()
+	lines.name = "Lines"
+	lines.mesh = EdgeLineBuilder.build_for_mesh(mesh, thickness, angle_threshold_deg)
+	lines.material_override = line_material if line_material != null else LINE_MATERIAL
+	lines.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	lines.set_instance_shader_parameter("line_color", color)
+	root.add_child(lines)
+	return root
+
+
+## Sets an instance shader parameter on every GeometryInstance3D under [param node].
+static func set_param_recursive(node: Node, param: StringName, value: Variant) -> void:
+	if node is GeometryInstance3D:
+		(node as GeometryInstance3D).set_instance_shader_parameter(param, value)
+	for child: Node in node.get_children():
+		set_param_recursive(child, param, value)

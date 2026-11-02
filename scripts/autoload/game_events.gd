@@ -1,0 +1,12 @@
+extends Node
+## Global event bus. Systems emit and listen here instead of holding references.
+## See docs/specs/04-weapons.md.
+
+signal hit_confirmed(is_kill: bool, is_headshot: bool)
+signal enemy_killed(enemy: Node3D)
+signal player_damaged(amount: float, from_position: Vector3)
+signal player_health_changed(health: float, max_health: float)
+signal player_died
+signal ammo_changed(in_mag: int, mag_size: int)
+signal wave_changed(wave: int, total: int)
+signal room_cleared

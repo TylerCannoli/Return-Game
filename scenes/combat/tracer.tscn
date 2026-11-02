@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/tracer.gd" id="1"]
+[ext_resource type="Material" path="res://assets/materials/neon_line.tres" id="2"]
+
+[sub_resource type="BoxMesh" id="Mesh_unit"]
+size = Vector3(1, 1, 1)
+
+[node name="Tracer" type="MeshInstance3D"]
+cast_shadow = 0
+mesh = SubResource("Mesh_unit")
+material_override = ExtResource("2")
+script = ExtResource("1")

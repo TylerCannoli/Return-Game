@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/impact_sparks.gd" id="1"]
+[ext_resource type="Material" path="res://assets/materials/neon_line.tres" id="2"]
+
+[sub_resource type="BoxMesh" id="Mesh_spark"]
+size = Vector3(0.02, 0.02, 0.05)
+
+[node name="ImpactSparks" type="CPUParticles3D"]
+cast_shadow = 0
+material_override = ExtResource("2")
+emitting = false
+amount = 14
+lifetime = 0.45
+one_shot = true
+explosiveness = 1.0
+local_coords = false
+mesh = SubResource("Mesh_spark")
+particle_flag_align_y = true
+direction = Vector3(0, 1, 0)
+spread = 55.0
+gravity = Vector3(0, -9.8, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 5.0
+scale_amount_min = 0.6
+scale_amount_max = 1.4
+script = ExtResource("1")
