@@ -5,8 +5,14 @@ extends Node3D
 ## KitBuilding facade pieces go into per-cell MultiMeshes (one per piece type,
 ## colours in the instance colour/custom data, neon_kit_baked) that hide past
 ## [member kit_range]; the plain batched box stays as the far LOD.
-## Collision stays on the original boxes. Cuts draw calls by 10-50x.
-## See docs/specs/08-district.md ("Tech") and docs/specs/14-building-kit.md.
+## NeonProp nodes (Blender props) share meshes per prop, so they become per-cell
+## MultiMeshes too: one per (cell, mesh) for faces, lines and split glow pieces,
+## with the line/glow colour in the instance colour (neon_*_baked shaders read
+## vertex COLOR x instance colour). Small props hide past [member small_prop_range].
+## Collision stays on the original boxes/props. Cuts draw calls by 10-50x.
+## Anything in [member exclude_group] is left alone, and so are props below a node
+## in that group (moving parents). See docs/specs/08-district.md ("Tech"),
+## docs/specs/14-building-kit.md and docs/specs/16-props.md.
 
 const FACE_BAKED: Material = preload("res://assets/materials/neon_face_baked.tres")
 const LINE_BAKED: Material = preload("res://assets/materials/neon_line_baked.tres")
@@ -22,12 +28,26 @@ const LINE_BAKED: Material = preload("res://assets/materials/neon_line_baked.tre
 @export var kit_range: float = 100.0
 ## Distance band over which kit cells fade out (0 = hard cut).
 @export var kit_range_margin: float = 0.0
+## Props whose longest side (world) is below this count as small clutter...
+@export var small_prop_size: float = 2.0
+## ...and are hidden beyond this camera distance (0 = never). Fog hides them anyway.
+## A prop's own visible_range, when set, wins.
+@export var small_prop_range: float = 60.0
+## Props below this size (and not small) are hidden beyond [member prop_range];
+## bigger ones (cranes, containers stacks...) always draw.
+@export var large_prop_size: float = 10.0
+@export var prop_range: float = 110.0
 
 var batched_box_count: int = 0
 var cell_count: int = 0
 var kit_building_count: int = 0
 var kit_instance_count: int = 0
 var kit_multimesh_count: int = 0
+var batched_prop_count: int = 0
+var prop_multimesh_count: int = 0
+
+## Source mesh -> copy with white vertex colours (so COLOR = the instance colour).
+static var _white_meshes: Dictionary = {}
 
 
 func _ready() -> void:
@@ -43,8 +63,10 @@ func batch() -> void:
 	var cells: Dictionary = {}  # Vector2i -> {"faces": Arrays, "lines": Arrays}
 	var to_hide: Array[NeonBox] = []
 	var inv: Transform3D = global_transform.affine_inverse()
-	var boxes: Array[NeonBox] = _find_boxes(root)
+	var props: Array[NeonProp] = []
+	var boxes: Array[NeonBox] = _find_boxes(root, props)
 	_batch_kit(boxes, inv)
+	_batch_props(props, inv)
 	for box: NeonBox in boxes:
 		var key: Vector2i = Vector2i(floori(box.global_position.x / cell_size), floori(box.global_position.z / cell_size))
 		if not cells.has(key):
@@ -117,14 +139,105 @@ func _batch_kit(boxes: Array[NeonBox], inv: Transform3D) -> void:
 			kit_multimesh_count += 1
 
 
-func _find_boxes(root: Node) -> Array[NeonBox]:
+## Per-(cell, mesh) MultiMeshes for every NeonProp; hides the props' visuals.
+func _batch_props(props: Array[NeonProp], inv: Transform3D) -> void:
+	var buckets: Dictionary = {}  # String -> [mesh, material, range, Array[Transform3D], PackedColorArray]
+	for p: NeonProp in props:
+		var faces_mi: MeshInstance3D = p.get_faces_instance()
+		var lines_mi: MeshInstance3D = p.get_lines_instance()
+		if faces_mi == null or lines_mi == null:
+			continue
+		var gp: Vector3 = p.global_position
+		var cell: Vector2i = Vector2i(floori(gp.x / cell_size), floori(gp.z / cell_size))
+		var vis: float = p.visible_range
+		if vis <= 0.0:
+			var world_size: float = p.get_aabb().get_longest_axis_size() * p.global_basis.get_scale().x
+			if world_size < small_prop_size:
+				vis = small_prop_range
+			elif world_size < large_prop_size:
+				vis = prop_range
+		var col: Color = p.line_color.srgb_to_linear()
+		var parts: Array = [
+			[faces_mi, FACE_BAKED, Color(col, p.panel_lines)],
+			[lines_mi, LINE_BAKED, Color(col, 0.0)],
+		]
+		var glow_mi: MeshInstance3D = p.get_glow_instance()
+		if glow_mi != null:
+			parts.append([glow_mi, LINE_BAKED, Color(p.glow_color.srgb_to_linear(), 0.0)])
+		for part: Array in parts:
+			var mi: MeshInstance3D = part[0]
+			if mi.mesh == null:
+				continue
+			var key: String = "%d_%d|%d|%d|%.1f" % [cell.x, cell.y, mi.mesh.get_instance_id(),
+					(part[1] as Material).get_instance_id(), vis]
+			if not buckets.has(key):
+				var xs: Array[Transform3D] = []
+				buckets[key] = [mi.mesh, part[1], vis, xs, PackedColorArray(), cell, p.prop]
+			var b: Array = buckets[key]
+			(b[3] as Array).append(inv * mi.global_transform)
+			var cs: PackedColorArray = b[4]
+			cs.append(part[2])
+			b[4] = cs
+		p.set_visuals_visible(false)
+		batched_prop_count += 1
+	for key: String in buckets:
+		var b: Array = buckets[key]
+		var xforms: Array[Transform3D] = b[3]
+		var colors: PackedColorArray = b[4]
+		var mm: MultiMesh = MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.mesh = _white_mesh(b[0])
+		mm.instance_count = xforms.size()
+		for i: int in xforms.size():
+			mm.set_instance_transform(i, xforms[i])
+			mm.set_instance_color(i, colors[i])
+		var mmi: MultiMeshInstance3D = MultiMeshInstance3D.new()
+		var cell: Vector2i = b[5]
+		mmi.name = "Cell%d_%d_Prop_%s_%d" % [cell.x, cell.y, b[6], prop_multimesh_count]
+		mmi.multimesh = mm
+		mmi.material_override = b[1]
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.visibility_range_end = b[2]
+		# Kept for tests/debugging: the dummy renderer (headless) does not store instance data.
+		mmi.set_meta(&"instance_colors", colors)
+		add_child(mmi)
+		prop_multimesh_count += 1
+
+
+## A copy of [param mesh] with white vertex colours (cached per source mesh).
+static func _white_mesh(mesh: Mesh) -> Mesh:
+	if _white_meshes.has(mesh):
+		return _white_meshes[mesh]
+	var out: ArrayMesh = ArrayMesh.new()
+	for s: int in mesh.get_surface_count():
+		var arrays: Array = mesh.surface_get_arrays(s)
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var cols: PackedColorArray = PackedColorArray()
+		cols.resize(verts.size())
+		cols.fill(Color.WHITE)
+		arrays[Mesh.ARRAY_COLOR] = cols
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	_white_meshes[mesh] = out
+	return out
+
+
+## NeonBoxes to batch; NeonProps go into [param props]. Nodes in the exclude group
+## are skipped; props below an excluded node too (they may move with it).
+func _find_boxes(root: Node, props: Array[NeonProp] = []) -> Array[NeonBox]:
 	var out: Array[NeonBox] = []
-	var stack: Array[Node] = [root]
+	var stack: Array = [[root, false]]
 	while not stack.is_empty():
-		var n: Node = stack.pop_back()
-		stack.append_array(n.get_children())
-		if n is NeonBox and not n.is_in_group(exclude_group):
+		var item: Array = stack.pop_back()
+		var n: Node = item[0]
+		var excluded: bool = n.is_in_group(exclude_group)
+		var under: bool = item[1] or excluded
+		for c: Node in n.get_children():
+			stack.append([c, under])
+		if n is NeonBox and not excluded:
 			out.append(n)
+		elif n is NeonProp and not under:
+			props.append(n)
 	return out
 
 

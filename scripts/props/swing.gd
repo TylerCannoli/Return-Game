@@ -35,6 +35,7 @@ func _ready() -> void:
 	seat.prop = "swing_seat"
 	seat.line_color = seat_color
 	seat.collide = false
+	seat.add_to_group(&"dynamic")  # it swings: StaticBatcher must not bake it
 	_pivot.add_child(seat)
 	seat_marker = Marker3D.new()
 	seat_marker.position = Vector3(0, -CHAIN_LENGTH + 0.03, 0)
