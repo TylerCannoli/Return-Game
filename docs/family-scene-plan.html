@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Go Family Scene Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Single-theme by choice: matches the game's black neon world. */
+  /* Layout: a story strip of four beats, each a sketch + what happens + how it plays; questions last. */
+  --bg: #07060b;
+  --panel: #100e18;
+  --line: #2a2540;
+  --text: #ece9f7;
+  --muted: #9a94b5;
+  --sun: #ffc861;
+  --display: "Oxanium", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); line-height: 1.5; }
+main { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; display: grid; gap: 26px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: 0.02em; }
+h1 { font-size: clamp(1.7rem, 5vw, 2.5rem); }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); font-family: var(--body); font-weight: 600; }
+p { margin: 0; max-width: 65ch; }
+.lede { color: var(--muted); }
+.status { display: inline-block; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--bg); background: var(--sun); padding: 2px 8px; border-radius: 3px; }
+header { display: grid; gap: 10px; }
+.arc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.arc div { padding: 8px 10px; border-radius: 4px; font-size: 0.8rem; font-weight: 600; }
+@media (max-width: 560px) { .arc { grid-template-columns: 1fr 1fr; } }
+.beat { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 8px; overflow: hidden; display: grid; }
+@media (min-width: 820px) { .beat { grid-template-columns: 380px 1fr; } }
+.beat svg { width: 100%; height: auto; display: block; }
+.beat .body { padding: 16px; display: grid; gap: 10px; align-content: start; }
+.num { font-family: var(--display); color: var(--c); font-size: 0.85rem; letter-spacing: 0.1em; }
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.sw { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--muted); }
+.sw i { width: 16px; height: 16px; border-radius: 3px; display: inline-block; box-shadow: 0 0 8px currentColor; }
+ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+li { max-width: 65ch; }
+.plays { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 6px; }
+.tag { display: inline-block; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid var(--c); color: var(--c); padding: 1px 7px; border-radius: 3px; margin-right: 6px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 10px; }
+.qs { display: grid; gap: 8px; padding-left: 20px; margin: 0; }
+.qs li strong { color: var(--sun); font-weight: 600; }
+footer { color: var(--muted); font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="status">Draft · for review</span>
+    <h1>After the last job: the park, the drive, the crash</h1>
+    <p class="lede">The prologue ends on “THE LAST JOB”. Then we cut to the day that breaks him: a sunny afternoon with his daughter, a drive home, a huge vehicle that comes out of nowhere, and waking up alone. The whole sequence is about warmth being taken away, so the colour goes away with it.</p>
+    <div class="arc" aria-label="Colour arc across the four beats">
+      <div style="background:#ffc86122;color:#ffc861">1 · Warm gold day</div>
+      <div style="background:#7fe3c422;color:#7fe3c4">2 · Golden-hour drive</div>
+      <div style="background:#ff2e3d22;color:#ff6b75">3 · White flash, red</div>
+      <div style="background:#9a94b522;color:#c8c4dc">4 · Drained grey</div>
+    </div>
+  </header>
+
+  <!-- BEAT 1: PARK -->
+  <article class="beat" style="--c:#ffc861">
+    <svg viewBox="0 0 380 220" role="img" aria-label="Sketch: a park under a warm gradient sky with faceted trees, a swing set, a pond and a small girl figure running ahead.">
+      <defs><linearGradient id="day" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2a5e"/><stop offset="0.55" stop-color="#ff9f6b"/><stop offset="1" stop-color="#ffd38a"/></linearGradient></defs>
+      <rect width="380" height="220" fill="url(#day)"/>
+      <circle cx="300" cy="70" r="22" fill="#fff4d6" opacity="0.9"/>
+      <rect y="150" width="380" height="70" fill="#0c0a12"/>
+      <g fill="none" stroke-width="2">
+        <path d="M0 150 H380" stroke="#ffc861"/>
+        <path d="M40 150 V118 M24 120 L40 76 L56 120 Z M30 104 H50" stroke="#7fe3c4"/>
+        <path d="M95 150 V124 M80 126 L95 88 L110 126 Z" stroke="#7fe3c4" opacity="0.8"/>
+        <path d="M330 150 V112 M312 114 L330 66 L348 114 Z M318 98 H342" stroke="#7fe3c4"/>
+        <path d="M150 150 L165 100 L215 100 L230 150 M165 100 H215" stroke="#ffc861"/>
+        <path d="M182 100 V128 M198 100 V128 M178 128 H186 M194 128 H202" stroke="#ffc861" opacity="0.8"/>
+        <ellipse cx="290" cy="178" rx="60" ry="10" stroke="#7fc8ff"/>
+        <path d="M0 196 Q 90 186 190 196 T 380 196" stroke="#ffc861" opacity="0.4"/>
+      </g>
+      <g fill="none" stroke-width="2.2">
+        <circle cx="255" cy="128" r="5" stroke="#ffe680"/><path d="M255 133 V146 M255 138 L248 132 M255 138 L263 130 M255 146 L250 154 M255 146 L261 153" stroke="#ffe680"/>
+        <circle cx="120" cy="116" r="7" stroke="#e8e4ff"/><path d="M120 123 V145 M120 130 L111 140 M120 130 L129 140 M120 145 L114 160 M120 145 L126 160" stroke="#e8e4ff"/>
+      </g>
+    </svg>
+    <div class="body">
+      <span class="num">BEAT 1 · THE PARK</span>
+      <h2>A nice day</h2>
+      <div class="swatches">
+        <span class="sw"><i style="background:#ffc861;color:#ffc861"></i>Sun gold</span>
+        <span class="sw"><i style="background:#ff9f6b;color:#ff9f6b"></i>Peach</span>
+        <span class="sw"><i style="background:#7fe3c4;color:#7fe3c4"></i>Mint trees</span>
+        <span class="sw"><i style="background:#7fc8ff;color:#7fc8ff"></i>Sky blue</span>
+        <span class="sw"><i style="background:#ffe680;color:#ffe680"></i>Daughter: soft yellow</span>
+      </div>
+      <ul>
+        <li>The only scene in the game with a <strong>visible sky</strong>: a warm sunset gradient instead of the black void. That alone says “normal life”.</li>
+        <li>Faceted low-poly trees, a swing set, a pond with glowing ripples, an ice-cream cart, benches, other families as soft silhouettes.</li>
+        <li><strong>His daughter</strong> is a small glass figure in soft yellow, the warmest colour in the game. That colour becomes her motif.</li>
+        <li>No gun. The HUD is hidden except subtitles and small prompts.</li>
+      </ul>
+      <div class="plays">
+        <h3>How it plays</h3>
+        <p><span class="tag">Playable</span>About 2 minutes, walking. She runs ahead and calls you over. Push her on the swing (press E), buy her an ice cream, then walk back to the car together. Short lines of dialogue appear as subtitles.</p>
+      </div>
+    </div>
+  </article>
+
+  <!-- BEAT 2: THE DRIVE -->
+  <article class="beat" style="--c:#7fe3c4">
+    <svg viewBox="0 0 380 220" role="img" aria-label="Sketch: view from the driver's seat, steering wheel and dashboard, road ahead into a golden horizon, rear-view mirror showing the daughter.">
+      <defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1f4a"/><stop offset="0.7" stop-color="#ff9f6b"/><stop offset="1" stop-color="#ffc861"/></linearGradient></defs>
+      <rect width="380" height="220" fill="url(#dusk)"/>
+      <path d="M190 112 L60 220 H320 Z" fill="#0c0a12"/>
+      <g fill="none" stroke-width="2">
+        <path d="M190 112 L60 220 M190 112 L320 220 M190 130 V145 M190 160 V180" stroke="#ffc861"/>
+        <path d="M40 112 V70 L60 60 L70 112 M330 112 V60 L352 72 V112" stroke="#7fe3c4" opacity="0.7"/>
+        <path d="M0 150 Q 190 120 380 150 V220 H0 Z" stroke="#7fe3c4" fill="#07060b"/>
+        <circle cx="120" cy="196" r="40" stroke="#e8e4ff"/><circle cx="120" cy="196" r="10" stroke="#e8e4ff"/>
+        <path d="M80 196 H110 M130 196 H160 M120 206 V236" stroke="#e8e4ff"/>
+        <rect x="160" y="14" width="80" height="26" rx="4" stroke="#e8e4ff"/>
+        <circle cx="208" cy="26" r="4" stroke="#ffe680"/><path d="M208 30 V38" stroke="#ffe680"/>
+        <rect x="250" y="168" width="40" height="14" stroke="#7fe3c4"/><path d="M256 175 H284" stroke="#ffc861" opacity="0.8"/>
+      </g>
+    </svg>
+    <div class="body">
+      <span class="num">BEAT 2 · THE DRIVE HOME</span>
+      <h2>Having a good time</h2>
+      <ul>
+        <li>The car is driven for you; you can look around freely: the steering wheel, the dashboard, the radio, and her face in the rear-view mirror.</li>
+        <li>The road rolls through the edge of the city at golden hour; the neon skyline slowly appears on the horizon.</li>
+        <li>She is singing along with the radio. A few lines of dialogue; the mood is light and funny.</li>
+      </ul>
+      <div class="plays">
+        <h3>How it plays</h3>
+        <p><span class="tag">On rails</span>About 60–90 seconds. Optional: press a key to change the radio station, and she reacts. No danger is shown coming, so the crash lands as a shock.</p>
+      </div>
+    </div>
+  </article>
+
+  <!-- BEAT 3: THE CRASH -->
+  <article class="beat" style="--c:#ff6b75">
+    <svg viewBox="0 0 380 220" role="img" aria-label="Sketch: a huge vehicle grille fills the side window; the view is tilted and cracked; white flash fragments.">
+      <rect width="380" height="220" fill="#0a0306"/>
+      <g transform="rotate(-18 190 110)">
+        <rect x="70" y="30" width="250" height="160" fill="#1a0509" stroke="#ff2e3d" stroke-width="3"/>
+        <path d="M90 60 H300 M90 85 H300 M90 110 H300 M90 135 H300 M90 160 H300" stroke="#ff6b75" stroke-width="2"/>
+        <circle cx="110" cy="48" r="10" fill="#fff4d6"/><circle cx="280" cy="48" r="10" fill="#fff4d6"/>
+      </g>
+      <g stroke="#ffffff" stroke-width="1.6" fill="none" opacity="0.9">
+        <path d="M200 100 L260 20 M200 100 L340 90 M200 100 L300 210 M200 100 L120 200 M200 100 L40 120 M200 100 L150 10"/>
+        <path d="M230 60 L250 90 L290 80 M160 150 L190 140 L210 170"/>
+      </g>
+      <rect width="380" height="220" fill="#ffffff" opacity="0.12"/>
+    </svg>
+    <div class="body">
+      <span class="num">BEAT 3 · THE CRASH</span>
+      <h2>Out of nowhere</h2>
+      <ul>
+        <li>At an intersection, a <strong>huge armoured vehicle</strong> hits the passenger side. Its headlights flare white in the side window for a split second before impact.</li>
+        <li><strong>His cyberware reacts on its own:</strong> Surge kicks in by reflex. Time crawls, glass hangs in the air, he sees her reaching for him, and he still cannot stop it. This is the first time Surge feels like a curse instead of a weapon.</li>
+        <li>The car rolls. The camera tumbles with it. <strong>His head hits three times</strong>: each hit is a white flash, a crack across the screen, the sound cutting out, and the colour draining a step.</li>
+        <li>After the third, black. Silence, then a ringing in the ears.</li>
+      </ul>
+      <div class="plays">
+        <h3>How it plays</h3>
+        <p><span class="tag">Cinematic</span>About 10 seconds, scripted. You keep the mouse look during the slow-motion moment, so you can turn your head to her, but you can't do anything.</p>
+      </div>
+    </div>
+  </article>
+
+  <!-- BEAT 4: WAKE -->
+  <article class="beat" style="--c:#c8c4dc">
+    <svg viewBox="0 0 380 220" role="img" aria-label="Sketch: upside-down car interior seen from the driver's seat, an empty child seat in the back with a cut belt, grey desaturated lines.">
+      <rect width="380" height="220" fill="#08080b"/>
+      <g fill="none" stroke-width="2" stroke="#8d8aa0">
+        <path d="M0 60 Q 190 90 380 60" />
+        <path d="M30 220 L80 120 H300 L350 220" />
+        <rect x="140" y="130" width="100" height="70" />
+        <path d="M150 140 L230 190" stroke="#c8c4dc"/>
+        <path d="M228 150 L246 166" stroke="#ffe680" stroke-width="2.4"/>
+        <path d="M150 140 L170 120 M240 140 L260 110" stroke="#8d8aa0" opacity="0.6"/>
+      </g>
+      <g stroke="#ffffff" stroke-width="1.2" opacity="0.5" fill="none"><path d="M60 30 L120 70 L90 110 M300 20 L270 60 L320 90"/></g>
+      <rect width="380" height="220" fill="#000" opacity="0.25"/>
+    </svg>
+    <div class="body">
+      <span class="num">BEAT 4 · WAKING UP</span>
+      <h2>She's gone</h2>
+      <ul>
+        <li>Fade up into a blurry, grey world. The car is upside down. Ringing ears, a heartbeat, vision swimming in and out.</li>
+        <li>You turn your head: <strong>the back seat is empty</strong>. Her belt has been cut. The only colour left on screen is a small soft-yellow thread of it.</li>
+        <li>Crawl out through the broken window. The huge vehicle is gone; tyre marks, debris, sirens far off.</li>
+        <li>You stand up, staggering. Calling her name. Objective: <strong>Find her</strong>. Cut to title.</li>
+      </ul>
+      <div class="plays">
+        <h3>How it plays</h3>
+        <p><span class="tag">Playable</span>About 1–2 minutes. Slow, stumbling movement with blurry vision that clears over time. No combat. It ends on the game's title card, then the district opens up.</p>
+      </div>
+    </div>
+  </article>
+
+  <section class="panel">
+    <h3>New things this needs</h3>
+    <ul>
+      <li><strong>Daylight look:</strong> a gradient sky (this scene only) and warm-palette faceted trees and props.</li>
+      <li><strong>The daughter:</strong> a child-scale glass figure that follows you, runs ahead and plays idle animations; swing physics.</li>
+      <li><strong>Story tools</strong> reused by every later cutscene: subtitles, “press E” prompts, a camera that follows a scripted path, fades.</li>
+      <li><strong>Car:</strong> an interior model, the on-rails drive, the armoured vehicle, the rollover camera.</li>
+      <li><strong>Crash effects:</strong> screen cracks, white flashes, blur, colour drain, muffled audio, ringing.</li>
+      <li><strong>Sounds:</strong> birds and wind, the car, the radio, the impact, glass, ringing in the ears.</li>
+    </ul>
+    <p>Estimated build time: about 1½ days. The story tools carry over to the rest of the game.</p>
+  </section>
+
+  <section class="panel">
+    <h3>Decide before I build</h3>
+    <ol class="qs">
+      <li><strong>Names and age:</strong> what are his name and his daughter's name, and how old is she? (Assumption until then: around 7.)</li>
+      <li><strong>Who took her?</strong> Should the player glimpse anything: figures in the headlights, a logo on the armoured vehicle, a voice? This sets up the rest of the story.</li>
+      <li><strong>How long after the last job?</strong> Straight after, or “three months later”?</li>
+      <li><strong>Playable or cinematic:</strong> is the mix above right (playable park, on-rails drive, cinematic crash, playable wake-up)?</li>
+      <li><strong>Surge at the crash:</strong> keep the reflex slow-motion moment, or keep Surge out of this scene?</li>
+    </ol>
+  </section>
+
+  <footer>Source: <code>docs/family-scene-plan.html</code> in the project.</footer>
+</main>
+</body>
+</html>

@@ -24,3 +24,4 @@ Locked decisions. Changing one requires an explicit, dated entry below.
 ## 2026-11-02 — Story opening
 14. **Player:** a highly trained assassin with powerful cyberware (Surge is cyberware).
 15. **Prologue mission "The Last Job":** fight through a multi-room government complex and kill the target behind his desk; his last mission. Then cut to him and his family, where an event kickstarts the game. The prologue is the first playable mission (spec 09).
+16. **Inciting incident (from the user):** after the last job, he and his daughter enjoy a day at the park, then drive off having a good time. A huge vehicle hits them and the car rolls; he takes several blows to the head and blacks out. When he wakes, his daughter is gone. Visual and gameplay plan for review: `docs/family-scene-plan.html`.
