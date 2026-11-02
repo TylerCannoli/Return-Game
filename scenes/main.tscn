@@ -3,6 +3,7 @@
 [ext_resource type="Environment" path="res://scenes/world/neon_environment.tres" id="1_env"]
 [ext_resource type="PackedScene" path="res://scenes/world/test_room.tscn" id="2_room"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
 
 [node name="Main" type="Node3D"]
 
@@ -13,3 +14,5 @@ environment = ExtResource("1_env")
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10)
+
+[node name="Hud" parent="." instance=ExtResource("4_hud")]

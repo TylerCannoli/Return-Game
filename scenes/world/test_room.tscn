@@ -2,6 +2,8 @@
 
 [ext_resource type="PackedScene" path="res://scenes/world/neon_box.tscn" id="1_box"]
 [ext_resource type="Shader" path="res://shaders/neon_floor.gdshader" id="2_floor"]
+[ext_resource type="PackedScene" path="res://scenes/world/spinner.tscn" id="3_spinner"]
+[ext_resource type="PackedScene" path="res://scenes/world/bolt_emitter.tscn" id="4_emitter"]
 
 [sub_resource type="ShaderMaterial" id="Mat_floor"]
 shader = ExtResource("2_floor")
@@ -202,3 +204,35 @@ size = Vector3(0.02, 3, 0.02)
 line_color = Color(0.8, 0.2, 1, 1)
 collide = false
 line_thickness = 0.01
+
+[node name="Showcase" type="Node3D" parent="."]
+
+[node name="Spinner1" parent="Showcase" instance=ExtResource("3_spinner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 2.6, 3)
+
+[node name="Cube" parent="Showcase/Spinner1" instance=ExtResource("1_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+size = Vector3(0.6, 0.6, 0.6)
+line_color = Color(1, 0.15, 0.85, 1)
+collide = false
+
+[node name="Spinner2" parent="Showcase" instance=ExtResource("3_spinner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 3, -2.5)
+
+[node name="Cube" parent="Showcase/Spinner2" instance=ExtResource("1_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+size = Vector3(0.5, 0.5, 0.5)
+line_color = Color(0.1, 0.8, 1, 1)
+collide = false
+
+[node name="Spinner3" parent="Showcase" instance=ExtResource("3_spinner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 3.4, -10)
+
+[node name="Cube" parent="Showcase/Spinner3" instance=ExtResource("1_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.35, 0)
+size = Vector3(0.7, 0.7, 0.7)
+line_color = Color(0.8, 0.2, 1, 1)
+collide = false
+
+[node name="BoltEmitter" parent="Showcase" instance=ExtResource("4_emitter")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -4.5)

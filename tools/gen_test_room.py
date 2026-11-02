@@ -57,6 +57,17 @@ BOXES = [
 ]
 
 
+# Floating spinning cubes (Surge showcase): name, centre position, cube size, colour
+SPINNERS = [
+    ("Spinner1", (-1.5, 2.6, 3.0), 0.6, MAGENTA),
+    ("Spinner2", (1.8, 3.0, -2.5), 0.5, CYAN),
+    ("Spinner3", (-0.5, 3.4, -10.0), 0.7, PURPLE),
+]
+
+# Bolt emitter just past the crouch overhang, firing toward the player start (+Z).
+EMITTER_POS = (0.0, 0.0, -4.5)
+
+
 def fmt(v):
     return ", ".join(f"{x:g}" for x in v)
 
@@ -67,6 +78,8 @@ def main() -> None:
         "",
         '[ext_resource type="PackedScene" path="res://scenes/world/neon_box.tscn" id="1_box"]',
         '[ext_resource type="Shader" path="res://shaders/neon_floor.gdshader" id="2_floor"]',
+        '[ext_resource type="PackedScene" path="res://scenes/world/spinner.tscn" id="3_spinner"]',
+        '[ext_resource type="PackedScene" path="res://scenes/world/bolt_emitter.tscn" id="4_emitter"]',
         "",
         '[sub_resource type="ShaderMaterial" id="Mat_floor"]',
         'shader = ExtResource("2_floor")',
@@ -102,6 +115,21 @@ def main() -> None:
         for k, v in extra.items():
             out.append(f"{k} = {str(v).lower() if isinstance(v, bool) else v}")
         out.append("")
+    out.append('[node name="Showcase" type="Node3D" parent="."]')
+    out.append("")
+    for name, pos, size, col in SPINNERS:
+        out.append(f'[node name="{name}" parent="Showcase" instance=ExtResource("3_spinner")]')
+        out.append(f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {fmt(pos)})")
+        out.append("")
+        out.append(f'[node name="Cube" parent="Showcase/{name}" instance=ExtResource("1_box")]')
+        out.append(f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, {-size / 2:g}, 0)")
+        out.append(f"size = Vector3({size:g}, {size:g}, {size:g})")
+        out.append(f"line_color = Color({fmt(col)}, 1)")
+        out.append("collide = false")
+        out.append("")
+    out.append('[node name="BoltEmitter" parent="Showcase" instance=ExtResource("4_emitter")]')
+    out.append(f"transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, {fmt(EMITTER_POS)})")
+    out.append("")
     Path("scenes/world/test_room.tscn").write_text("\n".join(out))
     print(f"wrote {len(BOXES)} blocks")
 

@@ -19,7 +19,7 @@ A first-person cyberpunk game built in **Godot 4.7** (GDScript, Forward+ rendere
 - **Player view:** a first-person viewmodel gun drawn as **white/lavender edge lines** over dark faces; a white starburst muzzle flash; ejected shell casings glow white.
 - **Enemies:** glowing low-poly humanoid silhouettes that shatter into shards on death. **They don't have to be red.** Their colour can vary (by enemy type, faction or area). Red, as in `art-target.png`, is just one option. Whatever the colour, the body is lit all the way through and the edges are brighter, while world geometry has dark faces and glowing edges only, so enemies stay readable against any area palette.
 - **Combat VFX:** bright tracer streaks; shard bursts in the enemy's colour on impact and death.
-- **Signature mechanic: Surge.** A Dead Eye-style time-dilation ability on a meter. Pure time dilation, with no target marking. Hold to slow the world to ~0.1x while the player moves at **1.25× normal speed** (real time). It drains over ~4 s, and kills refill it. Built in W2.
+- **Signature mechanic: Surge.** A Dead Eye-style time-dilation ability on a meter. Pure time dilation, with no target marking. Hold to slow the world to ~0.1x while the player moves at **1.25× normal speed** (real time). It drains over ~4 s, and kills refill it. Prototype built 2026-11-02 (Q to hold, K debug refill).
 - **Structure:** one open district (~150×150 m), story missions, real-time gunplay.
 
 Locked decisions live in `DECISIONS.md`. The schedule is in `docs/specs/00-roadmap.md`.
@@ -62,18 +62,20 @@ Headless runs can't render. To get a real screenshot, use the Windows build (it 
   --path 'C:\Users\FreeGeek\Documents\first-go' --resolution 1920x1080 \
   -s res://tools/capture_screenshot.gd -- 'C:\Users\FreeGeek\AppData\Local\Temp\firstgo_capture.png' 60
 ```
-Then read `/mnt/c/Users/FreeGeek/AppData/Local/Temp/firstgo_capture.png`. It briefly opens a window on the user's desktop.
+Add `surge` after the frame count to capture with Surge held. Then read `/mnt/c/Users/FreeGeek/AppData/Local/Temp/firstgo_capture.png`. It briefly opens a window on the user's desktop.
 
 ### Building blocks
 - `NeonBox` (`scenes/world/neon_box.tscn`) is for blockout geometry. The origin is at the base centre. Set `size`, `line_color`, `panel_lines` (walls) and `solid_glow` (lights/signs).
+- `Surge` autoload: `Surge.blend` (0..1) for effects, `Surge.add_kill()` to refill, `Surge.player_time_scale()` for anything that must ignore the slow-down (see `docs/specs/03-surge.md`). World objects need nothing special: they slow down automatically through `Engine.time_scale`.
 - For any other mesh, get its glowing edges from `EdgeLineBuilder.build_for_mesh(mesh, thickness)` with `assets/materials/neon_line.tres`, and set the `line_color` instance shader parameter.
 
 For the editor, use the Windows build (`Godot_v4.7.2-stable_win64.exe`) and open `Documents\first-go\project.godot`.
 
-## Tests (once gdUnit4 is in `addons/gdUnit4`)
+## Tests (gdUnit4 v6.2.3 in `addons/gdUnit4`)
 ```bash
-godot --headless --path . -s res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests --ignoreHeadlessMode -c
+godot --headless --path . -s -d --remote-debug tcp://127.0.0.1:0 res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests --ignoreHeadlessMode -c
 ```
+Look for `Overall Summary: N test cases | 0 errors | 0 failures`. Reports go to `reports/` (gitignored). The `--remote-debug` flag stops Godot from dropping into an interactive debugger prompt on parse errors.
 Suites go in `tests/`, named `test_<system>.gd`, and extend `GdUnitTestSuite`. Pure logic (meter drain/refill, damage maths) must have unit tests. Feel is verified by hand in the editor.
 
 ## Process rules

@@ -39,6 +39,8 @@ var _jump_buffer_timer: float = 0.0
 var _is_crouching: bool = false
 var _is_sprinting: bool = false
 var _height: float = 1.8
+## Velocity in player time (m per player-second). Engine `velocity` is derived from it.
+var _velocity_p: Vector3 = Vector3.ZERO
 
 @onready var _head: Node3D = %Head
 @onready var _camera: Camera3D = %Camera
@@ -70,43 +72,51 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	# Run on the player's own clock so Surge slows the world but not us.
+	# See docs/specs/03-surge.md, "How the player escapes the slow-down".
+	var time_factor: float = Surge.player_time_scale()
+	var pdt: float = delta * time_factor
 	var on_floor: bool = is_on_floor()
 	var input: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 
-	_update_crouch(delta)
+	_update_crouch(pdt)
 	_is_sprinting = Input.is_action_pressed("sprint") and not _is_crouching and input.y < -0.1
 
 	# Gravity.
 	if not on_floor:
-		velocity.y -= _gravity * delta
+		_velocity_p.y -= _gravity * pdt
 
 	# Horizontal movement.
 	var wish_dir: Vector3 = transform.basis * Vector3(input.x, 0.0, input.y)
 	var target: Vector3 = wish_dir * _current_speed()
-	var horizontal: Vector3 = Vector3(velocity.x, 0.0, velocity.z)
+	var horizontal: Vector3 = Vector3(_velocity_p.x, 0.0, _velocity_p.z)
 	if on_floor:
 		var rate: float = ground_accel if input != Vector2.ZERO else ground_decel
-		horizontal = horizontal.move_toward(target, rate * delta)
+		horizontal = horizontal.move_toward(target, rate * pdt)
 	elif input != Vector2.ZERO:
-		horizontal = horizontal.move_toward(target, air_accel * delta)
-	velocity.x = horizontal.x
-	velocity.z = horizontal.z
+		horizontal = horizontal.move_toward(target, air_accel * pdt)
+	_velocity_p.x = horizontal.x
+	_velocity_p.z = horizontal.z
 
 	# Jump: coyote time + input buffer + variable height.
-	_coyote_timer = coyote_time if on_floor else maxf(_coyote_timer - delta, 0.0)
+	_coyote_timer = coyote_time if on_floor else maxf(_coyote_timer - pdt, 0.0)
 	if Input.is_action_just_pressed("jump"):
 		_jump_buffer_timer = jump_buffer_time
 	else:
-		_jump_buffer_timer = maxf(_jump_buffer_timer - delta, 0.0)
+		_jump_buffer_timer = maxf(_jump_buffer_timer - pdt, 0.0)
 	if _jump_buffer_timer > 0.0 and _coyote_timer > 0.0 and not _is_crouching:
-		velocity.y = jump_velocity
+		_velocity_p.y = jump_velocity
 		_jump_buffer_timer = 0.0
 		_coyote_timer = 0.0
-	if Input.is_action_just_released("jump") and velocity.y > 0.0:
-		velocity.y *= jump_cut_factor
+	if Input.is_action_just_released("jump") and _velocity_p.y > 0.0:
+		_velocity_p.y *= jump_cut_factor
 
+	# Convert player-time velocity to engine velocity for the scaled step, then back.
+	velocity = _velocity_p * time_factor
 	move_and_slide()
-	_update_fov(delta)
+	_velocity_p = velocity / time_factor
+
+	_update_fov(delta / maxf(Engine.time_scale, 0.001))
 
 
 func _current_speed() -> float:
@@ -143,7 +153,7 @@ func _apply_height() -> void:
 	_head.position.y = _height - eye_below_top
 
 
-func _update_fov(delta: float) -> void:
-	var moving_fast: bool = _is_sprinting and Vector2(velocity.x, velocity.z).length() > walk_speed
+func _update_fov(real_delta: float) -> void:
+	var moving_fast: bool = _is_sprinting and Vector2(_velocity_p.x, _velocity_p.z).length() > walk_speed
 	var target_fov: float = base_fov + (sprint_fov_bonus if moving_fast else 0.0)
-	_camera.fov = lerpf(_camera.fov, target_fov, 1.0 - exp(-fov_lerp_speed * delta))
+	_camera.fov = lerpf(_camera.fov, target_fov, 1.0 - exp(-fov_lerp_speed * real_delta))
