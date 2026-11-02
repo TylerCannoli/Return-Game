@@ -17,8 +17,8 @@ A first-person cyberpunk game built in **Godot 4.7** (GDScript, Forward+ rendere
   - Distance haze fades far geometry into dark violet/blue.
   - Readable signage is itself neon line-art (katakana sign, "ZENITH HOTEL" logo). Glass shows the city through it.
 - **Player view:** a first-person viewmodel gun drawn as **white/lavender edge lines** over dark faces; a white starburst muzzle flash; ejected shell casings glow white.
-- **Enemies:** red low-poly humanoids. The edges are bright red-orange lines and the faces are deep translucent red, so enemies read as solid red silhouettes from range and the edge detail shows up close. They shatter into red shards on death. What separates them from the world is the **filled body**: world geometry has dark faces and glowing edges only, while enemies are lit all the way through. That way they stay readable even in areas that use red.
-- **Combat VFX:** bright tracer streaks; red shard bursts on impact and death.
+- **Enemies:** glowing low-poly humanoid silhouettes that shatter into shards on death. **They don't have to be red.** Their colour can vary (by enemy type, faction or area). Red, as in `art-target.png`, is just one option. Whatever the colour, the body is lit all the way through and the edges are brighter, while world geometry has dark faces and glowing edges only, so enemies stay readable against any area palette.
+- **Combat VFX:** bright tracer streaks; shard bursts in the enemy's colour on impact and death.
 - **Signature mechanic: Surge.** A Dead Eye-style time-dilation ability on a meter. Hold to slow the world to ~0.1x while the player keeps moving at close to full speed. It drains over ~4 s, and kills refill it.
 - **Structure:** one open district (~150×150 m), story missions, real-time gunplay.
 
