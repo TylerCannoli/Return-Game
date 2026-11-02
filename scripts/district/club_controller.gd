@@ -37,8 +37,10 @@ func _ready() -> void:
 	_music.max_distance = 70.0
 	add_child(_music)
 	_music.position = Vector3(0, 3, -6)
-	_music.tree_exiting.connect(_music.stop)
-	_music.play()
+	# No audible output in headless runs; playing there only leaves the engine
+	# holding the playback at quit (a shutdown-only leak warning).
+	if DisplayServer.get_name() != "headless":
+		_music.play()
 
 
 func _process(delta: float) -> void:

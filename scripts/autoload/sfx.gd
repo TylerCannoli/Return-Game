@@ -15,6 +15,9 @@ var _pool: Array[AudioStreamPlayer] = []
 var _pool_next: int = 0
 var _lowpass: AudioEffectLowPassFilter
 var _active_3d: Array[AudioStreamPlayer3D] = []
+## Headless runs (tests, validation) have no audible output: skip playback so
+## the engine isn't left holding playbacks at quit.
+var _headless: bool = DisplayServer.get_name() == "headless"
 
 
 func _ready() -> void:
@@ -59,7 +62,7 @@ func _process(_delta: float) -> void:
 
 ## Non-positional sound on the Player bus (unaffected by Surge).
 func play(sound: String, volume_db: float = 0.0, pitch_variation: float = 0.05) -> void:
-	if not _streams.has(sound):
+	if not _streams.has(sound) or _headless:
 		return
 	var p: AudioStreamPlayer = _pool[_pool_next]
 	_pool_next = (_pool_next + 1) % POOL_SIZE
@@ -71,7 +74,7 @@ func play(sound: String, volume_db: float = 0.0, pitch_variation: float = 0.05) 
 
 ## Positional sound on the World bus (slowed + muffled by Surge).
 func play_at(sound: String, position: Vector3, volume_db: float = 0.0, pitch_variation: float = 0.08) -> void:
-	if not _streams.has(sound):
+	if not _streams.has(sound) or _headless:
 		return
 	# Parented to this autoload (not the scene) so playing sounds are stopped
 	# cleanly on quit/reload instead of being freed mid-playback.
