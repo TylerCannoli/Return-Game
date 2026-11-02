@@ -51,12 +51,17 @@ static func collect_triangles(visual_root: Node3D) -> PackedVector3Array:
 
 func _build(visual_root: Node3D, color: Color, hit_point: Vector3, hit_dir: Vector3) -> void:
 	var tris: PackedVector3Array = collect_triangles(visual_root)
-	for i: int in range(0, tris.size() - 2, 3):
+	# Dense (smooth) meshes: sample triangles evenly across the whole body and
+	# enlarge each shard so the burst still covers the full silhouette.
+	var tri_count: int = tris.size() / 3
+	var stride: int = maxi(1, ceili(float(tri_count) / MAX_SHARDS))
+	var grow: float = sqrt(float(stride)) * (1.3 if stride > 1 else 1.0)
+	for i: int in range(0, tris.size() - 2, 3 * stride):
 		if _basis.size() >= MAX_SHARDS:
 			break
 		var a: Vector3 = tris[i]
-		var e1: Vector3 = tris[i + 1] - a
-		var e2: Vector3 = tris[i + 2] - a
+		var e1: Vector3 = (tris[i + 1] - a) * grow
+		var e2: Vector3 = (tris[i + 2] - a) * grow
 		var cross: Vector3 = e1.cross(e2)
 		if cross.length() * 0.5 < MIN_AREA:
 			continue

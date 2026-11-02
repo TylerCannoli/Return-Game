@@ -7,6 +7,9 @@ extends RefCounted
 
 const BODY_MATERIAL: Material = preload("res://assets/materials/neon_enemy.tres")
 const MODEL_PATH: String = "res://assets/models/characters/body.glb"
+## Smooth stylised body (simple glossy forms, faceless egg head, neon seam rings).
+const SMOOTH_PATH: String = "res://assets/models/characters/smooth.glb"
+const SMOOTH_MATERIAL: Material = preload("res://assets/materials/neon_smooth.tres")
 ## Blender part name -> pivot (tools/blender/build_character.py).
 const PART_PIVOTS: Dictionary = {
 	"Pelvis": "Pelvis", "Chest": "Chest", "Head": "Head", "ArmL": "ShoulderL", "ArmR": "ShoulderR",
@@ -39,12 +42,13 @@ const PARTS: Array = [
 ]
 
 static var _cache: Dictionary = {}  # key -> [face_mesh, line_mesh]
-static var _model_parts: Array = []  # [name, pivot, kind ("body"/"gear"/"glow"), face_mesh, line_mesh]
+static var _models: Dictionary = {}  # path -> Array of [name, pivot, kind ("body"/"gear"/"glow"), face_mesh, line_mesh]
 
 
 ## [param gear] adds the guard kit (vest, pads, belt, helmet + visor) when the
 ## Blender model is available.
-static func build(parent: Node3D, color: Color, body_material: Material = BODY_MATERIAL, gear: bool = false) -> Dictionary:
+static func build(parent: Node3D, color: Color, body_material: Material = BODY_MATERIAL, gear: bool = false,
+		model: String = MODEL_PATH) -> Dictionary:
 	var pivots: Dictionary = {}
 	var visual: Node3D = Node3D.new()
 	visual.name = "Visual"
@@ -57,8 +61,8 @@ static func build(parent: Node3D, color: Color, body_material: Material = BODY_M
 		var into: Node3D = visual if p[1] == "" else pivots[p[1]]
 		into.add_child(n)
 		pivots[p[0]] = n
-	if _load_model():
-		for part: Array in _model_parts:
+	if _load_model(model):
+		for part: Array in _models[model]:
 			var kind: String = part[2]
 			if kind != "body" and not gear:
 				continue
@@ -103,13 +107,15 @@ static func pose_stand(pivots: Dictionary) -> void:
 		(pivots[n] as Node3D).rotation.x = 0.0
 
 
-## Loads and caches the Blender body parts once. False if the model is missing.
-static func _load_model() -> bool:
-	if not _model_parts.is_empty():
-		return true
-	if not ResourceLoader.exists(MODEL_PATH):
+## Loads and caches a Blender body's parts once. False if the model is missing.
+static func _load_model(path: String) -> bool:
+	if _models.has(path):
+		return not (_models[path] as Array).is_empty()
+	if not ResourceLoader.exists(path):
 		return false
-	var src: Node = (load(MODEL_PATH) as PackedScene).instantiate()
+	var smooth: bool = path == SMOOTH_PATH
+	var parts: Array = []
+	var src: Node = (load(path) as PackedScene).instantiate()
 	for n: Node in src.find_children("*", "MeshInstance3D", true, false):
 		var mi: MeshInstance3D = n
 		var nm: String = String(mi.name)
@@ -120,10 +126,14 @@ static func _load_model() -> bool:
 			pivot = nm.split("_")[1]
 		if pivot == "":
 			continue
-		var face: Mesh = NeonParts.flatten(mi.mesh)
-		_model_parts.append([nm, pivot, kind, face, EdgeLineBuilder.build_for_mesh(face, 0.01, 30.0)])
+		# Smooth bodies keep their normals (glossy rim light) and only get lines at
+		# hard seams; faceted bodies are flattened and traced at 30 degrees.
+		var face: Mesh = mi.mesh if smooth else NeonParts.flatten(mi.mesh)
+		var lines: Mesh = EdgeLineBuilder.build_for_mesh(face, 0.006 if smooth else 0.01, 70.0 if smooth else 30.0)
+		parts.append([nm, pivot, kind, face, lines])
 	src.free()
-	return not _model_parts.is_empty()
+	_models[path] = parts
+	return not parts.is_empty()
 
 
 static func _meshes(key: String) -> Array:
