@@ -1,6 +1,6 @@
-# 08 — District (W3): DRAFT for review
+# 08 — District (W3)
 
-> **Status: draft proposal written overnight; needs the user's decisions.** Nothing here is locked; it's a starting point to react to.
+> **Status: approved by the user 2026-11-02** ("You have permission to start"). Visual plan: `docs/district-plan.html`.
 
 ## Frame (locked)
 One open district, ~150 × 150 m, split into areas with distinct neon palettes (DECISIONS #3, #5). Built from `NeonBox` blockout plus Blender props later.
@@ -30,8 +30,27 @@ A `BeatClock` autoload (BPM-driven) for the dance-floor tile shader, speaker pul
 - Visibility ranges past ~70 m (the fog already hides them), plus occlusion culling for buildings.
 - One navmesh for the whole district, baked once and saved as a resource.
 
-## Questions for the user
+## Open questions (defaults applied until the user says otherwise)
 1. Keep all seven areas, or cut, rename or swap any?
-2. Where does the story start and end? (Proposed: Alley → Plaza finale → Docks escape.)
+2. Story flow: Alley start → Plaza finale → Docks escape (default).
 3. Nightclub: is "PRISM" the right name and vibe (mid-game infiltration)?
 4. Landmarks to add or change?
+
+## Build plan
+1. `tools/gen_district.py` generates `scenes/district/district.tscn`: block layout, per-area floors, a perimeter ring, every area's blockout, and invisible boundary walls. `scenes/main.tscn` loads the district; the old test room stays as `scenes/test_room_main.tscn`.
+2. A `StaticBatcher` for the whole district; moving and colour-cycling props go in group `dynamic`.
+3. One encounter per area (`Encounter`: a trigger volume that starts a `WaveSpawner`), with that area's enemy colour.
+4. Nightclub tech: `WorldClock` (world-time shader global) + `BeatClock`, dance-floor tile shader, lasers, strobe, haze, a club music loop.
+
+## Coordinates (metres; north = −Z)
+| Block | X | Z |
+|---|---|---|
+| Rail Yard | −72 … −30 | −72 … −30 |
+| Zenith Hotel | −21 … 21 | −72 … −30 |
+| Nightclub | 30 … 72 | −72 … −30 |
+| Alley | −72 … −30 | −21 … 21 |
+| Plaza | −21 … 21 | −21 … 21 |
+| Night Market | 30 … 72 | −21 … 21 |
+| Docks (quay) | −72 … 72 | 30 … 58 |
+| Canal (water) | −75 … 75 | 58 … 75 |
+Streets are 9 m wide, at x ∈ [−30, −21] and [21, 30], and z ∈ [−30, −21] and [21, 30]. The player starts in the Alley at (−51, 0, 10), facing north.

@@ -16,3 +16,7 @@ Locked decisions. Changing one requires an explicit, dated entry below.
 9. **Edge lines are generated geometry** (`EdgeLineBuilder` feature-edge prisms), not a screen-space post-process, so they bloom and reflect.
 10. **Moveset:** walk, sprint, jump, crouch. No slide or dash for now.
 11. **Asset pipeline:** architecture and blockout are built in Godot (`NeonBox`); characters, the gun and props are made in Blender (scripted), exported as glTF; Mixamo for humanoid animation.
+
+## 2026-11-02 — District approved
+12. **District layout and areas** per `docs/district-plan.html` / `docs/specs/08-district.md`: Rail Yard, Zenith Hotel, Nightclub "PRISM" (north); Alley, Plaza, Night Market (middle); Docks & Canal (south). Each has its own palette and a contrasting enemy colour.
+13. **Story flow default:** start in the Alley → finale in the Plaza → escape by the Docks.
