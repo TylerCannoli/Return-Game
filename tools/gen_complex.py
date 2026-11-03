@@ -20,6 +20,8 @@ DOOR_SCRIPT = S.ext_res("Script", "res://scripts/world/door.gd")
 DIRECTOR = S.ext_res("Script", "res://scripts/missions/mission_director.gd")
 STEP = S.ext_res("Script", "res://scripts/missions/mission_step.gd")
 TARGET = S.ext_res("PackedScene", "res://scenes/enemies/target.tscn")
+ELEVATOR = S.ext_res("Script", "res://scripts/world/elevator.gd")
+ALT_FOG = S.ext_res("Script", "res://scripts/world/altitude_fog.gd")
 
 WHITE = hexc("e6f2ff")
 ICE = hexc("73d9ff")
@@ -29,6 +31,7 @@ GOLD = hexc("ffd98c")
 ENEMY_SEC = hexc("ff7319")
 ENEMY_ELITE = hexc("ffcc40")
 GOV = [WHITE, ICE, STEEL]
+TOP = 60.0  # executive level floor height (spec 09)
 
 S.node("Complex", "Node3D", parent=None, groups=["navigation_source"])
 group("Floors")
@@ -38,25 +41,87 @@ group("Doors")
 group("Waypoints")
 group("Checkpoints")
 
-# Ground + exterior.
-collider("Ground", "Ground", (-20, -0.5, -30), (140, 1, 240))
-floor_plane("Plaza", -80, 40, -140, 85, STEEL, ICE, y=0.0, energy=0.25, cell=4.0)
+# Ground + exterior. The skyline ring is wide and kept under the executive level (60 m), so
+# the top floor looks down across the rooftops; a taller far ring stands on the horizon.
+collider("Ground", "Ground", (-20, -0.5, -35), (170, 1, 270))
+floor_plane("Plaza", -100, 60, -165, 95, STEEL, ICE, y=0.0, energy=0.25, cell=4.0)
+floor_plane("City", -210, 160, -300, 230, hexc("9933ff"), hexc("1accff"), y=-0.06, energy=0.18, cell=10.0)
 group("Skyline")
-ring("Skyline", -82, 42, -142, 87, [hexc("ff26d9"), hexc("9933ff"), hexc("1accff")], (30, 60), depth=12, seg=(14, 24),
+NEON = [hexc("ff26d9"), hexc("1accff"), hexc("9933ff"), hexc("ffd98c"), hexc("ff6fb5")]
+
+
+def buildings_since(start, parent="Skyline"):
+    """(pos, size) of the Bldg nodes written to `parent` since S.nodes[start] (ring() output)."""
+    out = []
+    for n in S.nodes[start:]:
+        head = n.split("\n", 1)[0]
+        if 'name="Bldg' not in head or f'parent="{parent}"' not in head:
+            continue
+        vals = dict(line.split(" = ", 1) for line in n.split("\n")[1:] if " = " in line)
+        t = [float(v) for v in vals["transform"][len("Transform3D("):-1].split(",")]
+        sz = [float(v) for v in vals["size"][len("Vector3("):-1].split(",")]
+        out.append(((t[9], t[10], t[11]), tuple(sz)))
+    return out
+
+
+mark = len(S.nodes)
+ring("Skyline", -100, 60, -165, 95, [hexc("ff26d9"), hexc("9933ff"), hexc("1accff")], (22, 52), depth=12, seg=(14, 24),
      style="tower", faces="in", ends=False, accent=hexc("ff6fb5"), lit=0.3)
+# Rooftop neon on the inner ring: a glowing edge on every roof, signs on some, read from above
+# (the executive level looks down on these roofs).
+for (x, _, z), (sx, sy, sz) in buildings_since(mark):
+    c = rng.choice(NEON)
+    for dx, dz, ex, ez in ((0, sz / 2, sx, 0.1), (0, -sz / 2, sx, 0.1), (sx / 2, 0, 0.1, sz), (-sx / 2, 0, 0.1, sz)):
+        box("Skyline", "RoofEdge", (x + dx, sy, z + dz), (ex, 0.1, ez), c, glow=True, collide=False)
+    if rng.random() < 0.45:
+        w = (sx if sx > sz else sz) * rng.uniform(0.35, 0.6)
+        size = (w, rng.uniform(1.6, 3.0), 0.15) if sx > sz else (0.15, rng.uniform(1.6, 3.0), w)
+        box("Skyline", "RoofSign", (x, sy + 0.4, z), size, rng.choice(NEON), glow=True, collide=False)
+        box("Skyline", "RoofSignLeg", (x, sy, z), (0.2, 0.4, 0.2), STEEL, collide=False)
+# Far skyline: tall towers on the horizon with lit window bands facing the complex and red
+# beacons on top (plain batched boxes: the building kit stops drawing past 100 m).
+cx, cz = -20.0, -35.0
+for side, (a0, a1), fixed in (("n", (-200, 150), -290), ("s", (-200, 150), 220), ("w", (-268, 198), -200),
+                              ("e", (-268, 198), 150)):
+    p = a0
+    while p < a1 - 8:
+        w = min(rng.uniform(18, 34), a1 - p)
+        d = rng.uniform(16, 26)
+        h = rng.uniform(70, 170)
+        mid = p + w / 2
+        if side in "ns":
+            pos = (mid, 0, fixed + (d / 2 if side == "n" else -d / 2))
+            size = (w - 2.0, h, d)
+        else:
+            pos = (fixed + (d / 2 if side == "w" else -d / 2), 0, mid)
+            size = (d, h, w - 2.0)
+        t = (mid - a0) / (a1 - a0)
+        box("Skyline", "Tower", pos, size, gradient([hexc("1accff"), hexc("9933ff"), hexc("ff26d9")], t), panel=0.25)
+        # The face toward the complex: lit bands.
+        face_off = {"n": (0, 0, d / 2 + 0.1), "s": (0, 0, -d / 2 - 0.1), "w": (d / 2 + 0.1, 0, 0),
+                    "e": (-d / 2 - 0.1, 0, 0)}[side]
+        bc = rng.choice(NEON)
+        for k in range(rng.randint(3, 7)):
+            by = rng.uniform(0.25, 0.95) * h
+            bw = (w - 2.0) * rng.uniform(0.4, 0.85)
+            bsize = (bw, rng.uniform(0.5, 1.4), 0.1) if side in "ns" else (0.1, rng.uniform(0.5, 1.4), bw)
+            box("Skyline", "TowerBand", (pos[0] + face_off[0], by, pos[2] + face_off[2]), bsize,
+                bc if rng.random() < 0.7 else rng.choice(NEON), glow=True, collide=False)
+        box("Skyline", "Beacon", (pos[0], h, pos[2]), (0.8, 0.8, 0.8), ALARM, glow=True, collide=False)
+        p += w
 
 
-def door(name, x, z, width=4.0, axis_z=False):
+def door(name, x, z, width=4.0, axis_z=False, y=0.0):
     """Locked sliding door at a doorway (between two wall slabs)."""
     n = S.node(name, "Node3D", parent="Doors", props={
-        "transform": xf((x, 0, z)), "script": f'ExtResource("{DOOR_SCRIPT}")',
+        "transform": xf((x, y, z)), "script": f'ExtResource("{DOOR_SCRIPT}")',
         "width": width, "axis_z": "true" if axis_z else "false"})
     size = (0.3, 3.2, width / 2) if axis_z else (width / 2, 3.2, 0.3)
     for leaf in ("LeafL", "LeafR"):
         box(f"Doors/{n}", leaf, (0, 0, 0), size, ALARM, panel=0.4, dynamic=True)
     # Alarm strip above the doorway.
     strip = (0.12, 0.12, width + 0.4) if axis_z else (width + 0.4, 0.12, 0.12)
-    box("Doors", f"{name}Strip", (x, 3.25, z), strip, ALARM, glow=True, collide=False)
+    box("Doors", f"{name}Strip", (x, y + 3.25, z), strip, ALARM, glow=True, collide=False)
     return n
 
 
@@ -212,6 +277,22 @@ for x in (-14, -10, -6, 6, 10, 14):
             prop(DP, "cable_tray", (x, 5.0, zc + dz), rot=(0, 90, 0), color=STEEL)
 for z in (-28, -38, -48):
     box(DP, "AisleLight", (0, 4.85, z), (4, 0.06, 0.4), ICE, glow=True, collide=False)
+# Catwalks over the side aisles (walkway at 3.0 m, 2 m under the ceiling), each reached by a
+# ramp: the west one from the south end (clear of the office door), the east one from the north.
+CW = 3.0
+for sx, (r0, r1), (c0, c1) in ((-1, (-25.0, -33.0), (-33.0, -51.5)), (1, (-51.5, -43.5), (-43.5, -24.5))):
+    x = sx * 16.7
+    box(DP, "Catwalk", (x, CW - 0.2, (c0 + c1) / 2), (1.6, 0.2, abs(c1 - c0)), STEEL, panel=0.5, surface="metal")
+    L = math.hypot(CW, r1 - r0)
+    pitch = math.degrees(math.atan2(CW, abs(r1 - r0))) * (1 if r1 < r0 else -1)
+    box(DP, "CatwalkRamp", (x, CW / 2 - 0.1, (r0 + r1) / 2), (1.6, 0.2, L), STEEL, rot=(pitch, 0, 0),
+        surface="metal")
+    lo, hi = min(r0, r1, c0, c1), max(r0, r1, c0, c1)
+    box(DP, "CatwalkRail", (sx * 15.9, CW + 1.0, (c0 + c1) / 2), (0.05, 0.05, abs(c1 - c0)), ICE, glow=True,
+        collide=False)
+    for z in range(int(math.ceil(min(c0, c1))) + 1, int(max(c0, c1)), 3):
+        box(DP, "CatwalkPost", (sx * 15.9, CW, z), (0.05, 1.0, 0.05), STEEL, collide=False)
+        box(DP, "CatwalkLight", (sx * 17.45, CW + 0.1, z), (0.04, 0.05, 0.9), ICE, glow=True, collide=False)
 
 # --- E: office floor -------------------------------------------------------------------
 E = group("Offices", R)
@@ -269,54 +350,228 @@ for x, z in ((-37.0, -20.9), (-31.0, -20.9), (-36.8, -51.2), (-31.2, -51.2), (-5
 for x in (-46, -40, -30, -24):
     box(EP, "CeilingLight", (x, 4.35, -35), (0.4, 0.06, 18), WHITE, glow=True, collide=False)
 
-# --- F: executive corridor --------------------------------------------------------------
+
+# --- H: elevator lobby (the tower's ground floor) -----------------------------------------
+# The glass shaft stands in the room (x -37..-31, z -66..-60); its cab doors face north, so
+# the player walks round it. Above the lobby roof the shaft runs up the tower's south face.
+SX, SZ = -34.0, -63.0  # shaft centre
+H = group("ElevatorLobby", R)
+HP = f"{R}/{H}"
+floor_plane("ElevatorLobbyFloor", -52, -16, -72, -52, GOLD, WHITE, energy=0.5, surface="tile")
+shell(HP, -52, -16, -72, -52, 6.0, STEEL, door=("s", -36, -32), ceiling=False, accent=GOLD)
+for name, pos, size in (("Ceiling", (-44.5, 6, -62), (15, 0.4, 20)), ("Ceiling", (-23.5, 6, -62), (15, 0.4, 20)),
+                        ("Ceiling", (SX, 6, -69), (6, 0.4, 6)), ("Ceiling", (SX, 6, -56), (6, 0.4, 8))):
+    box(HP, name, pos, size, STEEL, panel=0.5)
+for x in (-44, -24):
+    for z in (-56, -68):
+        box(HP, "Column", (x, 0, z), (1.0, 6, 1.0), WHITE, panel=0.5)
+        box(HP, "ColumnBand", (x, 2.6, z), (1.06, 0.08, 1.06), GOLD, glow=True, collide=False)
+for x, ry in ((-47.5, 180), (-20.5, 180)):  # reception counters either side of the door, facing in
+    prop(HP, "reception_desk", (x - 1.02, 0, -56.5), rot=(0, ry, 0), color=GOLD)
+    prop(HP, "reception_desk", (x + 1.02, 0, -56.5), rot=(0, ry, 0), color=GOLD)
+for sx in (-1, 1):
+    xw = SX + sx * 16.9  # benches and plants along the side walls
+    for z in (-60.0, -64.0):
+        prop(HP, "bench", (xw, 0, z), rot=(0, sx * 90, 0), color=WHITE)
+    for z in (-53.2, -70.8):
+        prop(HP, "planter", (xw, 0, z), color=GOLD)
+    prop(HP, "potted_plant", (SX + sx * 5.0, 0, -70.9), color=GOLD, collide=False)
+    box(HP, "WallGlow", (SX + sx * 17.45, 3.6, -62), (0.04, 0.06, 18), GOLD, glow=True, collide=False)
+for x in (-46, -22):
+    box(HP, "CeilingLight", (x, 5.85, -62), (0.4, 0.06, 16), WHITE, glow=True, collide=False)
+# Floor guide strip from the door round the shaft to the cab.
+box(HP, "Guide", (SX, 0, -57), (1.2, 0.02, 5.6), ICE, glow=True, collide=False, thickness=0.01)
+
+# --- The shaft and the tower ----------------------------------------------------------
+T = group("Tower", R)
+TP = f"{R}/{T}"
+SHAFT_TOP = TOP + 7.5
+# Columns stand off the cab so their light bars stream past outside the glass on the ride.
+SC = 3.25
+for x in (SX - SC, SX + SC):
+    for z in (SZ - SC, SZ + SC):
+        box(TP, "ShaftColumn", (x, 0, z), (0.3, SHAFT_TOP, 0.3), STEEL, panel=0.4, collide=False)
+        for k in range(1, int(SHAFT_TOP / 2.5)):
+            box(TP, "ShaftLight", (x, k * 2.5, z), (0.5, 0.08, 0.5), GOLD if k % 6 == 0 else ICE, glow=True,
+                collide=False)
+for y in range(12, int(SHAFT_TOP), 12):  # frame rings on the open sides
+    box(TP, "ShaftBeam", (SX, y, SZ + SC), (2 * SC, 0.18, 0.18), STEEL, collide=False)
+    for x in (SX - SC, SX + SC):
+        box(TP, "ShaftBeam", (x, y, SZ), (0.18, 0.18, 2 * SC), STEEL, collide=False)
+box(TP, "ShaftCap", (SX, SHAFT_TOP, SZ), (7.2, 0.5, 7.2), STEEL, panel=0.4, collide=False)
+box(TP, "ShaftCapGlow", (SX, SHAFT_TOP - 0.05, SZ), (7.3, 0.06, 7.3), GOLD, glow=True, collide=False)
+# Ground level: keep everyone out from under/behind the cab.
+collider("ShaftGuardS", TP, (SX, 2.5, SZ + 3.05), (6.4, 5, 0.1))
+collider("ShaftGuardE", TP, (SX + 3.05, 2.5, SZ), (0.1, 5, 6.4))
+collider("ShaftGuardW", TP, (SX - 3.05, 2.5, SZ), (0.1, 5, 6.4))
+# Landing frames (ground: freestanding portal; top: in the sky lobby's south wall).
+for y in (0.0, TOP):
+    for sx in (-1, 1):
+        box(TP, "LandingPost", (SX + sx * 2.1, y, SZ - 3.25), (1.8, 3.2, 0.3), STEEL, panel=0.4)
+    box(TP, "LandingHeader", (SX, y + 2.6, SZ - 3.25), (2.4, 0.6, 0.3), STEEL)
+    box(TP, "LandingGlow", (SX, y + 3.0, SZ - 3.42), (2.6, 0.06, 0.04), GOLD, glow=True, collide=False)
+collider("TopSill", TP, (SX, TOP - 0.15, SZ - 2.85), (2.6, 0.3, 0.3))
+# The tower: a dressed block from the ground to the executive level, plus a front slab over
+# the lobby behind the shaft (its face is kept clear of kit pieces around the shaft).
+kit(TP, "TowerBody", (SX, 0, -98), (36, TOP, 52), STEEL, "tower", faces=NZ | PX | NX, accent=GOLD, lit=0.35,
+    roof=False)
+kit(TP, "TowerFront", (SX, 6, -69), (36, TOP - 6, 6), STEEL, "tower", faces=PZ, accent=GOLD, lit=0.35,
+    roof=False, clear=(-3.6, 3.6, TOP))
+for y in (TOP - 0.6, TOP + 6.4):  # gold bands where the executive level sits on the tower
+    for z0, z1 in ((-124, -66),):
+        for x in (-52.05, -15.95):
+            box(TP, "CrownBand", (x, y, (z0 + z1) / 2), (0.08, 0.1, z1 - z0), GOLD, glow=True, collide=False)
+
+# --- The elevator --------------------------------------------------------------------
+ride_lines = ["RADIO|He's in the elevator. He's coming up.",
+              "RADIO|Command, we need more men on sixteen!",
+              "COMMAND|Everyone we have IS on sixteen."]
+S.node("Elevator", "Node3D", parent=".", props={
+    "transform": xf((SX, 0, SZ)), "script": f'ExtResource("{ELEVATOR}")',
+    "floors": f"PackedFloat32Array(0, {TOP:g})", "door_width": 2.4,
+    "ride_lines": "Array[String]([" + ", ".join(f'"{l}"' for l in ride_lines) + "])"})
+S.node("Cab", "AnimatableBody3D", parent="Elevator", groups=["dynamic"],
+       props={"metadata/surface": '"metal"'})
+CAB = "Elevator/Cab"
+
+
+def shape(parent, name, center, size):
+    sh = S.sub_res("BoxShape3D", {"size": f"Vector3({fmt(size)})"})
+    S.node(name, "CollisionShape3D", parent=parent, props={"transform": xf(center), "shape": f'SubResource("{sh}")'})
+
+
+def cbox(name, pos, size, color, **kw):
+    box(CAB, name, pos, size, color, collide=False, dynamic=True, **kw)
+
+
+h = 2.7  # cab half width
+shape(CAB, "FloorShape", (0, -0.15, 0), (5.4, 0.3, 5.4))
+shape(CAB, "RoofShape", (0, 3.1, 0), (5.4, 0.2, 5.4))
+shape(CAB, "GlassS", (0, 1.5, h - 0.05), (5.4, 3.0, 0.1))
+shape(CAB, "GlassE", (h - 0.05, 1.5, 0), (0.1, 3.0, 5.4))
+shape(CAB, "GlassW", (-h + 0.05, 1.5, 0), (0.1, 3.0, 5.4))
+for sx in (-1, 1):
+    shape(CAB, "PanelN", (sx * 1.95, 1.5, -h + 0.05), (1.5, 3.0, 0.1))
+shape(CAB, "HeaderN", (0, 2.8, -h + 0.05), (2.4, 0.4, 0.1))
+cbox("CabFloor", (0, -0.15, 0), (5.4, 0.15, 5.4), STEEL, panel=0.5)
+cbox("CabRoof", (0, 3.0, 0), (5.4, 0.15, 5.4), STEEL, panel=0.3)
+for sx in (-1, 1):
+    for sz in (-1, 1):
+        cbox("CabPost", (sx * (h - 0.06), 0, sz * (h - 0.06)), (0.12, 3.0, 0.12), STEEL)
+for y, col, glow, t in ((0.0, STEEL, False, 0.08), (1.0, ICE, True, 0.035), (2.9, STEEL, False, 0.08)):
+    cbox("CabRail", (0, y, h - 0.06), (5.3, t, t), col, glow=glow)
+    for sx in (-1, 1):
+        cbox("CabRail", (sx * (h - 0.06), y, 0), (t, t, 5.3), col, glow=glow)
+cbox("CabMullion", (0, 0, h - 0.06), (0.04, 3.0, 0.04), STEEL)
+for sx in (-1, 1):
+    cbox("CabMullion", (sx * (h - 0.06), 0, 0), (0.04, 3.0, 0.04), STEEL)
+    cbox("CabPanel", (sx * 1.95, 0, -h + 0.05), (1.5, 3.0, 0.1), STEEL, panel=0.4)
+cbox("CabHeader", (0, 2.6, -h + 0.05), (2.4, 0.4, 0.1), STEEL)
+for sz in (-1, 1):
+    cbox("CabLight", (0, 2.95, sz * 2.0), (4.4, 0.03, 0.08), ICE, glow=True)
+cbox("CabTrim", (0, 0.0, h - 0.2), (5.0, 0.02, 0.05), GOLD, glow=True)
+# Doors: visual leaves + their collision shapes slide together (names DoorL*/DoorR*).
+for sx, side in ((-1, "L"), (1, "R")):
+    cbox(f"Door{side}", (sx * 0.6, 0, -h + 0.15), (1.2, 2.6, 0.08), ALARM, panel=0.3)
+    shape(CAB, f"Door{side}Shape", (sx * 0.6, 1.3, -h + 0.15), (1.2, 2.6, 0.08))
+# Floor indicator: a row of pips above the doors that fills as the cab climbs.
+for i in range(8):
+    cbox(f"Pip{i}", (-0.84 + i * 0.24, 2.72, -h + 0.22), (0.16, 0.08, 0.03), STEEL, glow=True)
+zone_n = S.node("RideZone", "Area3D", parent=CAB, props={"transform": xf((0, 1.2, 0))})
+shape(f"{CAB}/{zone_n}", "Shape", (0, 0, 0), (4.6, 2.2, 4.4))
+for i, y in enumerate((0.0, TOP)):
+    ln = S.node(f"Landing{i}", "Node3D", parent="Elevator", props={"transform": xf((0, y, -3.25))})
+    for sx, side in ((-1, "L"), (1, "R")):
+        box(f"Elevator/{ln}", f"Leaf{side}", (sx * 0.6, 0, 0), (1.2, 2.6, 0.12), ALARM, panel=0.3, dynamic=True)
+
+# --- U: sky lobby (executive level) -------------------------------------------------------
+U = group("SkyLobby", R)
+UP = f"{R}/{U}"
+floor_plane("SkyLobbyFloor", -52, -16, -84, -66, GOLD, WHITE, y=TOP + 0.004, energy=0.5, surface="wood")
+shell(UP, -52, -16, -84, -66, 6.0, STEEL, door=[("s", SX - 1.2, SX + 1.2), ("n", -36, -32)], glass_side="we",
+      y0=TOP, accent=GOLD)
+box(UP, "ExecDesk", (SX, TOP, -76.5), (5.0, 1.0, 1.2), WHITE, panel=0.3)
+box(UP, "ExecDeskTop", (SX, TOP + 1.0, -76.5), (5.2, 0.05, 1.4), GOLD, panel=0.3, collide=False)
+box(UP, "ExecDeskTrim", (SX, TOP + 0.6, -75.85), (5.0, 0.04, 0.04), GOLD, glow=True, collide=False)
+for sx in (-1, 1):
+    xg = SX + sx * 12.8  # lounges facing the glass, looking out over the city
+    for z in (-70.0, -79.5):
+        prop(UP, "sofa", (xg, TOP, z), rot=(0, -sx * 90, 0), color=WHITE)
+        prop(UP, "coffee_table", (xg + sx * 1.9, TOP, z), rot=(0, 90, 0), color=GOLD)
+    for z in (-67.2, -82.8):
+        prop(UP, "planter", (SX + sx * 9.0, TOP, z), color=GOLD)
+    box(UP, "Column", (SX + sx * 8.0, TOP, -72.5), (1.0, 6.0, 1.0), WHITE, panel=0.5)
+    box(UP, "ColumnBand", (SX + sx * 8.0, TOP + 2.6, -72.5), (1.06, 0.08, 1.06), GOLD, glow=True, collide=False)
+    box(UP, "CeilingLight", (SX + sx * 8.0, TOP + 5.85, -75), (0.4, 0.06, 15), WHITE, glow=True, collide=False)
+for k in range(8):  # the gold seal over the corridor door
+    th = math.radians(k * 45)
+    box(UP, "Seal", (SX + 1.6 * math.cos(th), TOP + 4.6 + 1.0 * math.sin(th), -83.45), (1.1, 0.1, 0.05), GOLD,
+        rot=(0, 0, k * 45 + 90 + 22.5), glow=True, collide=False)
+box(UP, "SealStar", (SX, TOP + 4.6, -83.45), (0.8, 0.8, 0.04), WHITE, rot=(0, 0, 45), glow=True, collide=False)
+
+# --- F: executive corridor -----------------------------------------------------------------
 F = group("Executive", R)
 FP = f"{R}/{F}"
-floor_plane("ExecFloor", -37, -31, -82, -52, GOLD, WHITE, energy=0.5, cell=1.0, surface="wood")
-shell(FP, -37, -31, -82, -52, 5.0, STEEL, door=[("s", -36, -32), ("n", -36, -32)])
-box(FP, "Runner", (-34, 0, -67), (2.2, 0.02, 28), GOLD, collide=False)
-for z in range(-78, -55, 5):
-    for x, ry in ((-36.45, 90), (-31.55, -90)):
-        box(FP, "Portrait", (x, 1.6, z), (1.2, 1.6, 0.05), GOLD, rot=(0, ry, 0), collide=False)
-        box(FP, "PortraitLight", (x + (0.15 if x < -34 else -0.15), 3.4, z), (0.05, 0.06, 0.8), WHITE, glow=True, collide=False)
-for z in (-75.5, -64.5):
-    prop(FP, "bench", (-36.4, 0, z), rot=(0, -90, 0), color=WHITE)
-    prop(FP, "potted_plant", (-31.8, 0, z), color=GOLD)
-for x in (-36.3, -31.7):
-    prop(FP, "potted_plant", (x, 0, -81.2), color=GOLD, collide=False)
+floor_plane("ExecFloor", -38, -30, -100, -84, GOLD, WHITE, y=TOP + 0.004, energy=0.5, cell=1.0, surface="wood")
+shell(FP, -38, -30, -100, -84, 5.0, STEEL, door=[("s", -36, -32), ("n", -36, -32)], y0=TOP, accent=GOLD)
+box(FP, "Runner", (SX, TOP, -92), (2.2, 0.02, 15), GOLD, collide=False)
+for z in (-97.0, -93.5, -90.0, -86.5):
+    for x, ry in ((-37.45, 90), (-30.55, -90)):
+        box(FP, "Portrait", (x, TOP + 1.6, z), (1.2, 1.6, 0.05), GOLD, rot=(0, ry, 0), collide=False)
+        box(FP, "PortraitLight", (x + (0.15 if x < SX else -0.15), TOP + 3.4, z), (0.05, 0.06, 0.8), WHITE,
+            glow=True, collide=False)
+for z in (-95.2, -88.3):
+    prop(FP, "bench", (-37.4, TOP, z), rot=(0, -90, 0), color=WHITE)
+    prop(FP, "potted_plant", (-30.8, TOP, z), color=GOLD)
+for x in (-37.3, -30.7):
+    prop(FP, "potted_plant", (x, TOP, -99.2), color=GOLD, collide=False)
 
-# --- G: target office --------------------------------------------------------------------
+# --- G: target office (top floor, glass on three sides) -------------------------------------
 G = group("Office", R)
 GP = f"{R}/{G}"
-floor_plane("TargetFloor", -48, -20, -104, -82, GOLD, WHITE, energy=0.45, surface="wood")
-shell(GP, -48, -20, -104, -82, 6.0, STEEL, door=("s", -36, -32), glass_side="n")
-# The target's desk stays a custom executive desk (an office_desk prop, even scaled, reads as a
-# clerk's desk in this hall and its monitor would hide his head). He sits behind it, centred.
-box(GP, "Desk", (-34, 0, -96), (4.4, 0.8, 1.8), WHITE, panel=0.3)
-box(GP, "DeskTop", (-34, 0.8, -96), (4.6, 0.06, 2.0), GOLD, panel=0.3, collide=False)
-box(GP, "DeskTrim", (-34, 0.83, -95.0), (4.6, 0.03, 0.04), GOLD, glow=True, collide=False)
-box(GP, "DeskLamp", (-35.7, 0.86, -96.5), (0.16, 0.4, 0.16), GOLD, glow=True, collide=False)
-box(GP, "DeskScreen", (-32.5, 0.9, -96.7), (0.7, 0.42, 0.03), WHITE, rot=(0, 200, 0), collide=False)
-sprop(GP, "office_chair", (-34, 0, -98.2), rot=(0, 180, 0), scale=1.05, color=STEEL, collide=False)
-for x in (-36.4, -31.6):  # credenza of filing cabinets behind him
-    for k in range(3):
-        prop(GP, "filing_cabinet", (x + (k - 1) * 0.5, 0, -100.2), rot=(0, 180, 0), color=GOLD)
-for x in (-38.5, -29.5):
-    box(GP, "FlagPole", (x, 0, -101), (0.1, 3.2, 0.1), GOLD)
-    box(GP, "Flag", (x + 0.55, 1.9, -101), (1.0, 1.2, 0.03), WHITE if x < -34 else ICE, glow=True, collide=False)
-for x, ry in ((-47.3, 90), (-20.7, -90)):
-    box(GP, "Bookshelf", (x, 0, -93), (0.8, 3.2, 8), STEEL, panel=0.3)
+floor_plane("TargetFloor", -52, -16, -124, -100, GOLD, WHITE, y=TOP + 0.004, energy=0.45, surface="wood")
+shell(GP, -52, -16, -124, -100, 6.0, STEEL, door=("s", -36, -32), glass_side="nwe", y0=TOP, accent=GOLD)
+# His desk faces the door, the city behind him through the north glass.
+DZ = -116.5
+box(GP, "Desk", (SX, TOP, DZ), (4.4, 0.8, 1.8), WHITE, panel=0.3)
+box(GP, "DeskTop", (SX, TOP + 0.8, DZ), (4.6, 0.06, 2.0), GOLD, panel=0.3, collide=False)
+box(GP, "DeskTrim", (SX, TOP + 0.83, DZ + 1.0), (4.6, 0.03, 0.04), GOLD, glow=True, collide=False)
+box(GP, "DeskLamp", (SX - 1.7, TOP + 0.86, DZ - 0.5), (0.16, 0.4, 0.16), GOLD, glow=True, collide=False)
+box(GP, "DeskScreen", (SX + 1.5, TOP + 0.9, DZ - 0.7), (0.7, 0.42, 0.03), WHITE, rot=(0, 200, 0), collide=False)
+sprop(GP, "office_chair", (SX, TOP, DZ - 2.2), rot=(0, 180, 0), scale=1.05, color=STEEL, collide=False)
+for x in (SX - 4.5, SX + 4.5):
+    box(GP, "FlagPole", (x, TOP, DZ - 3.0), (0.1, 3.2, 0.1), GOLD)
+    box(GP, "Flag", (x + 0.45, TOP + 2.1, DZ - 3.0), (0.8, 1.0, 0.03), WHITE if x < SX else ICE, panel=0.6,
+        collide=False)
+# Bookshelves on the south wall either side of the door.
+for x in (-45.0, -23.0):
+    box(GP, "Bookshelf", (x, TOP, -100.9), (9, 3.2, 0.8), STEEL, panel=0.3)
     for y in (0.6, 1.4, 2.2):
-        box(GP, "Books", (x + (0.45 if x < -34 else -0.45), y, -93), (0.06, 0.4, 7), GOLD, collide=False, thickness=0.006)
-prop(GP, "sofa", (-44, 0, -86), color=WHITE)
-prop(GP, "coffee_table", (-44, 0, -88.2), color=GOLD)
-for x, yaw in ((-46.3, -90), (-41.7, 90)):
-    prop(GP, "armchair", (x, 0, -88.2), rot=(0, yaw, 0), color=WHITE)
-for x, z in ((-46.9, -83.2), (-21.1, -83.2), (-46.9, -102.9), (-21.1, -102.9), (-38.3, -83.0), (-29.7, -83.0)):
-    prop(GP, "planter", (x, 0, z), color=GOLD)
+        box(GP, "Books", (x, TOP + y, -101.35), (8, 0.4, 0.06), GOLD, collide=False, thickness=0.006)
+# Lounge by the west glass, a meeting table by the east glass.
+prop(GP, "sofa", (-50.0, TOP, -111), rot=(0, -90, 0), color=WHITE)
+prop(GP, "coffee_table", (-47.8, TOP, -111), rot=(0, 90, 0), color=GOLD)
+prop(GP, "armchair", (-47.8, TOP, -108.6), rot=(0, 0, 0), color=WHITE)
+prop(GP, "armchair", (-47.8, TOP, -113.4), rot=(0, 180, 0), color=WHITE)
+box(GP, "MeetingTable", (-20.5, TOP, -111), (1.6, 0.75, 4.0), WHITE)
+box(GP, "MeetingTableTop", (-20.5, TOP + 0.75, -111), (1.2, 0.03, 3.6), GOLD, glow=True, collide=False)
+for z in (-112.4, -111.0, -109.6):
+    prop(GP, "office_chair", (-21.8, TOP, z), rot=(0, -90, 0), color=STEEL, collide=False)
+for x, z in ((-50.9, -101.4), (-17.1, -101.4), (-50.9, -122.9), (-17.1, -122.9)):
+    prop(GP, "planter", (x, TOP, z), color=GOLD)
 for dx, dz, sx, sz in [(0, -2.5, 8, 0.06), (0, 2.5, 8, 0.06), (-4, 0, 0.06, 5), (4, 0, 0.06, 5)]:
-    box(GP, "Rug", (-34 + dx, 0, -91 + dz), (sx, 0.02, sz), GOLD, glow=True, collide=False)
-S.node("Target", parent=GP, instance=TARGET, props={"transform": xf((-34, 0, -98.1), (0, 180, 0))})
+    box(GP, "Rug", (SX + dx, TOP, -109 + dz), (sx, 0.02, sz), GOLD, glow=True, collide=False)
+for x in (-44, -24):
+    box(GP, "CeilingLight", (x, TOP + 5.85, -110), (0.15, 0.05, 12), GOLD, glow=True, collide=False)
+S.node("Target", parent=GP, instance=TARGET, props={"transform": xf((SX, TOP, DZ - 2.1), (0, 180, 0))})
+# Balcony beyond the north glass (visual): slab, rail, planters.
+box(GP, "Balcony", (SX, TOP - 0.3, -125.6), (22, 0.3, 3.2), WHITE, panel=0.3)
+box(GP, "BalconyEdge", (SX, TOP - 0.05, -127.2), (22, 0.05, 0.05), GOLD, glow=True, collide=False)
+box(GP, "BalconyRail", (SX, TOP + 1.05, -127.1), (22, 0.04, 0.04), GOLD, glow=True, collide=False)
+for x in range(-44, -23, 2):
+    box(GP, "BalconyPost", (x, TOP, -127.1), (0.04, 1.05, 0.04), WHITE, collide=False)
+for x in (-43.5, -24.5):
+    prop(GP, "planter", (x, TOP, -125.2), color=GOLD)
 
 # --- Doors -------------------------------------------------------------------------------
 door("DoorA", 0, 30)
@@ -324,29 +579,79 @@ door("DoorB", 0, 0)
 door("DoorC", 0, -24)
 door("DoorD", -18, -44, axis_z=True)
 door("DoorE", -34, -52)
-door("DoorF", -34, -82)
+door("DoorF", -34, -84, y=TOP)
+door("DoorG", -34, -100, y=TOP)
 
 # --- Encounters ----------------------------------------------------------------------------
+# More, bigger waves than the first pass: Rhett is at full power. Ramp: plain grunts at the
+# checkpoint, armour from the lobby, heavies from the server hall, gold elites upstairs.
+# Chatter is subtitled when an encounter starts; plain grunts may break and run (flee_chance).
+
+
+def fear(lines, flee=0.0, speaker="RADIO"):
+    out = {"on_start_lines": "Array[String]([" + ", ".join(f'"{l}"' for l in lines) + "])"}
+    if speaker != "RADIO":
+        out["chatter_speaker"] = f'"{speaker}"'
+    if flee:
+        out["flee_chance"] = flee
+    return out
+
+
 group("Encounters")
-encounter("Courtyard", [3, 3], ENEMY_SEC, (0, 1.5, 52), (30, 3, 6),
-          [(-10, 0, 37), (10, 0, 37), (0, 0, 36.5), (-12.5, 0, 45), (12.5, 0, 45)], tiers={"grunt": 1})
-encounter("Lobby", [3, 4], ENEMY_SEC, (0, 1.5, 26.5), (12, 3, 4),
-          [(-16, 5, 10), (16, 5, 20), (-6, 0, 6), (6, 0, 6), (0, 0, 3), (-16, 5, 24)], tiers={"grunt": 3, "armored": 1})
-encounter("Security", [2, 3], ENEMY_SEC, (0, 1.5, -4), (5, 3, 3),
-          [(0, 0, -20), (-1.5, 0, -17), (6.5, 0, -12), (1.5, 0, -21.5)], tiers={"grunt": 1, "armored": 1})
-encounter("ServerHall", [3, 4], ENEMY_SEC, (0, 1.5, -27), (6, 3, 3),
-          [(-12, 0, -38), (12, 0, -38), (0, 0, -48), (-16, 0, -48), (16, 0, -30), (-4, 0, -38)], tiers={"grunt": 2, "armored": 2, "heavy": 1}, heavy_from=1, max_heavy=1)
-encounter("Offices", [4, 4], ENEMY_SEC, (-21, 1.5, -44), (3, 3, 4),
-          [(-43, 0, -29), (-27, 0, -23), (-49, 0, -35), (-27, 0, -41), (-34, 0, -35), (-45, 0, -50.8)], tiers={"grunt": 2, "armored": 2})
-encounter("Executive", [2, 2], ENEMY_ELITE, (-34, 1.5, -56), (5, 3, 3),
-          [(-34, 0, -78), (-35.5, 0, -74), (-32.5, 0, -70)], health=90.0, tiers={"armored": 1, "heavy": 1}, heavy_from=0, max_heavy=1)
+encounter("Courtyard", [4, 5], ENEMY_SEC, (0, 1.5, 52), (30, 3, 6),
+          [(-10, 0, 37), (10, 0, 37), (0, 0, 36.5), (-12.5, 0, 45), (12.5, 0, 45), (12.5, 0, 50.5), (-12.5, 0, 55)],
+          tiers={"grunt": 1},
+          extra=fear(["GATE|Hold it right there- wait. Is that...?", "GATE|It's him. They said he retired!"],
+                     flee=0.35))
+encounter("Lobby", [4, 5, 5], ENEMY_SEC, (0, 1.5, 26.5), (12, 3, 4),
+          [(-16, 5, 10), (16, 5, 20), (-16, 5, 22), (16, 5, 8), (-6, 0, 6), (6, 0, 6), (0, 0, 3), (-10.5, 0, 8),
+           (10.5, 0, 16)],
+          tiers={"grunt": 3, "armored": 1.5},
+          extra=fear(["Lock the lobby! Mezzanines, light him up!", "Command, he's inside. He's INSIDE!"],
+                     flee=0.35))
+encounter("Security", [3, 4], ENEMY_SEC, (0, 1.5, -4), (5, 3, 3),
+          [(0, 0, -20), (-1.5, 0, -17), (6.5, 0, -12), (1.5, 0, -21.5), (5.0, 0, -9.5)],
+          tiers={"grunt": 1, "armored": 1},
+          extra=fear(["Hold the line! HOLD THE-"], flee=0.3))
+encounter("ServerHall", [4, 5, 6], ENEMY_SEC, (0, 1.5, -27), (6, 3, 3),
+          [(-12, 0, -38), (12, 0, -38), (0, 0, -48), (-16, 0, -48), (16, 0, -30), (-4, 0, -38),
+           (-16.7, CW, -40), (-16.7, CW, -48), (16.7, CW, -32), (16.7, CW, -38)],
+          tiers={"grunt": 2, "armored": 2, "heavy": 1}, heavy_from=1, max_heavy=2,
+          extra=fear(["Heavies to the server hall! Nobody touches the racks!",
+                      "Command, we need more men on the ground floor!"], flee=0.25))
+encounter("Offices", [5, 6], ENEMY_SEC, (-21, 1.5, -44), (3, 3, 4),
+          [(-43, 0, -29), (-27, 0, -23), (-49, 0, -35), (-27, 0, -41), (-34, 0, -35), (-45, 0, -50.8),
+           (-41, 0, -21.6), (-19.6, 0, -30)],
+          tiers={"grunt": 2, "armored": 2, "heavy": 1}, heavy_from=1, max_heavy=1,
+          extra=fear(["Code black on the office floor! Get the staff out!",
+                      "That's Rhett. THE Rhett. Somebody tell me that's not Rhett."], flee=0.35))
+encounter("ElevatorLobby", [4, 5], ENEMY_SEC, (SX, 1.5, -54.5), (5, 3, 3),
+          [(-46, 0, -69), (-22, 0, -69), (SX, 0, -70), (-48, 0, -60), (-20, 0, -60), (-41, 0, -53.5),
+           (-27, 0, -53.5)],
+          tiers={"grunt": 1, "armored": 2, "heavy": 1}, heavy_from=0, max_heavy=2,
+          extra=fear(["Lock down the elevator! Nobody goes up!",
+                      "He's cutting through everyone. Command, send everything!"], flee=0.3))
+encounter("SkyLobby", [4, 5], ENEMY_ELITE, (SX, TOP + 1.5, -68.2), (6, 3, 2.5),
+          [(-48, TOP, -81), (-20, TOP, -81), (-47, TOP, -72), (-21, TOP, -72), (SX, TOP, -81.5), (-40, TOP, -78),
+           (-28, TOP, -78)],
+          health=90.0, tiers={"armored": 2, "heavy": 1}, heavy_from=0, max_heavy=2,
+          extra=fear(["EXEC DETAIL|Doors opening- it's him! Weapons free!",
+                      "EXEC DETAIL|Nobody gets past this floor. Nobody!"], speaker="EXEC DETAIL"))
+encounter("Executive", [3, 4], ENEMY_ELITE, (SX, TOP + 1.5, -86), (6, 3, 3),
+          [(SX, TOP, -98.5), (-36.2, TOP, -96.5), (-31.8, TOP, -94.5), (SX, TOP, -92.5)],
+          health=90.0, tiers={"armored": 1, "heavy": 1}, heavy_from=0, max_heavy=1,
+          extra=fear(["EXEC DETAIL|Sir, lock your door. He's here.", "EXEC DETAIL|...Sir? SIR?"],
+                     speaker="EXEC DETAIL"))
 
 # --- Ambience zones (spec 18): silent, no banner; the scene default is amb_complex (Main). ---
 group("Zones")
 zone("Server Hall", ICE, -18, 18, -52, -24, ambience="amb_servers", banner=False, height=5.0)
 zone("Office Floor", WHITE, -52, -18, -52, -20, ambience="amb_office", banner=False, height=4.5)
-zone("Executive", GOLD, -37, -31, -82, -52, ambience="amb_office", banner=False, height=5.0)
-zone("Target Office", GOLD, -48, -20, -104, -82, ambience="amb_office", banner=False, height=6.0)
+zone("Elevator Lobby", GOLD, -52, -16, -72, -52, ambience="amb_office", banner=False, height=6.0)
+zone("Elevator", ICE, SX - 3, SX + 3, SZ - 3, SZ + 3, ambience="amb_complex", banner=False, height=SHAFT_TOP)
+zone("Sky Lobby", GOLD, -52, -16, -84, -66, ambience="amb_office", banner=False, y0=TOP, height=6.0)
+zone("Executive", GOLD, -38, -30, -100, -84, ambience="amb_office", banner=False, y0=TOP, height=5.0)
+zone("Target Office", GOLD, -52, -16, -124, -100, ambience="amb_office", banner=False, y0=TOP, height=6.0)
 
 # --- Mission -------------------------------------------------------------------------------
 waypoints = {
@@ -355,8 +660,11 @@ waypoints = {
     "C": marker("Waypoints", "WpDoorC", (0, 1.6, -24)),
     "D": marker("Waypoints", "WpDoorD", (-18, 1.6, -44)),
     "E": marker("Waypoints", "WpDoorE", (-34, 1.6, -52)),
-    "F": marker("Waypoints", "WpDoorF", (-34, 1.6, -82)),
-    "G": marker("Waypoints", "WpTarget", (-34, 1.3, -98.1)),
+    "H": marker("Waypoints", "WpElevatorDoors", (SX, 1.6, SZ - 3.6)),
+    "L": marker("Waypoints", "WpTopLanding", (SX, TOP + 1.6, SZ - 4.5)),
+    "F": marker("Waypoints", "WpDoorF", (SX, TOP + 1.6, -84)),
+    "X": marker("Waypoints", "WpDoorG", (SX, TOP + 1.6, -100)),
+    "G": marker("Waypoints", "WpTarget", (SX, TOP + 1.3, DZ - 2.1)),
 }
 spawns = [
     marker("Checkpoints", "CpCourtyard", (0, 0, 58)),
@@ -364,33 +672,42 @@ spawns = [
     marker("Checkpoints", "CpSecurity", (0, 0, -2)),
     marker("Checkpoints", "CpServer", (0, 0, -26.5)),
     marker("Checkpoints", "CpOffices", (-20.5, 0, -44), yaw=90),
-    marker("Checkpoints", "CpExecutive", (-34, 0, -54.5)),
-    marker("Checkpoints", "CpOffice", (-34, 0, -84)),
+    marker("Checkpoints", "CpElevatorLobby", (SX, 0, -54.5)),
+    marker("Checkpoints", "CpRide", (SX, 0, SZ - 5.5), yaw=180),
+    marker("Checkpoints", "CpSkyLobby", (SX, TOP, -68.5)),
+    marker("Checkpoints", "CpExecutive", (SX, TOP, -86.5)),
+    marker("Checkpoints", "CpOffice", (SX, TOP, -102)),
 ]
 S.node("Mission", "Node", parent=".", props={"script": f'ExtResource("{DIRECTOR}")',
                                              "mission_title": '"THE LAST JOB"',
                                              "complete_subtitle": '"Mission complete"'})
-steps = [
-    ("Breach the checkpoint", "A", "Courtyard", "DoorA", None),
-    ("Get inside", "B", "Lobby", "DoorB", None),
-    ("Push through security", "C", "Security", "DoorC", None),
-    ("Cross the server hall", "D", "ServerHall", "DoorD", None),
-    ("Clear the office floor", "E", "Offices", "DoorE", None),
-    ("Take the executive corridor", "F", "Executive", "DoorF", None),
-    ("Eliminate the target", "G", None, None, "Rooms/Office/Target"),
+steps = [  # (text, waypoint, encounter, opens, target, condition)
+    ("Breach the checkpoint", "A", "Courtyard", "Doors/DoorA", None, None),
+    ("Get inside", "B", "Lobby", "Doors/DoorB", None, None),
+    ("Push through security", "C", "Security", "Doors/DoorC", None, None),
+    ("Cross the server hall", "D", "ServerHall", "Doors/DoorD", None, None),
+    ("Clear the office floor", "E", "Offices", "Doors/DoorE", None, None),
+    ("Secure the elevator lobby", "H", "ElevatorLobby", "Elevator", None, None),
+    ("Take the elevator up", "L", None, None, None, "Elevator"),
+    ("Clear the sky lobby", "F", "SkyLobby", "Doors/DoorF", None, None),
+    ("Take the executive corridor", "X", "Executive", "Doors/DoorG", None, None),
+    ("Eliminate the target", "G", None, None, "Rooms/Office/Target", None),
 ]
-for i, (text, wp, enc, opens, target) in enumerate(steps):
+for i, (text, wp, enc, opens, target, cond) in enumerate(steps):
     props = {"script": f'ExtResource("{STEP}")', "text": f'"{text}"',
              "waypoint": f'NodePath("../../Waypoints/{waypoints[wp]}")',
              "checkpoint_spawn": f'NodePath("../../Checkpoints/{spawns[i]}")'}
     if enc:
         props["encounter"] = f'NodePath("../../Encounters/{enc}Encounter")'
     if opens:
-        props["opens"] = f'NodePath("../../Doors/{opens}")'
+        props["opens"] = f'NodePath("../../{opens}")'
     if target:
         props["target"] = f'NodePath("../../{target}")'
+    if cond:
+        props["condition"] = f'NodePath("../../{cond}")'
     S.node(f"Step{i + 1}", "Node", parent="Mission", props=props)
 
+S.node("AltitudeFog", "Node", parent=".", props={"script": f'ExtResource("{ALT_FOG}")'})
 S.node("NavRegion", parent=".", instance=NAV)
 S.node("StaticBatcher", parent=".", instance=BATCH)
 

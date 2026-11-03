@@ -27,12 +27,24 @@ const SPARKS_SCENE: PackedScene = preload("res://scenes/combat/impact_sparks.tsc
 ## Most heavies in one wave.
 @export var max_heavy_per_wave: int = 1
 
+@export_group("Fear")
+## Radio chatter subtitled when the encounter starts (Chatter format:
+## "SPEAKER|text" or "text" said by [member chatter_speaker]). Empty = silent.
+@export var on_start_lines: Array[String] = []
+@export var chatter_speaker: String = "RADIO"
+## In the last wave, once the squad is down to [member flee_when_left] or fewer,
+## each remaining plain grunt breaks and runs with this chance (0 = never).
+## Fleeing grunts stop counting toward the clear. docs/specs/09-prologue-complex.md.
+@export_range(0.0, 1.0) var flee_chance: float = 0.0
+@export var flee_when_left: int = 1
+
 var wave_index: int = -1
 var _alive: Array[Node3D] = []
 var _timer: float = 0.0
 var _waiting: bool = false
 var _done: bool = false
 var _started: bool = false
+var _breaking: bool = false
 
 
 func _ready() -> void:
@@ -55,6 +67,7 @@ func start() -> void:
 	_started = true
 	_schedule(first_delay)
 	GameEvents.encounter_started.emit.call_deferred()
+	Chatter.play(self, on_start_lines, chatter_speaker)
 
 
 func is_done() -> bool:
@@ -100,6 +113,8 @@ func _spawn_next_wave() -> void:
 			if v == "heavy":
 				heavies += 1
 			enemy.set("variant", v)
+			if flee_chance > 0.0 and v == "grunt" and "can_flee" in enemy:
+				enemy.set("can_flee", true)
 		if enemy_color.a > 0.0 and "faction_color" in enemy:
 			enemy.set("faction_color", enemy_color)
 		if enemy_health > 0.0 and "max_health" in enemy:
@@ -108,6 +123,8 @@ func _spawn_next_wave() -> void:
 		enemy.global_position = point.global_position + Vector3(randf_range(-0.5, 0.5), 0.0, randf_range(-0.5, 0.5))
 		_alive.append(enemy)
 		enemy.tree_exited.connect(_on_enemy_gone.bind(enemy))
+		if enemy.has_signal("fled"):
+			enemy.connect("fled", func(_e: Node) -> void: _on_enemy_gone(enemy))
 		var sparks: ImpactSparks = SPARKS_SCENE.instantiate()
 		get_parent().add_child(sparks)
 		sparks.amount = 24
@@ -137,8 +154,13 @@ func pick_variant(wave: int, heavies_in_wave: int, roll: float) -> String:
 	return "grunt"
 
 
+## An enemy died, despawned or fled: it no longer counts toward the clear.
 func _on_enemy_gone(enemy: Node3D) -> void:
+	if not _alive.has(enemy):
+		return
 	_alive.erase(enemy)
+	if not _done and is_inside_tree():
+		_maybe_break()
 	if not _alive.is_empty() or _done or not is_inside_tree():
 		return
 	if wave_index + 1 >= waves.size():
@@ -146,6 +168,17 @@ func _on_enemy_gone(enemy: Node3D) -> void:
 		GameEvents.encounter_cleared.emit()
 	else:
 		_schedule(between_delay)
+
+
+## Last wave, squad nearly gone: the survivors may run (see [member flee_chance]).
+func _maybe_break() -> void:
+	if _breaking or flee_chance <= 0.0 or wave_index + 1 < waves.size() or _alive.size() > flee_when_left:
+		return
+	_breaking = true
+	for e: Node3D in _alive.duplicate():
+		if is_instance_valid(e) and e.get("can_flee") == true and e.has_method("flee") and randf() < flee_chance:
+			e.call("flee")
+	_breaking = false
 
 
 func _sorted_points() -> Array[Marker3D]:

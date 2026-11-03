@@ -6,13 +6,21 @@ extends CharacterBody3D
 ## Tiers ([member variant]) add hats or shoot-off armour: docs/specs/13-gear-armour.md.
 
 signal died(grunt: Grunt)
+## Broke and ran (see [method flee]); it no longer counts as a fighter.
+signal fled(grunt: Grunt)
 
 const BULLET_SCENE: PackedScene = preload("res://scenes/combat/enemy_bullet.tscn")
 const SPARKS_SCENE: PackedScene = preload("res://scenes/combat/impact_sparks.tscn")
 const LOS_MASK: int = 1  # world
 const EYE_HEIGHT: float = 1.65
 
-enum State { REPOSITION, AIM, COOLDOWN }
+enum State { REPOSITION, AIM, COOLDOWN, FLEE }
+
+## Shouted (subtitled) when a grunt breaks and runs.
+const FLEE_LINES: Array[String] = [
+	"Forget this! I'm out!", "Not for this pay!", "He's not human-", "I didn't sign up for HIM!",
+	"I've got kids, man!", "Fall back! Fall BACK!",
+]
 
 ## Tier rules: health and speed multipliers, armour set, armour HP scale.
 const TIERS: Dictionary = {
@@ -43,6 +51,15 @@ const TIERS: Dictionary = {
 @export var bullet_damage: float = 10.0
 @export var bullet_speed: float = 20.0
 
+@export_group("Fear")
+## May break and run when its squad is nearly dead (set by WaveSpawner.flee_chance).
+@export var can_flee: bool = false
+@export var flee_speed_multiplier: float = 1.35
+## Seconds (world time) before a fleeing grunt gives up and despawns anyway.
+@export var flee_timeout: float = 20.0
+
+static var _last_shout_usec: int = 0
+
 var health: float = 60.0
 var state: State = State.REPOSITION
 
@@ -55,6 +72,7 @@ var _flinch: Vector3 = Vector3.ZERO
 var _walk_phase: float = 0.0
 var _telegraph: float = 0.0
 var _dead: bool = false
+var _hidden_time: float = 0.0
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 var _visual: Node3D
@@ -94,6 +112,8 @@ func _physics_process(delta: float) -> void:
 			_tick_aim(delta)
 		State.COOLDOWN:
 			_tick_cooldown(delta)
+		State.FLEE:
+			desired = _tick_flee(delta)
 
 	var horizontal: Vector3 = Vector3(velocity.x, 0.0, velocity.z).move_toward(desired, 20.0 * delta)
 	velocity.x = horizontal.x
@@ -116,6 +136,8 @@ func take_hit(damage: float, point: Vector3, direction: Vector3, _is_head: bool)
 	if health <= 0.0:
 		_die(point, direction)
 		return true
+	if state == State.FLEE:
+		return false
 	# Getting shot interrupts a telegraph half the time: keeps fights lively.
 	if state == State.AIM and randf() < 0.5:
 		_enter(State.COOLDOWN)
@@ -156,6 +178,64 @@ func is_dead() -> bool:
 	return _dead
 
 
+func is_fleeing() -> bool:
+	return state == State.FLEE
+
+
+## Breaks and runs from the player (only if [member can_flee]). Emits [signal fled].
+func flee() -> void:
+	if _dead or not can_flee or state == State.FLEE:
+		return
+	_enter(State.FLEE)
+	var now: int = Time.get_ticks_usec()
+	var story: Node = get_tree().root.get_node_or_null("Story")
+	if story != null and now - _last_shout_usec > 2_500_000:
+		_last_shout_usec = now
+		story.call("say", "GUARD", FLEE_LINES[randi() % FLEE_LINES.size()], 2.2)
+	fled.emit(self)
+
+
+func _tick_flee(delta: float) -> Vector3:
+	# Out of the player's sight for a moment (or too long a chase): slip away.
+	var seen: bool = _target != null and _los_between(global_position + Vector3.UP * EYE_HEIGHT, _target_eye())
+	var far: bool = _target == null or global_position.distance_to(_target.global_position) > 8.0
+	_hidden_time = _hidden_time + delta if (not seen and far) else 0.0
+	if _hidden_time > 1.0 or _state_time > flee_timeout:
+		_dead = true
+		queue_free()
+		return Vector3.ZERO
+	if _agent.is_navigation_finished():
+		if fmod(_state_time, 3.0) < delta:
+			_agent.target_position = _flee_point()  # cornered: look for another way out
+		return Vector3.ZERO
+	var dir: Vector3 = _agent.get_next_path_position() - global_position
+	dir.y = 0.0
+	if dir.length() < 0.05:
+		return Vector3.ZERO
+	return dir.normalized() * move_speed * flee_speed_multiplier
+
+
+## The reachable navmesh point furthest from the player, out of sight if possible.
+func _flee_point() -> Vector3:
+	var map: RID = get_world_3d().navigation_map
+	var from: Vector3 = _target.global_position if _target != null else global_position
+	var best: Vector3 = global_position
+	var best_score: float = -INF
+	for i: int in 16:
+		var angle: float = randf() * TAU
+		var candidate: Vector3 = global_position + Vector3(cos(angle), 0.0, sin(angle)) * randf_range(10.0, 28.0)
+		candidate = NavigationServer3D.map_get_closest_point(map, candidate)
+		if absf(candidate.y - global_position.y) > 3.0:
+			continue  # stay on this floor
+		var score: float = candidate.distance_to(from)
+		if not _los_between(candidate + Vector3.UP * EYE_HEIGHT, from + Vector3.UP * 1.5):
+			score += 15.0
+		if score > best_score:
+			best_score = score
+			best = candidate
+	return best
+
+
 # --- AI ---------------------------------------------------------------------
 
 func _enter(new_state: State) -> void:
@@ -169,6 +249,9 @@ func _enter(new_state: State) -> void:
 			Sfx.play_at("telegraph", global_position + Vector3.UP * 1.4, -8.0)
 		State.COOLDOWN:
 			_cooldown = randf_range(cooldown_range.x, cooldown_range.y)
+		State.FLEE:
+			_hidden_time = 0.0
+			_agent.target_position = _flee_point()
 
 
 func _tick_reposition() -> Vector3:
@@ -252,7 +335,9 @@ func _target_eye() -> Vector3:
 
 func _update_facing(delta: float, horizontal: Vector3) -> void:
 	var look_dir: Vector3 = Vector3.ZERO
-	if state != State.REPOSITION and _target != null:
+	if state == State.FLEE:
+		look_dir = horizontal
+	elif state != State.REPOSITION and _target != null:
 		look_dir = _target.global_position - global_position
 	elif horizontal.length() > 0.3:
 		look_dir = horizontal
@@ -286,6 +371,8 @@ func _animate(delta: float, speed: float) -> void:
 	var raised: float = 1.0 if state != State.REPOSITION else 0.35
 	# Arms hang along -Y; +X rotation swings them forward (-Z). 90 deg = level.
 	var arm_x: float = lerpf(deg_to_rad(20.0), deg_to_rad(90.0) + aim_pitch, raised)
+	if state == State.FLEE:
+		arm_x = deg_to_rad(155.0)  # panic: hands over the head
 	for arm: String in ["ShoulderL", "ShoulderR"]:
 		var p: Node3D = _pivots[arm]
 		p.rotation.x = lerp_angle(p.rotation.x, arm_x, 1.0 - exp(-12.0 * delta))
