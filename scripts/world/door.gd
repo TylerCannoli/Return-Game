@@ -30,6 +30,8 @@ func _ready() -> void:
 		open()
 		_t = open_time
 		_apply(1.0)
+	else:
+		_apply(0.0)  # leaves side by side across the doorway (generators place them at the centre)
 
 
 func open() -> void:
