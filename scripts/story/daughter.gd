@@ -20,7 +20,7 @@ var mode: Mode = Mode.IDLE
 var _goal: Vector3
 var _seat: Node3D
 var _pivots: Dictionary
-var _phase: float = 0.0
+var _rig: NeonRig
 var _t: float = 0.0
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
@@ -30,6 +30,9 @@ func _ready() -> void:
 	collision_mask = 1
 	_pivots = NeonMannequin.build(self, color)
 	(_pivots["Visual"] as Node3D).scale = Vector3.ONE * size_scale
+	_rig = NeonMannequin.rig_of(_pivots)
+	_rig.body_scale = size_scale
+	_rig.set_base(&"idle", 0.0)
 	if accessory != "":
 		Outfit.attach(_pivots, accessory, color.lerp(Color(1.0, 0.8, 0.3), 0.3), 1.0)
 	var shape: CollisionShape3D = CollisionShape3D.new()
@@ -43,11 +46,13 @@ func _ready() -> void:
 
 func follow() -> void:
 	_unsit()
+	_rig.set_upper(&"", 0.0)
 	mode = Mode.FOLLOW
 
 
 func run_to(point: Vector3) -> void:
 	_unsit()
+	_rig.set_upper(&"", 0.0)
 	_goal = point
 	mode = Mode.GOTO
 
@@ -55,16 +60,12 @@ func run_to(point: Vector3) -> void:
 func sit_on(seat: Node3D) -> void:
 	_seat = seat
 	mode = Mode.SEATED
-	NeonMannequin.pose_sit(_pivots, 0.12)
-	for arm: String in ["ShoulderL", "ShoulderR"]:
-		(_pivots[arm] as Node3D).rotation.x = deg_to_rad(150.0)  # holding the chains
+	NeonMannequin.pose_sit(_pivots, 0.12, &"sit_swing")  # holding the chains, kicking her legs
 
 
 ## Reaching forward for her dad (crash beat).
 func reach() -> void:
-	for arm: String in ["ShoulderL", "ShoulderR"]:
-		(_pivots[arm] as Node3D).rotation.x = deg_to_rad(100.0)
-	(_pivots["ShoulderL"] as Node3D).rotation.z = deg_to_rad(-30.0)
+	_rig.set_upper(&"reach", 1.0)
 
 
 func give_ice_cream() -> void:
@@ -83,9 +84,9 @@ func give_ice_cream() -> void:
 	var s: Node3D = NeonParts.create(NeonParts.flatten(scoop), Color(1.0, 0.55, 0.7), 0.006)
 	s.position.y = 0.09
 	c.add_child(s)
-	c.position = Vector3(0, -0.62, -0.02)
+	c.position = Vector3(0, -0.1, -0.02)
 	c.rotation.x = PI
-	(_pivots["ShoulderR"] as Node3D).add_child(c)
+	(_pivots["HandR"] as Node3D).add_child(c)
 
 
 func _unsit() -> void:
@@ -99,8 +100,6 @@ func _physics_process(delta: float) -> void:
 	_t += delta
 	if mode == Mode.SEATED and _seat != null:
 		global_transform = _seat.global_transform
-		(_pivots["HipL"] as Node3D).rotation.x = deg_to_rad(90.0) + sin(_t * 3.0) * 0.15  # kicking legs
-		(_pivots["HipR"] as Node3D).rotation.x = deg_to_rad(90.0) - sin(_t * 3.0) * 0.15
 		return
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
@@ -131,18 +130,5 @@ func _physics_process(delta: float) -> void:
 	look.y = 0.0
 	if look.length() > 0.01:
 		rotation.y = lerp_angle(rotation.y, atan2(-look.x, -look.z), 1.0 - exp(-10.0 * delta))
-	_animate(delta, h.length())
+	_rig.locomote(global_basis.inverse() * h, &"idle")
 
-
-func _animate(delta: float, speed: float) -> void:
-	var stride: float = clampf(speed / run_speed, 0.0, 1.0)
-	_phase += speed * delta * 4.0
-	var swing: float = sin(_phase) * deg_to_rad(40.0) * stride
-	(_pivots["HipL"] as Node3D).rotation.x = swing
-	(_pivots["HipR"] as Node3D).rotation.x = -swing
-	(_pivots["KneeL"] as Node3D).rotation.x = -maxf(0.0, -sin(_phase)) * deg_to_rad(50.0) * stride
-	(_pivots["KneeR"] as Node3D).rotation.x = -maxf(0.0, sin(_phase)) * deg_to_rad(50.0) * stride
-	(_pivots["ShoulderL"] as Node3D).rotation.x = -swing * 0.8
-	(_pivots["ShoulderR"] as Node3D).rotation.x = swing * 0.8 if not (_pivots["ShoulderR"] as Node3D).get_child_count() > 1 else deg_to_rad(60.0)
-	var bounce: float = absf(sin(_phase)) * 0.04 * stride + sin(_t * 2.0) * 0.008 * (1.0 - stride)
-	(_pivots["Visual"] as Node3D).position.y = bounce

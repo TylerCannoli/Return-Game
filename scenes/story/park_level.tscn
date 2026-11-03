@@ -296,6 +296,7 @@ line_color = Color(1, 0.784314, 0.380392, 1)
 [node name="Vendor" parent="Props" instance=ExtResource("13_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -19)
 color = Color(0.788235, 0.721569, 1, 1)
+talking = true
 
 [node name="Bench" parent="Props" instance=ExtResource("17_r")]
 transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, -26, 0, -8)

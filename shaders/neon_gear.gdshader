@@ -2,6 +2,7 @@
 // the inverted-hull outline shell merged into ONE mesh and one draw call.
 // Vertex COLOR flags the part: R = edge line, G = outline shell, B = glow.
 // The shell is drawn by discarding its front faces (cull is disabled).
+// Also the rigged character body (skinned, fill = 1; neon_body_rig.tres, spec 20).
 // See docs/specs/13-gear-armour.md.
 shader_type spatial;
 render_mode cull_disabled;
@@ -11,6 +12,9 @@ instance uniform vec4 glow_color : source_color = vec4(1.0, 0.9, 0.8, 1.0);
 instance uniform float flash = 0.0;
 // 0 = dark metallic armour faces; 1 = the body's dim fill + rim (accessories).
 instance uniform float fill = 0.0;
+// 1 = faces and glow hidden, only edges + outline drawn (the slow shatter's held
+// facets stand in for the faces, Shatter._adopt).
+instance uniform float hide_faces = 0.0;
 
 uniform float line_energy : hint_range(0.0, 8.0) = 1.5;
 uniform float glow_energy : hint_range(0.0, 16.0) = 2.4;
@@ -51,7 +55,7 @@ void fragment() {
 		SPECULAR = 0.0;
 		EMISSION = c * line_energy + white;
 	} else if (v_flags.b > 0.5) {
-		if (!FRONT_FACING) {
+		if (!FRONT_FACING || hide_faces > 0.5) {
 			discard;
 		}
 		ALBEDO = vec3(0.0);
@@ -59,7 +63,7 @@ void fragment() {
 		SPECULAR = 0.0;
 		EMISSION = glow_color.rgb * glow_energy + white;
 	} else {
-		if (!FRONT_FACING) {
+		if (!FRONT_FACING || hide_faces > 0.5) {
 			discard;
 		}
 		float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), rim_power);
@@ -67,6 +71,6 @@ void fragment() {
 		METALLIC = mix(0.7, 0.0, fill);
 		ROUGHNESS = mix(0.3, 0.35, fill);
 		SPECULAR = mix(0.5, 0.0, fill);
-		EMISSION = c * mix(armour_rim * fres, fill_energy + rim_energy * fres, fill) + white * 0.5;
+		EMISSION = c * mix(armour_rim * fres, fill_energy + rim_energy * fres, fill) + white * mix(0.5, 1.0, fill);
 	}
 }
