@@ -900,6 +900,204 @@ def water_lap(rng, v):
 
 
 # =====================================================================================
+# ARSENAL (spec 19): rifle, shotgun, blade, grenades
+# =====================================================================================
+@sound("rifle", variants=3, rms=-16.5, over=5.0)
+def rifle(rng, v):
+    """Tighter and snappier than the pistol: a hard crack, short punch, quick bolt tick."""
+    crack_c = [3400, 3900, 3100][v]
+    body_f = [105, 118, 98][v]
+    out = zeros(0.5)
+    click = hp_burst(rng, 0.003, 2500, 0.0005)
+    click[0] += 1.4
+    put(out, click, 0.0, 1.0)
+    crack = burst(rng, 0.05, crack_c * 0.5, crack_c * 1.9, 0.006 + 0.001 * v, attack=0.0003, order=2)
+    put(out, D.drive(crack * 3.0, 2.5), 0.0002, 0.9)
+    put(out, hp_burst(rng, 0.035, 6000, 0.004), 0.0, 0.4)
+    body = drop_sine(0.12, body_f * 3.0, body_f, 0.007, 0.03, harm=((2, 0.3),))
+    put(out, D.drive(body * 2.0, 2.8), 0.0004, 0.85)
+    put(out, lp_burst(rng, 0.08, 220, 0.022, attack=0.0008), 0.0, 0.55)
+    tick_t = [0.028, 0.032, 0.025][v]
+    tk = modal(rng, 0.05, np.array([2600, 4300, 6900]) * rng.uniform(0.96, 1.04), [0.007, 0.005, 0.003], [0.6, 0.4, 0.25])
+    put(out, tk + hp_burst(rng, 0.01, 3000, 0.0012), tick_t, 0.18)
+    put(out, lp_burst(rng, 0.25, 1100, 0.05, attack=0.006), 0.03, 0.07)
+    return room(out, rng, size=[0.45, 0.4, 0.5][v], wet=0.12, damping=5000, predelay=0.005, tail=0.0)
+
+
+@sound("shotgun", variants=2, rms=-14.0, over=6.0)
+def shotgun(rng, v):
+    """Huge boom: wide blast, deep driven punch, a long slap off the walls."""
+    out = zeros(1.4)
+    click = hp_burst(rng, 0.005, 1200, 0.001)
+    click[0] += 1.5
+    put(out, click, 0.0, 1.0)
+    blast = burst(rng, 0.25, 200, 3200, 0.035, attack=0.0005, order=2)
+    put(out, D.lowpass(D.drive(blast * 3.0, 3.0), 4500), 0.0, 0.9)
+    put(out, hp_burst(rng, 0.08, 4000, 0.01), 0.0, 0.25)
+    body = drop_sine(0.6, [190, 170][v], [44, 40][v], 0.025, 0.14, harm=((2, 0.35), (3, 0.12)))
+    put(out, D.drive(body * 2.2, 3.0), 0.0005, 1.4)
+    put(out, lp_burst(rng, 0.5, 140, 0.11, attack=0.002), 0.0, 1.3)
+    put(out, burst(rng, 0.7, 250, 1800, 0.16, attack=0.02), 0.04, 0.22)
+    put(out, lp_burst(rng, 0.9, 700, 0.22, attack=0.03), 0.09, 0.12)
+    return room(out, rng, size=[1.0, 1.15][v], wet=0.24, damping=3800, predelay=0.012, tail=0.0)
+
+
+def _clack(rng, base, scale=1.0, dec=1.0):
+    fr = np.array(base) * scale * rng.uniform(0.97, 1.03)
+    return modal(rng, 0.2, fr, [0.03 * dec, 0.022 * dec, 0.014 * dec, 0.009 * dec][:len(fr)],
+                 [0.8, 0.6, 0.4, 0.25][:len(fr)]) + hp_burst(rng, 0.012, 1600, 0.0015) * 1.3
+
+
+@sound("shotgun_pump", rms=-17.0)
+def shotgun_pump(rng, v):
+    out = zeros(0.5)
+    # Back: rattle of the forend on the tube, then a heavy stop.
+    put(out, burst(rng, 0.12, 700, 4200, 0.05, attack=0.03) * f32(1 + 0.6 * np.sin(TAU * 55 * t_axis(n(0.12)))), 0.0, 0.5)
+    put(out, _clack(rng, [980, 1890, 3100, 4600]), 0.1, 0.9)
+    put(out, drop_sine(0.1, 300, 140, 0.01, 0.03), 0.1, 0.6)
+    # Forward: slide and the bolt slamming home.
+    put(out, burst(rng, 0.09, 900, 5000, 0.04, attack=0.02), 0.17, 0.4)
+    put(out, _clack(rng, [1250, 2380, 3650, 5200], dec=1.2), 0.25, 1.0)
+    put(out, drop_sine(0.12, 360, 160, 0.01, 0.035), 0.25, 0.7)
+    return room(out, rng, size=0.3, wet=0.12, tail=0.0)
+
+
+@sound("shotgun_shell", rms=-22.0)
+def shotgun_shell(rng, v):
+    out = zeros(0.25)
+    put(out, burst(rng, 0.05, 600, 3000, 0.02, attack=0.015), 0.0, 0.4)
+    put(out, modal(rng, 0.1, [720, 1530, 2900], [0.02, 0.012, 0.008], [0.7, 0.4, 0.2]), 0.04, 0.7)
+    put(out, _clack(rng, [2100, 3700, 5600], dec=0.5), 0.05, 0.5)
+    return room(out, rng, size=0.22, wet=0.08, tail=0.0)
+
+
+@sound("rifle_mag_out", rms=-22.0)
+def rifle_mag_out(rng, v):
+    out = zeros(0.4)
+    put(out, _clack(rng, [2300, 3900, 5600], dec=0.4), 0.0, 0.7)
+    slide_ = burst(rng, 0.14, 700, 3800, 0.06, attack=0.04) * f32(1 + 0.5 * np.sin(TAU * 48 * t_axis(n(0.14))))
+    put(out, slide_, 0.015, 0.5)
+    put(out, modal(rng, 0.15, [880, 1720, 2950], [0.03, 0.02, 0.012], [0.6, 0.4, 0.25]), 0.14, 0.35)
+    return room(out, rng, size=0.25, wet=0.1, tail=0.0)
+
+
+@sound("rifle_mag_in", rms=-19.0)
+def rifle_mag_in(rng, v):
+    out = zeros(0.36)
+    put(out, burst(rng, 0.07, 800, 4500, 0.035, attack=0.025), 0, 0.35)
+    put(out, _clack(rng, [940, 2110, 3340, 4800], dec=1.1), 0.065, 1.0)
+    put(out, drop_sine(0.12, 360, 170, 0.01, 0.025), 0.065, 0.7)
+    return room(out, rng, size=0.25, wet=0.1, tail=0.0)
+
+
+@sound("rifle_bolt", rms=-19.0)
+def rifle_bolt(rng, v):
+    out = zeros(0.45)
+    put(out, burst(rng, 0.1, 1200, 6000, 0.04, attack=0.05), 0.0, 0.35)
+    put(out, _clack(rng, [1700, 3050, 4700], dec=0.6), 0.08, 0.6)
+    put(out, _clack(rng, [1320, 2550, 3900, 5650], dec=1.1), 0.2, 1.0)
+    put(out, drop_sine(0.1, 330, 150, 0.008, 0.025), 0.2, 0.6)
+    return room(out, rng, size=0.28, wet=0.12, tail=0.0)
+
+
+@sound("weapon_switch", rms=-25.0)
+def weapon_switch(rng, v):
+    out = zeros(0.3)
+    put(out, grains(rng, 0.2, 8, 900, 5000, glen=(0.02, 0.06), spread=0.12), 0, 0.6)
+    put(out, _clack(rng, [2600, 4400, 6300], dec=0.35), 0.06, 0.6)
+    put(out, _clack(rng, [1900, 3300], dec=0.5), 0.13, 0.4)
+    return out
+
+
+@sound("melee_swing", rms=-18.0)
+def melee_swing(rng, v):
+    """Blade snaps out of the forearm (rising metallic schwing) and slices the air."""
+    dur = 0.5
+    out = zeros(dur)
+    put(out, _clack(rng, [3100, 5200, 7400], dec=0.5), 0.0, 0.5)
+    ln = n(0.3)
+    t = t_axis(ln)
+    ring = D.sine(D.glide(2400, 4800, ln, 0.5), ln) * env(ln, 0.12, 0.004)
+    ring += 0.4 * D.sine(D.glide(3700, 7300, ln, 0.5), ln) * env(ln, 0.08, 0.004)
+    put(out, ring, 0.0, 0.18)
+    put(out, hp_burst(rng, 0.08, 5000, 0.02, attack=0.01) * f32(np.ones(n(0.08))), 0.0, 0.3)
+    length = n(0.36)
+    fc = lambda tt: 600 * (5200 / 600) ** np.clip(tt / 0.14, 0, 1) * np.where(tt > 0.14, (900 / 5200) ** ((tt - 0.14) / 0.22), 1)
+    air = stft_filter(wn(rng, length), fc, mode="band", bw=0.8) * env(length, 0.09, attack=0.05)
+    put(out, air, 0.03, 1.8)
+    l2 = n(0.2)
+    put(out, D.fm(D.glide(900, 260, l2, 0.6), l2, 1.5, 2.0) * env(l2, 0.05, 0.005), 0.06, 0.1)
+    _ = t
+    return out
+
+
+@sound("melee_hit", rms=-15.0, over=5.0)
+def melee_hit(rng, v):
+    """Heavy blade impact: a thick punch, a glassy crunch and an electric zap."""
+    out = zeros(0.7)
+    put(out, D.drive(drop_sine(0.3, 220, 55, 0.02, 0.08, harm=((2, 0.3),)) * 2.0, 2.5), 0.0, 1.0)
+    put(out, D.drive(burst(rng, 0.15, 400, 5000, 0.03) * 2.5, 2.0), 0.0, 0.8)
+    put(out, grains(rng, 0.3, 90, 3000, 12000, glen=(0.001, 0.004), spread=0.18, density_decay=0.05), 0.0, 0.45)
+    ln = n(0.25)
+    zap = D.fm(D.glide(2200, 300, ln, 0.4), ln, 2.76, 6.0 * env(ln, 0.04) + 0.5) * env(ln, 0.07, 0.001)
+    put(out, zap, 0.005, 0.35)
+    put(out, bell(rng, 0.5, 3300, 0.18, ratios=(1.0, 2.4, 3.9), amps=(0.6, 0.3, 0.15)), 0.0, 0.15)
+    return room(out, rng, size=0.5, wet=0.15, damping=6000, tail=0.0)
+
+
+@sound("grenade_throw", rms=-22.0)
+def grenade_throw(rng, v):
+    out = zeros(0.5)
+    put(out, modal(rng, 0.1, [3900, 6200, 8100], [0.012, 0.008, 0.005], [0.7, 0.4, 0.2]), 0.0, 0.5)  # pin
+    put(out, modal(rng, 0.15, [1450, 2900], [0.03, 0.015], [0.5, 0.25]), 0.05, 0.35)  # spoon
+    length = n(0.32)
+    fc = lambda tt: 500 * (3000 / 500) ** np.clip(tt / 0.12, 0, 1) * np.where(tt > 0.12, (700 / 3000) ** ((tt - 0.12) / 0.2), 1)
+    put(out, stft_filter(wn(rng, length), fc, mode="band", bw=0.9) * env(length, 0.1, attack=0.05), 0.08, 1.4)
+    return out
+
+
+@sound("grenade_bounce", variants=3, rms=-21.0)
+def grenade_bounce(rng, v):
+    base = [620, 700, 560][v]
+    out = zeros(0.35)
+    put(out, modal(rng, 0.3, np.array([base, base * 2.31, base * 3.9, base * 5.6]),
+                   [0.05, 0.03, 0.018, 0.01], [0.8, 0.5, 0.3, 0.15]), 0.0, 0.8)
+    put(out, burst(rng, 0.03, 300, 3500, 0.006), 0.0, 0.7)
+    put(out, drop_sine(0.08, 260, 120, 0.008, 0.02), 0.0, 0.5)
+    return room(out, rng, size=0.3, wet=0.1, tail=0.0)
+
+
+@sound("grenade_explode", variants=2, rms=-13.0, over=7.0)
+def grenade_explode(rng, v):
+    """Big neon boom: blast and a driven punch, a sub drop, a downward synth zap, and
+    a long sparkly tail of glassy grains and chimes."""
+    out = zeros(3.2)
+    click = hp_burst(rng, 0.006, 900, 0.0012)
+    click[0] += 1.6
+    put(out, click, 0.0, 1.0)
+    put(out, D.lowpass(D.drive(burst(rng, 0.5, 120, 3500, 0.07, attack=0.0008) * 3.0, 3.0), 5000), 0.0, 0.85)
+    put(out, D.drive(drop_sine(0.9, [150, 135][v], 32, 0.04, 0.3, harm=((2, 0.3),)) * 2.4, 2.5), 0.0, 1.4)
+    # Sub drop: a long low sine sliding down.
+    ls = n(1.6)
+    sub = D.sine(D.glide(78, 26, ls, 0.6), ls) * env(ls, 0.55, 0.01)
+    put(out, sub, 0.0, 1.3)
+    put(out, lp_burst(rng, 1.4, 260, 0.35, attack=0.01), 0.0, 1.0)
+    # Neon zap: FM sweep downward with a little delay.
+    lz = n(0.7)
+    zap = D.fm(D.glide([3200, 2600][v], 110, lz, 0.35), lz, [1.414, 2.0][v], 7.0 * env(lz, 0.2) + 0.8) * env(lz, 0.2, 0.002)
+    put(out, D.delay(f32(zap), 0.09, feedback=0.35, wet=0.3, taps=4, damping=4000), 0.004, 0.32)
+    put(out, burst(rng, 1.4, 300, 2500, 0.35, attack=0.04), 0.03, 0.25)
+    # Sparkly tail.
+    put(out, grains(rng, 2.6, 420, 3000, 14000, glen=(0.001, 0.005), spread=2.2, density_decay=0.55), 0.03, 0.28)
+    for _ in range(18):
+        f = math.exp(rng.uniform(math.log(2400), math.log(8500)))
+        dec = rng.uniform(0.15, 0.6)
+        put(out, modal(rng, dec * 4, [f, f * rng.uniform(2.3, 2.9)], [dec, dec * 0.4], [1.0, 0.3]),
+            0.05 + rng.exponential(0.35), rng.uniform(0.05, 0.13))
+    return room(out, rng, size=2.0, wet=0.3, damping=4500, predelay=0.02, tail=0.0)
+
+
+# =====================================================================================
 # STORY
 # =====================================================================================
 @sound("crash", rms=-14.0, over=6.0)

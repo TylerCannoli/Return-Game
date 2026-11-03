@@ -20,5 +20,7 @@ environment = ExtResource("1_env")
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 58)
+loadout = Array[String](["pistol", "rifle", "shotgun"])
+grenades = 4
 
 [node name="Hud" parent="." instance=ExtResource("4_hud")]

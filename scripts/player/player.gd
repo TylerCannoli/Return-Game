@@ -39,8 +39,15 @@ extends CharacterBody3D
 @export var regen_delay: float = 4.0  ## Seconds without damage before regen starts.
 @export var regen_rate: float = 12.0  ## Health per second.
 
+@export_group("Arsenal")
+## Weapons this player carries, in slot order (1, 2, 3): "pistol", "rifle", "shotgun".
+## See docs/specs/19-arsenal.md.
+@export var loadout: Array[String] = ["pistol"]
+## Grenades carried (G throws one).
+@export var grenades: int = 0
+
 @export_group("Story")
-## False = unarmed (pistol hidden and disabled): story scenes.
+## False = unarmed (weapons hidden and disabled): story scenes.
 @export var armed: bool = true:
 	set(value):
 		armed = value
@@ -321,8 +328,10 @@ func _update_fov(real_delta: float) -> void:
 func _apply_armed() -> void:
 	if not is_node_ready():
 		return
-	var pistol: Node3D = find_child("Pistol", true, false) as Node3D
-	if pistol != null:
-		pistol.visible = armed
-		pistol.process_mode = Node.PROCESS_MODE_INHERIT if armed else Node.PROCESS_MODE_DISABLED
+	var arsenal: Node3D = find_child("Arsenal", true, false) as Node3D
+	if arsenal == null:
+		arsenal = find_child("Pistol", true, false) as Node3D
+	if arsenal != null:
+		arsenal.visible = armed
+		arsenal.process_mode = Node.PROCESS_MODE_INHERIT if armed else Node.PROCESS_MODE_DISABLED
 	GameEvents.combat_hud_visible.emit.call_deferred(armed)  # HUD may not be ready yet
