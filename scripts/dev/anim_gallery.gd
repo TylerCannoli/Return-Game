@@ -43,6 +43,8 @@ const ENTRIES: Array = [
 	["sit_swing", "sit_swing", 0.3, "", "", 0.0, "", 0.0, 0.55],
 	["ride", "ride", 0.0, "", "", 0.0, "", 0.0, 0.62],
 	["ride_aim", "ride_aim", 0.0, "gun", "", 0.0, "", 0.0, 0.62],
+	["drive", "drive", 0.0, "", "", 0.0, "", 0.0, 0.55],
+	["sit_brace", "sit_brace", 0.0, "", "", 0.0, "", 0.0, 0.55],
 	["reach", "idle", 0.0, "", "reach", 0.0, "", 0.0, -1.0],
 ]
 
@@ -136,12 +138,13 @@ func _seat(pos: Vector3, height: float, bike: bool) -> void:
 		var bar: BoxMesh = BoxMesh.new()
 		bar.size = Vector3(0.7, 0.04, 0.04)
 		var b: Node3D = NeonParts.create(bar, Color(0.4, 0.5, 0.9), 0.006)
-		b.position = pos + Vector3(0, height + 0.32, -0.62)
+		var off: float = height - NeonMannequin.REST_PELVIS_Y  # model space -> world
+		b.position = pos + Vector3(0, RigClips.BIKE_BARS.y + off, RigClips.BIKE_BARS.z)
 		add_child(b)
 		var peg: BoxMesh = BoxMesh.new()
 		peg.size = Vector3(0.6, 0.03, 0.06)
 		var pg: Node3D = NeonParts.create(peg, Color(0.4, 0.5, 0.9), 0.006)
-		pg.position = pos + Vector3(0, height - 0.3, 0.12)
+		pg.position = pos + Vector3(0, RigClips.BIKE_PEGS.y + off - 0.09, RigClips.BIKE_PEGS.z)
 		add_child(pg)
 
 

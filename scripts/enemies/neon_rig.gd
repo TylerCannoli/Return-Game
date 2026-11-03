@@ -63,6 +63,7 @@ var _aim_pitch: float = 0.0
 var _aim_weight: float = 0.0
 var _aim_target_weight: float = 0.0
 var _adds: Array = []  ## [Animation, time]
+var _twist: float = 0.0
 var _pending: float = 0.0
 var _frame: int = 0
 var _lod_offset: int = 0
@@ -73,6 +74,7 @@ var _bone_spine2: int = -1
 var _bone_head: int = -1
 var _bone_neck: int = -1
 var _bone_arms: PackedInt32Array = PackedInt32Array()
+var _spine: PackedInt32Array = PackedInt32Array()
 var _shatter: Array = []  ## [bone index, PackedVector3Array model-space faces, rest origin]
 
 
@@ -91,6 +93,7 @@ func setup(skel: Skeleton3D, anim_player: AnimationPlayer, pivots_by_bone: Array
 	_bone_neck = skel.find_bone("mixamorig_Neck")
 	_bone_head = skel.find_bone("mixamorig_Head")
 	_bone_arms = PackedInt32Array([skel.find_bone("mixamorig_LeftArm"), skel.find_bone("mixamorig_RightArm")])
+	_spine = PackedInt32Array([skel.find_bone("mixamorig_Spine"), skel.find_bone("mixamorig_Spine1"), _bone_spine2])
 	_lod_offset = randi() % 6
 
 
@@ -177,6 +180,12 @@ func set_upper(clip: StringName, weight: float) -> void:
 func set_aim(pitch: float, weight: float = 1.0) -> void:
 	_aim_pitch = pitch
 	_aim_target_weight = clampf(weight, 0.0, 1.0)
+
+
+## Turns the torso by [param yaw] radians (+ = left), spread over the three spine bones
+## (a rider aiming back, ride_aim). 0 = off.
+func set_twist(yaw: float) -> void:
+	_twist = yaw
 
 
 ## Pistol recoil (additive one-shot).
@@ -293,6 +302,9 @@ func _advance(dt: float) -> void:
 		_tilt(_bone_head, p * 0.25)
 		for b: int in _bone_arms:
 			_tilt(b, p * 0.65)
+	if _twist != 0.0:
+		for b: int in _spine:
+			skeleton.set_bone_pose_rotation(b, skeleton.get_bone_pose_rotation(b) * Quaternion(Vector3.UP, _twist / 3.0))
 	# Additive one-shots.
 	var i2: int = _adds.size() - 1
 	while i2 >= 0:

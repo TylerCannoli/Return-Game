@@ -3,7 +3,7 @@
 **Goal:** a readable, satisfying enemy: a faceless glass mannequin that glows from within, flashes when hit, and **shatters into facet shards** (which hang in the air during Surge). Then basic shooter AI.
 
 ## Look (per CLAUDE.md)
-- **Body:** low-poly faceted primitives (6-sided cylinders, a gem-like head) with **flat normals**, assembled into a humanoid with pivots (hips, knees, shoulders) for procedural animation.
+- **Body:** low-poly faceted primitives (6-sided cylinders, a gem-like head) with **flat normals**, assembled into a humanoid on a Mixamo-named skeleton (spec 20 task 2; originally pivots for procedural animation).
 - **Shader:** `shaders/neon_enemy.gdshader`, opaque so it reflects in the SSR floor. Emission = colour × (`fill` 0.35 + `rim` 1.6 × fresnel). Flat normals make each facet catch the rim differently, which gives the crystal look. `instance uniform flash` adds white on hit.
 - **Edges:** brighter feature lines in the same colour (thickness 0.012, angle 20°), via `NeonParts`.
 - **Colour:** `faction_color`, default **orange-red** (1.0, 0.35, 0.1), chosen to contrast with the magenta/cyan alley (DECISIONS: contrast rule, enemies need not be red).
@@ -24,7 +24,7 @@
 ## AI (task 3)
 - `NavigationRegion3D` baked at runtime from the room's static colliders (agent radius 0.4, height 1.8).
 - **States:** `REPOSITION` (navigate to a point 7–14 m from the player with line of sight) → `AIM` (face the player; the gun glows over a 0.55 s **telegraph**) → `FIRE` (an `EnemyBullet` tracer at 20 m/s, 10 damage, with a small aim error) → `COOLDOWN` (0.9–1.6 s) → loop; it re-positions after every 2–3 shots or when it loses line of sight.
-- Moves at 3.2 m/s with procedural walk animation (leg swing proportional to speed). It turns to face its velocity while moving and the player while aiming.
+- Moves at 3.2 m/s; animation is the rigged clips (walk/run matched to speed, aim, recoil, hit reacts: spec 20 task 2). It turns to face its velocity while moving and the player while aiming.
 - Everything runs in world time, so Surge slows enemies, their bullets and their telegraphs.
 
 ## Testing

@@ -900,10 +900,13 @@ def build_armored_truck():
         cut(cab, box("Chamfer", (0.8, 0.8, 4.0), (sx * 1.62, 5.65, 2.0), rot=(0, 0, 45)))
         cut(cab, beam("RoofChamfer", (sx * 1.6, 2.4, 3.6), (sx * 1.6, 5.6, 3.6), 0.55, 0.55, ref=(1, 0, 1)))
     cs = []
-    # Slit windscreen (two narrow panes) and side vision slits.
+    # Hollow cab (the crew shows through the glass): an inner profile 0.12 m in.
+    cs.append(extrude_x("CabInner", [(2.72, 1.02), (5.33, 1.02), (5.42, 1.9), (4.95, 3.02), (4.27, 3.42),
+                                     (2.72, 3.42)], -1.33, 1.33))
+    # Armoured windscreen (two panes split by a centre post) and side windows, cut through.
     for sx in (1, -1):
-        cs.append(beam("Slit", (sx * 0.55, 5.53, 2.08), (sx * 0.55, 5.18, 2.78), 0.85, 0.08))
-        cs.append(box("SideSlit", (0.1, 1.0, 0.2), (sx * 1.45, 3.9, 2.55)))
+        cs.append(beam("Screen", (sx * 0.62, 5.6, 1.98), (sx * 0.62, 5.08, 2.98), 1.08, 0.6))
+        cs.append(box("SideWin", (0.6, 1.25, 0.62), (sx * 1.45, 4.05, 2.55)))
         cs.append(box("DoorSeam", (0.06, 0.012, 2.0), (sx * 1.45, 3.0, 2.0)))
         cs.append(box("DoorSeam", (0.06, 0.012, 2.0), (sx * 1.45, 4.6, 2.0)))
         cs.append(box("PlateLine", (0.06, 2.8, 0.012), (sx * 1.45, 4.0, 1.5)))
@@ -922,6 +925,12 @@ def build_armored_truck():
         gs.append(box("RoofPlate", (2.8, 0.02, 0.06), (0, -4.5 + k * 2.0, 3.8)))
     grooves(cargo, gs)
     parts = [cab, cargo]
+    # Window frames: a proud rim round each opening so the glass reads.
+    for sx in (1, -1):
+        for a, b in (((sx * 0.08, 5.6, 1.98), (sx * 0.08, 5.08, 2.98)), ((sx * 1.16, 5.6, 1.98), (sx * 1.16, 5.08, 2.98))):
+            parts.append(beam("ScreenPost", a, b, 0.08, 0.1))
+        parts.append(box("WinFrameT", (0.06, 1.33, 0.06), (sx * 1.47, 4.05, 2.88)))
+        parts.append(box("WinFrameB", (0.06, 1.33, 0.06), (sx * 1.47, 4.05, 2.22)))
     # Bolts along the plate seams.
     for sx in (1, -1):
         for k in range(8):
@@ -961,6 +970,7 @@ def build_armored_truck():
     for sx in (1, -1):
         parts.append(box("LampBox", (0.5, 0.12, 0.3), (sx * 1.0, 5.52, 1.78)))
     join("Body", parts)
+    truck_cab_interior()
     join("Glow_HeadBar", [box("Lamp", (0.3, 0.04, 0.1), (-1.05 + k * 0.42, 4.38, 3.78)) for k in range(6)])
     join("Glow_Head", [box("Head", (0.42, 0.04, 0.22), (sx * 1.0, 5.59, 1.78)) for sx in (1, -1)])
     join("Glow_Strip", [beam("Strip", (-1.4, 5.66, 1.56), (1.4, 5.66, 1.56), 0.05, 0.05, ref=(0, 0, 1))])
@@ -969,6 +979,37 @@ def build_armored_truck():
             place_wheel(suffix + side, (sx * 1.25, y, 0.6), 0.6, 0.42, spokes=6, rim=0.55)
     empty("LampL", (-1.0, 5.65, 1.78))
     empty("LampR", (1.0, 5.65, 1.78))
+
+
+def truck_cab_interior():
+    """Two crew seats, the dash and a wheel (left-hand drive), the glass, and seat empties
+    (DriverSeat / PassengerSeat: on the cushion, for the seated crew in ChaseDirector)."""
+    parts = []
+    for sx in (1, -1):
+        x = sx * 0.62
+        cush = box("Cushion", (0.62, 0.6, 0.14), (x, 3.55, 1.5))
+        bevel(cush, 0.03, angle=30)
+        parts.append(cush)
+        back = beam("Back", (x, 3.2, 1.55), (x, 3.05, 2.45), 0.62, 0.14, ref=(1, 0, 0))
+        bevel(back, 0.03)
+        parts.append(back)
+        parts.append(box("Pedestal", (0.4, 0.4, 0.42), (x, 3.55, 1.22)))
+    dash = extrude_x("Dash", [(4.7, 1.02), (5.3, 1.02), (5.3, 2.05), (4.95, 2.1), (4.7, 1.9)], -1.3, 1.3)
+    bevel(dash, 0.02, angle=30)
+    parts.append(dash)
+    parts.append(beam("Column", (-0.62, 4.85, 1.95), (-0.62, 4.5, 2.15), 0.07, 0.07))
+    wheel_ = cyl("Wheel", 0.22, 0.04, (-0.62, 4.45, 2.18), rot=(62, 0, 0), verts=10)
+    cut(wheel_, cyl("Hole", 0.17, 0.2, (-0.62, 4.45, 2.18), rot=(62, 0, 0), verts=10))
+    parts.append(wheel_)
+    parts.append(box("Bulkhead", (2.66, 0.08, 2.4), (0, 2.76, 2.22)))
+    join("Int_Cab", parts)
+    glass = []
+    for sx in (1, -1):
+        glass.append(beam("Screen", (sx * 0.62, 5.56, 1.98), (sx * 0.62, 5.04, 2.98), 1.0, 0.012))
+        glass.append(box("SideWin", (0.012, 1.2, 0.6), (sx * 1.42, 4.05, 2.55)))
+    join("Glass_Cab", glass)
+    empty("DriverSeat", (-0.62, 3.6, 1.57))
+    empty("PassengerSeat", (0.62, 3.6, 1.57))
 
 
 # --- Main --------------------------------------------------------------------

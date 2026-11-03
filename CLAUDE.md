@@ -29,7 +29,7 @@ timeout 250 godot --headless --path . -s -d --remote-debug tcp://127.0.0.1:0 \
     'C:\Users\FreeGeek\AppData\Local\Temp\cap.png' 90 clean scene=res://scenes/district_main.tscn "at=x,y,z,yaw,pitch"
   "$EXE" --path 'C:\Users\FreeGeek\Documents\first-go' --resolution 1920x1080 -s res://tools/benchmark.gd -- 0 scene=... at=x,y,z,yaw
   ```
-  Capture options: `surge`, `fire`, `kill`, `clean`, `execute` (with `at=` next to an enemy: 4 frames of a claw execution), and repeatable `at=` (writes `_1.png`, `_2.png`, …). Read the PNG back via `/mnt/c/...`. Benchmark options: `nobatch`, `nokit`. The performance bar is **≥200 fps at 1080p**. The user may have the Godot editor open, which competes for the GPU, so rerun if numbers look low and never kill other Godot processes.
+  Capture options: `surge`, `fire`, `kill`, `clean` (also hides the Story overlay), `execute` (with `at=` next to an enemy: 4 frames of a claw execution), and repeatable `at=` (writes `_1.png`, `_2.png`, …). Story scenes without a Player: `chase_t=T` seeks the scene's `Director` to world time T (use few frames), repeatable `cam=x,y,z,tx,ty,tz` renders from a free camera (`_cam1.png`, …), and `follow=Node` makes `cam=` numbers local to that node (e.g. `follow=Car`). Read the PNG back via `/mnt/c/...`. Benchmark options: `nobatch`, `nokit`, `chase_t=T` (holds the chase at T). The performance bar is **≥200 fps at 1080p**. The user may have the Godot editor open, which competes for the GPU, so rerun if numbers look low and never kill other Godot processes.
 - **Generated scenes: edit the generator, never the `.tscn`.** Run with `PYTHONDONTWRITEBYTECODE=1 python3 tools/gen_<name>.py`:
   - `gen_district.py` → `scenes/district/district.tscn`
   - `gen_complex.py` → `scenes/missions/complex.tscn`
@@ -45,10 +45,11 @@ timeout 250 godot --headless --path . -s -d --remote-debug tcp://127.0.0.1:0 \
   - Footstep surfaces come from `surface=` metadata set by the generators (`neon_gen` `box`/`collider`/`floor_plane`/`surface_area`).
   - `audio-python tools/gen_music.py --check` verifies loop lengths; `--patch-imports` sets the loop flags.
 - **Models are scripted Blender**: `blender -b --factory-startup --python tools/blender/build_<x>.py -- <out>`, then `godot --headless --path . --import`.
-  - `build_angular_character.py --jitter 0` → `angular_clean.glb`
-  - `build_weapons.py` (rifle, shotgun, blade; imports `build_pistol.py`), `build_gear.py`, `build_kit.py`, `build_props.py` (51 props plus `manifest.json`), `build_vehicles.py`, `build_pistol.py`
+  - `build_rig.py -- assets/models/characters/rig_clean.glb`: **the character body in use**. The angular clean body as 19 rigid parts plus a 22-bone armature with Mixamo names (`mixamorig:Hips` … `ToeBase`), each part 100 % on one bone. It reuses `build_angular_character.py`.
+  - `build_angular_character.py --jitter 0` → `angular_clean.glb` (the unrigged original)
+  - `build_weapons.py` (rifle, shotgun, blade; imports `build_pistol.py`), `build_gear.py`, `build_kit.py`, `build_props.py` (77 props plus `manifest.json`), `build_vehicles.py`, `build_pistol.py`
   - `build_smooth_character.py` and `build_character.py` are kept alternatives.
-  - Convention: Blender is Z-up facing +Y (Godot −Z); character parts have their origins on the `NeonMannequin` joints; `Glow_*` objects render as solid light.
+  - Convention: Blender is Z-up facing +Y (Godot −Z); character parts have their origins on the `NeonMannequin` joints (rig parts sit at the world origin, skinned); `Glow_*` objects render as solid light.
 
 ## Architecture
 
@@ -101,6 +102,22 @@ Getting this wrong is the main source of Surge bugs.
 ### Level building (Python → `.tscn`)
 `tools/neon_gen.py` is the shared scene writer and helper library: `box()`, `ring()` (building rows), `shell()` (interior rooms made from wall slabs, because box faces are invisible from inside), `kit()`, `floor_plane()`, `collider()` (invisible ramps under visual stairs) and `encounter(…, tiers=, heavy_from=, max_heavy=)`. Props come from `tools/neon_props.py` (`prop(…, scale=)`, `tree()`). Also `shell(..., y0=)` for upper floors, multi-wall `glass_side` (e.g. `"nwe"`), `encounter(..., extra=)`, and `floor_plane(..., paving=)` (None = glowing grid; 1 = line-free wet asphalt, DECISIONS #27). Generators use seeded RNGs, so output is deterministic. Levels bake a `NavRegion` at runtime from static colliders in group `navigation_source`.
 
+### Characters: skeleton and animation (spec 20 task 2)
+- **Building:** `NeonMannequin.build(parent, color)` builds a `Skeleton3D` (bones `mixamorig_*`, identity rest rotations) and **one skinned mesh** for the body (faces, edge lines and outline in one draw call, gear shader with `fill = 1`). It returns the pivots dictionary:
+  - the old keys ("Visual", "Pelvis", "Chest", "Head", "ShoulderL/R", "HipL/R", "KneeL/R") at the old joints;
+  - new keys: "Spine", "Neck", "ClavicleL/R", "ElbowL/R", "HandL/R", "FootL/R", "ToeL/R";
+  - "Rig" (`NeonRig`), "Skeleton", "Body", "Player".
+  Gear, weapons and props parent to pivots (weapons to "HandR": `Grunt.make_weapon`).
+- **Manual vs animated:** until a clip plays, a rig is in manual mode: code may rotate the nested pivots (the old API) and the rig copies them onto the bones. The first clip switches it to animated: pivots go flat under the Visual and follow their bones.
+- **Clips (`RigClips`):** authored in code as one shared `AnimationLibrary`. Locomotion is generated with leg IK and played at speed / `RigClips.SPEED`, so feet don't slide; hands are placed with arm IK. `RigClips.retarget(anim, skeleton)` converts Mixamo clips (bones `mixamorig_*`, any rest pose).
+- **`NeonRig` API:**
+  - `locomote(local_velocity, base)`, `set_base`, `play_action(clip, blend, speed, fit_seconds)`, `stop_action`
+  - `set_upper(clip, weight)`, `set_aim(pitch, weight)`, `set_twist(yaw)`
+  - `fire()`, `hit(from_front)`, `root_offset`, `step_phase` (footsteps), `body_scale`, `freeze()`
+  - `NeonMannequin.pose_sit(pivots, pelvis_y, clip)` / `pose_stand`
+- **World time:** everything runs in `_process(delta)`, so Surge slows it. Off-screen and far (>28 m) rigs update less often.
+- **Checking:** `scenes/dev/anim_gallery.tscn` (capture with `scene=`; options `only=a,b`, `turn=deg`, `close`, `live` = real grunts fighting a dummy target, `live people` = Rena seated plus NPCs).
+
 ### Combat
 - **Collision layers:** 1 world, 2 player, 3 enemies, 4 hitboxes, 5 debris.
 - **Moveset:** walk, sprint, crouch, jump plus double jump (`Player.air_jumps`), and the dash. Progression (spec in `docs/story-plan.html`) will gate abilities later.
@@ -115,5 +132,5 @@ Getting this wrong is the main source of Surge bugs.
 - `.import` and `.uid` files are tracked. `.godot/`, `reports/` and `__pycache__/` are not.
 - When the Godot editor reports files changed on disk, the user must click **Reload**, or the editor overwrites `project.godot` and scene edits.
 - An untracked `scenes/main.tscn` (the first test scene, re-saved by the editor) is unused; it was left alone pending the user.
-- **In progress:** `docs/specs/20-visual-sprint.md` (draft) is moving characters to rigged, more detailed models. `tools/blender/build_suit_character.py` and its `suit*.glb` are previewed in `scenes/dev/suit_compare.tscn` and are not yet used by `NeonMannequin`. Story/boss/route plan: `docs/story-plan.html` (decisions in `DECISIONS.md` #24–28).
+- **In progress:** `docs/specs/20-visual-sprint.md` (draft): task 2, rigged + animated characters, is built; next are the detailed models. `tools/blender/build_suit_character.py` and its `suit*.glb` are previewed in `scenes/dev/suit_compare.tscn` and are not yet used by `NeonMannequin`. Story/boss/route plan: `docs/story-plan.html` (decisions in `DECISIONS.md` #24–28).
 - **Parallel work:** past art passes ran agents in git worktrees at `../first-go-wt/<name>` on `art/*` branches, each owning disjoint files, then merged into `main`.

@@ -16,7 +16,7 @@
 - Instance uniforms: `line_color`, `glow_color`, `fill` (0 = dark armour, 1 = body-style fill), `flash` (hit flash, shared with the body).
 
 ## Gear system (`scripts/enemies/outfit.gd`, `Outfit`)
-- `Outfit.attach(pivots, piece, tint, fill) -> Array[Node3D]` adds a piece's meshes under its pivots (they follow the procedural animation).
+- `Outfit.attach(pivots, piece, tint, fill) -> Array[Node3D]` adds a piece's meshes under its pivots (they follow the skeleton).
 - `Outfit.attach_armor(pivots, piece, tint, hp_scale) -> ArmorPiece` adds a shoot-off piece.
 - `Outfit.random_civilian(rng, child) -> Array[String]` picks a non-clashing set by slot (hat, eyes, back, neck, legs).
 

@@ -10,6 +10,12 @@ extends SceneTree
 ## <out>_1.png, <out>_2.png ... (player feet position, degrees).
 ## "execute" (with at=): at each viewpoint starts a claw execution on the enemy in
 ## reach and saves <out>_<view>_<k>.png at 4 moments (stab, crack, fall, after). Spec 21.
+## "chase_t=T" fast-forwards a story director with seek(T) (e.g. ChaseDirector, world seconds)
+## right after the scene loads; use a small [frames] to catch that moment.
+## "cam=x,y,z,tx,ty,tz" renders from a free camera at x,y,z looking at tx,ty,tz
+## (repeatable like at=: one image per camera, re-placed each time). With "follow=Node" the
+## numbers are in that node's local space and the camera rides along (a moving car).
+## "clean" also hides the Story overlay (subtitles, fades).
 ## "floor=Node:N" swaps that floor_plane's material for neon_paving pattern N
 ## (keeps its colours), to preview alternative ground surfaces.
 
@@ -23,6 +29,12 @@ func _initialize() -> void:
 	for a: String in args:
 		if a.begins_with("floor="):
 			_swap_floor(scene, a.substr(6))
+	for a: String in args:
+		if a.begins_with("chase_t="):
+			await process_frame  # the scene's _ready runs on the first frame
+			var dir: Node = scene.find_child("Director", true, false)
+			if dir != null and dir.has_method("seek"):
+				dir.call("seek", a.substr(8).to_float())
 	var hold_surge: bool = args.has("surge")
 	var fire: bool = args.has("fire")
 	var kill: bool = args.has("kill")
@@ -49,10 +61,38 @@ func _initialize() -> void:
 		var pistol: Node3D = scene.find_child("Pistol", true, false) as Node3D
 		if pistol != null:
 			pistol.visible = false
+	if args.has("clean"):
+		var story: CanvasLayer = root.get_node_or_null("Story") as CanvasLayer
+		if story != null:
+			story.visible = false
 	var views: Array[String] = []
+	var cams: Array[String] = []
 	for a: String in args:
 		if a.begins_with("at="):
 			views.append(a.substr(3))
+		elif a.begins_with("cam="):
+			cams.append(a.substr(4))
+	if not cams.is_empty():
+		var cam: Camera3D = Camera3D.new()
+		cam.fov = 70.0
+		cam.near = 0.05
+		cam.far = 2000.0
+		scene.add_child(cam)
+		cam.current = true
+		var follow: Node3D = null
+		for a: String in args:
+			if a.begins_with("follow="):
+				follow = scene.find_child(a.substr(7), true, false) as Node3D
+		for i: int in cams.size():
+			var c: PackedFloat64Array = PackedFloat64Array(Array(cams[i].split(",")).map(func(x: String) -> float: return x.to_float()))
+			for k: int in 3:
+				var xf: Transform3D = follow.global_transform if follow != null else Transform3D.IDENTITY
+				cam.global_position = xf * Vector3(c[0], c[1], c[2])
+				cam.look_at(xf * Vector3(c[3], c[4], c[5]), xf.basis.y if follow != null else Vector3.UP)
+				await process_frame
+			_save(out_path.get_basename() + "_cam%d.png" % (i + 1))
+		quit()
+		return
 	if views.is_empty():
 		_save(out_path)
 	else:

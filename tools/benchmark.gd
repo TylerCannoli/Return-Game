@@ -2,9 +2,11 @@ extends SceneTree
 ## Dev tool: GPU/CPU benchmark of the main scene, optionally with N extra
 ## NeonBox "buildings" scattered over a 150x150 m district. Windows build only.
 ##   godot.exe --path <proj> --resolution 1920x1080 -s res://tools/benchmark.gd -- [extra_boxes] [nobatch] [nokit]
-##       [scene=res://...] [at=x,y,z,yaw] [grunts=N]
+##       [scene=res://...] [at=x,y,z,yaw] [grunts=N] [chase_t=T]
 ## "grunts=N" spawns N alert grunts 6-18 m in front of the player (who is made
 ## invulnerable), to measure character cost (rig + animation) in isolation.
+## "chase_t=T" (story scenes without a Player, e.g. the chase): seeks the scene's Director to
+## world time T and holds it there (the seated camera keeps rendering from the car).
 ## The test room batches itself; extra boxes are batched too unless "nobatch" is passed.
 ## "nokit" skips all building-kit facade detail (KitLibrary.enabled = false).
 ## Prints avg FPS, CPU/GPU frame times, draw calls and primitive count.
@@ -52,9 +54,17 @@ func _initialize() -> void:
 		var batcher: Node3D = (load("res://scenes/world/static_batcher.tscn") as PackedScene).instantiate()
 		batcher.set("target", NodePath(".."))
 		district.add_child(batcher)
+	for a: String in args:
+		if a.begins_with("chase_t="):
+			await process_frame
+			var dir: Node = main.find_child("Director", true, false)
+			dir.call("seek", a.substr(8).to_float())
+			dir.set_process(false)
+			root.get_node("Surge").call("reset")  # measure the scene, not a forced-Surge post effect
+			Engine.time_scale = 1.0
 	# Look down the long axis so most of the district is in view (worst case).
-	var player: Node3D = main.get_node("Player")
-	if extra > 0:
+	var player: Node3D = main.get_node_or_null("Player")
+	if extra > 0 and player != null:
 		player.global_position = Vector3(0, 0, 70)
 	var vp: RID = root.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(vp, true)

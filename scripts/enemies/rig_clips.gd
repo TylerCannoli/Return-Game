@@ -45,6 +45,13 @@ const OFFSETS: Dictionary = {
 	"LeftForeArm": Vector3(0.012, -0.275, 0), "RightForeArm": Vector3(-0.012, -0.275, 0),
 	"LeftHand": Vector3(0.002, -0.25, 0), "RightHand": Vector3(-0.002, -0.25, 0),
 }
+## Vehicle geometry in the rider's model space (rest pose, before the seated hips offset):
+## the chase motorcycle with the pelvis 8 cm over its RiderSeat (right side; mirror x),
+## the armoured truck's wheel and dash from its DriverSeat / PassengerSeat (VehicleCrew).
+const BIKE_BARS: Vector3 = Vector3(0.3, 0.93, -0.83)
+const BIKE_PEGS: Vector3 = Vector3(0.17, 0.42, -0.16)
+const TRUCK_WHEEL: Vector3 = Vector3(0.0, 1.5, -0.85)
+const TRUCK_DASH: Vector3 = Vector3(0.13, 1.38, -1.15)
 const UPPER_ARM: float = 0.275
 const FOREARM: float = 0.25
 
@@ -712,34 +719,44 @@ static func _build_seated() -> void:
 		_reach(pose, "Right", Vector3(0.24, 1.6, -0.06), Vector3(1, -0.5, 0.3), Vector3(0, 0, 0))
 		swing_keys.append([ph * 1.4, pose])
 	_add("sit_swing", 1.4, true, swing_keys)
-	# Motorcycle: hips on the seat, knees gripping the tank, feet back on the pegs,
-	# chest down over the tank, arms forward to the bars, head up to see the road.
-	# Rest-pose model space: bars at (+-0.3, 1.3, -0.62), pegs at (+-0.17, 0.66, 0.1).
+	# Motorcycle (the chase bike, VehicleCrew): hips 8 cm over RiderSeat, a racing tuck,
+	# knees on the tank, feet back on the pegs, hands on the clip-ons, head up.
 	var ride: Dictionary = {
-		"pos": Vector3.ZERO, "Hips": Vector3(-18, 0, 0),
-		"Spine": Vector3(-14, 0, 0), "Spine1": Vector3(-10, 0, 0), "Spine2": Vector3(-8, 0, 0), "Neck": Vector3(18, 0, 0),
-		"Head": Vector3(24, 0, 0),
+		"pos": Vector3.ZERO, "Hips": Vector3(-22, 0, 0),
+		"Spine": Vector3(-16, 0, 0), "Spine1": Vector3(-12, 0, 0), "Spine2": Vector3(-10, 0, 0), "Neck": Vector3(22, 0, 0),
+		"Head": Vector3(30, 0, 0),
 	}
-	ride.merge(_legs(Vector3.ZERO, ride["Hips"], Vector3(-0.17, 0.66, 0.1), Vector3(0.17, 0.66, 0.1), -20.0, -20.0), true)
+	ride.merge(_legs(Vector3.ZERO, ride["Hips"], BIKE_PEGS * Vector3(-1, 1, 1), BIKE_PEGS, -25.0, -25.0, 6.0, -6.0), true)
 	var ride_keys: Array = []
 	for i: int in 6:
 		var ph: float = i / 6.0
 		var pose: Dictionary = _sum(ride, {"Spine2": Vector3(1.0 * sin(TAU * ph * 2.0), 0, 1.5 * sin(TAU * ph)),
 			"Head": Vector3(0, 0, -1.5 * sin(TAU * ph)), "pos": Vector3(0, 0.006 * sin(TAU * ph * 2.0), 0)})
-		_reach(pose, "Left", Vector3(-0.3, 1.3, -0.6), Vector3(-1, -0.5, 0.4), Vector3(-20, 0, 0))
-		_reach(pose, "Right", Vector3(0.3, 1.3, -0.6), Vector3(1, -0.5, 0.4), Vector3(-20, 0, 0))
+		_reach(pose, "Left", BIKE_BARS * Vector3(-1, 1, 1), Vector3(-1, -0.4, 0.5), Vector3(-25, 0, 0))
+		_reach(pose, "Right", BIKE_BARS, Vector3(1, -0.4, 0.5), Vector3(-25, 0, 0))
 		ride_keys.append([ph * 1.2, pose])
 	_add("ride", 1.2, true, ride_keys)
-	# One hand off the bars: twisted round to aim the pistol back over the right shoulder.
-	var aim_back: Dictionary = _sum(ride, {
-		"Hips": Vector3(8, 0, 0), "Spine": Vector3(10, -22, 0), "Spine1": Vector3(8, -24, 0),
-		"Spine2": Vector3(12, -30, 0), "Neck": Vector3(-14, -20, 0), "Head": Vector3(-18, -28, 0),
-		"RightShoulder": Vector3(0, 0, 6),
+	# One hand off the bars, sat up and turned: the pistol arm points straight out to the
+	# chest's right. NeonRig.set_twist turns the torso (and so the arm) onto the target.
+	var aim_side: Dictionary = _sum(ride, {
+		"Hips": Vector3(10, 0, 0), "Spine": Vector3(10, -8, 0), "Spine1": Vector3(6, -8, 0), "Spine2": Vector3(6, -10, 0),
+		"Neck": Vector3(-20, -30, 0), "Head": Vector3(-24, -40, 0), "RightShoulder": Vector3(0, 0, 8),
 	})
-	var shoulder: Vector3 = _frame(aim_back, "RightShoulder") * (OFFSETS["RightArm"] as Vector3)
-	_reach(aim_back, "Right", shoulder + Vector3(0.38, 0.1, 0.36), Vector3(0, -1, 0), Vector3(0, 0, 10))
-	_reach(aim_back, "Left", Vector3(-0.3, 1.3, -0.6), Vector3(-1, -0.5, 0.4), Vector3(-20, 0, 0))
-	_add("ride_aim", 1.0, true, [[0.0, aim_back], [0.5, _sum(aim_back, {"Spine2": Vector3(0.6, 0, 0)})]])
+	var shoulder: Vector3 = _frame(aim_side, "RightShoulder") * (OFFSETS["RightArm"] as Vector3)
+	var chest: Basis = _frame(aim_side, "Spine2").basis
+	_reach(aim_side, "Right", shoulder + (chest * Vector3(1, 0.05, 0.05)).normalized() * 0.52, Vector3(0, -1, 0.3), Vector3(0, 0, 8))
+	_reach(aim_side, "Left", BIKE_BARS * Vector3(-1, 1, 1), Vector3(-1, -0.4, 0.5), Vector3(-25, 0, 0))
+	_add("ride_aim", 1.0, true, [[0.0, aim_side], [0.5, _sum(aim_side, {"Spine2": Vector3(0.6, 0, 0)})]])
+	# The truck cab (VehicleCrew): driving, hands on the wheel, leaning in.
+	var drive: Dictionary = _sum(sit, {"Spine": Vector3(-10, 0, 0), "Spine2": Vector3(-6, 0, 0), "Head": Vector3(8, 0, 0)})
+	_reach(drive, "Left", TRUCK_WHEEL + Vector3(-0.17, 0, 0), Vector3(-1, -1, 0.3), Vector3(-30, 0, 0))
+	_reach(drive, "Right", TRUCK_WHEEL + Vector3(0.17, 0, 0), Vector3(1, -1, 0.3), Vector3(-30, 0, 0))
+	_add("drive", 2.0, true, [[0.0, drive], [1.0, _sum(drive, {"Spine2": Vector3(0, 0, 1.5), "Head": Vector3(0, 6, 0)})]])
+	# Passenger braced on the dash with one hand, leaning forward, watching the road.
+	var brace: Dictionary = _sum(sit, {"Spine": Vector3(-10, -4, 0), "Spine2": Vector3(-6, -8, 0), "Head": Vector3(6, -20, 0)})
+	_reach(brace, "Right", TRUCK_DASH, Vector3(1, -1, 0.3), Vector3(-40, 0, 0))
+	_reach(brace, "Left", Vector3(-0.17, 1.02, -0.32), Vector3(-1, -0.3, 0.6), Vector3(-30, 0, 0))
+	_add("sit_brace", 2.0, true, [[0.0, brace], [1.0, _sum(brace, {"Head": Vector3(0, -8, 0)})]])
 
 
 # --- Mixamo drop-in ---------------------------------------------------------------------
