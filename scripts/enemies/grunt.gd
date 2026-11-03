@@ -73,6 +73,16 @@ const TIERS: Dictionary = {
 ## Idle pose while unaware: on the phone, warming hands (at a fire), or on guard.
 @export_enum("phone", "warm", "guard") var idle_pose: String = "phone"
 
+@export_group("Neutral")
+## Neutral until provoked (spec 22): calm among the civilians (idle pose or a slow
+## patrol), ignores Rhett completely (sight, touch, gunfire) until it is hit or told to
+## turn by [method provoke] (its Squad, or the area's Commotion).
+@export var neutral: bool = false
+## Loop walked while neutral (world points; empty = stand in [member idle_pose]).
+@export var patrol: PackedVector3Array = PackedVector3Array()
+## Not with Garett: when it kicks off it runs instead of fighting.
+@export var bystander: bool = false
+
 @export_group("Drops")
 ## Weapon left behind as a WeaponPickup when it dies ("" = none), e.g. "pistol".
 @export var drops: String = ""
@@ -127,7 +137,13 @@ func _ready() -> void:
 		move_speed = melee_speed * float(TIERS.get(variant, TIERS["grunt"])["speed"])
 		telegraph_time = 0.3 if weapon_kind == "knife" else 0.45
 		cooldown_range = Vector2(0.7, 1.1)
-	if unaware:
+	if neutral:
+		unaware = true
+		# Not counted as an enemy (HUD count, execution targets) until it turns.
+		remove_from_group("enemies")
+		add_to_group("neutrals")
+		_enter(State.IDLE)
+	elif unaware:
 		_enter(State.IDLE)
 		GameEvents.noise_made.connect(_on_noise)
 	else:
@@ -150,7 +166,10 @@ func _physics_process(delta: float) -> void:
 			_animate_impaled(delta)
 			return
 		State.IDLE:
-			_tick_idle(delta)
+			if neutral:
+				desired = _tick_neutral(delta)
+			else:
+				_tick_idle(delta)
 		State.REPOSITION:
 			desired = _tick_chase() if is_melee() else _tick_reposition()
 		State.AIM:
@@ -172,7 +191,12 @@ func _physics_process(delta: float) -> void:
 	var horizontal: Vector3 = Vector3(velocity.x, 0.0, velocity.z).move_toward(desired, 20.0 * delta)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
-	move_and_slide()
+	# A neutral man standing still on the floor doesn't need the physics step (spec 22).
+	var resting: bool = neutral and state == State.IDLE and horizontal == Vector3.ZERO and is_on_floor()
+	if not resting:
+		move_and_slide()
+	else:
+		velocity.y = 0.0
 
 	_update_facing(delta, horizontal)
 	_animate(delta, horizontal)
@@ -194,6 +218,9 @@ func take_hit(damage: float, point: Vector3, direction: Vector3, _is_head: bool)
 		return false
 	_rig.hit(_struck_from_front(direction))
 	if state == State.IDLE:
+		if neutral and bystander:
+			provoke()
+			return false
 		alert()
 	if state == State.FLEE:
 		return false
@@ -269,6 +296,9 @@ func alert() -> void:
 		GameEvents.noise_made.disconnect(_on_noise)
 	Sfx.play_at("telegraph", global_position + Vector3.UP * 1.6, -10.0)
 	_flash = 0.5
+	if is_in_group("neutrals"):  # a neutral Silva man turning (spec 22)
+		remove_from_group("neutrals")
+		add_to_group("enemies")
 	_enter(State.REPOSITION)
 	alerted.emit(self)
 
@@ -288,6 +318,44 @@ func _tick_idle(_delta: float) -> void:
 	var flat: Vector3 = Vector3(to.x, 0.0, to.z)
 	if rad_to_deg(fwd.angle_to(flat)) <= sight_cone_deg * 0.5 and _has_los():
 		alert()
+
+
+# --- Neutral (spec 22) ------------------------------------------------------------
+
+var _patrol_i: int = 0
+var _patrol_wait: float = 0.0
+
+
+## It kicks off: a Silva man turns on Rhett (alert); a bystander runs for it.
+func provoke() -> void:
+	if _dead or state != State.IDLE:
+		return
+	neutral = false
+	if bystander:
+		can_flee = true
+		flee()
+	else:
+		alert()
+
+
+func is_neutral() -> bool:
+	return neutral and state == State.IDLE
+
+
+## Patrol walk while calm: to each point in turn, a pause at each.
+func _tick_neutral(delta: float) -> Vector3:
+	if patrol.is_empty():
+		return Vector3.ZERO
+	if _patrol_wait > 0.0:
+		_patrol_wait -= delta
+		return Vector3.ZERO
+	var to: Vector3 = patrol[_patrol_i] - global_position
+	to.y = 0.0
+	if to.length() < 0.4:
+		_patrol_i = (_patrol_i + 1) % patrol.size()
+		_patrol_wait = randf_range(2.0, 5.0)
+		return Vector3.ZERO
+	return to.normalized() * 1.25
 
 
 func _on_noise(pos: Vector3, radius: float) -> void:
@@ -597,9 +665,11 @@ func _target_eye() -> Vector3:
 
 func _update_facing(delta: float, horizontal: Vector3) -> void:
 	var look_dir: Vector3 = Vector3.ZERO
-	if state == State.IDLE or state == State.IMPALED:
+	if state == State.IMPALED or (state == State.IDLE and not (neutral and horizontal.length() > 0.3)):
 		return
-	if is_melee() and state == State.REPOSITION and _target != null:
+	if state == State.IDLE:
+		look_dir = horizontal
+	elif is_melee() and state == State.REPOSITION and _target != null:
 		look_dir = _target.global_position - global_position
 	elif state == State.FLEE:
 		look_dir = horizontal

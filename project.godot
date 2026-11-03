@@ -24,6 +24,7 @@ Sfx="*res://scripts/autoload/sfx.gd"
 Music="*res://scripts/autoload/music.gd"
 Ambience="*res://scripts/autoload/ambience.gd"
 WorldClock="*res://scripts/autoload/world_clock.gd"
+Progression="*res://scripts/autoload/progression.gd"
 Story="*res://scenes/ui/story_overlay.tscn"
 
 [display]
