@@ -265,10 +265,11 @@ SHELL_FACES = {"n": (PZ, NZ), "s": (NZ, PZ), "w": (PX, NX), "e": (NX, PX)}
 
 
 def shell(parent, x0, x1, z0, z1, height, color, door=None, glass_side=None, thick=0.5, ceiling=True,
-          trim="interior", outside=None, accent=None, lit=0.25, clear=None):
+          trim="interior", outside=None, accent=None, lit=0.25, clear=None, y0=0.0):
     """Interior building shell from wall slabs (so walls render from inside).
     door = (side, a, b) opening in along-axis metres, or a list of them;
-    glass_side = side drawn as a mullion grid.
+    glass_side = side(s) drawn as a mullion grid ("n", or several: "nwe").
+    y0 = floor height (a room on an upper floor).
     trim = kit style for the inside faces (None = plain boxes); outside = {side: style}
     dresses the outside faces too; clear = {side: (a, b, top)} along-axis world range
     kept free of kit pieces on that wall."""
@@ -295,19 +296,19 @@ def shell(parent, x0, x1, z0, z1, height, color, door=None, glass_side=None, thi
             panel=0.0 if st == "interior" else 0.15, clear=c, outer=outer)
 
     def wall(side, fixed, a, b, along_x):
-        if glass_side == side:
+        if glass_side and side in glass_side:
             span = b - a
             n = max(2, int(span / 3))
             for i in range(n + 1):
                 p = a + span * i / n
-                pos = (p, 0, fixed) if along_x else (fixed, 0, p)
+                pos = (p, y0, fixed) if along_x else (fixed, y0, p)
                 box(parent, "Mullion", pos, (0.15, height, 0.15), color)
             for y in (0.0, height / 3, 2 * height / 3, height - 0.15):
-                pos = ((a + b) / 2, y, fixed) if along_x else (fixed, y, (a + b) / 2)
+                pos = ((a + b) / 2, y0 + y, fixed) if along_x else (fixed, y0 + y, (a + b) / 2)
                 size = (span, 0.15, 0.15) if along_x else (0.15, 0.15, span)
                 box(parent, "Transom", pos, size, color, collide=(y == 0.0))
             # Invisible-ish glass stops the player: a thin collider slab.
-            pos = ((a + b) / 2, 0, fixed) if along_x else (fixed, 0, (a + b) / 2)
+            pos = ((a + b) / 2, y0, fixed) if along_x else (fixed, y0, (a + b) / 2)
             gname = S.node("Glass", "StaticBody3D", parent=parent, props={"transform": xf(pos)})
             shape = S.sub_res("BoxShape3D", {"size": f"Vector3({fmt((span, height, 0.1) if along_x else (0.1, height, span))})"})
             S.node("Shape", "CollisionShape3D", parent=path_of(parent, gname),
@@ -321,7 +322,7 @@ def shell(parent, x0, x1, z0, z1, height, color, door=None, glass_side=None, thi
             cursor = db
             # Lintel over the door.
             mid = (da + db) / 2
-            pos = (mid, 3.2, fixed) if along_x else (fixed, 3.2, mid)
+            pos = (mid, y0 + 3.2, fixed) if along_x else (fixed, y0 + 3.2, mid)
             span = db - da
             box(parent, "Lintel", pos, (span, height - 3.2, thick) if along_x else (thick, height - 3.2, span), color,
                 panel=0.6 if trim is None else 0.0)
@@ -330,7 +331,7 @@ def shell(parent, x0, x1, z0, z1, height, color, door=None, glass_side=None, thi
             if sb - sa < 0.05:
                 continue
             mid = (sa + sb) / 2
-            pos = (mid, 0, fixed) if along_x else (fixed, 0, mid)
+            pos = (mid, y0, fixed) if along_x else (fixed, y0, mid)
             size = (sb - sa, height, thick) if along_x else (thick, height, sb - sa)
             wall_box(side, "Wall", pos, size, along_x, mid)
 
@@ -339,7 +340,7 @@ def shell(parent, x0, x1, z0, z1, height, color, door=None, glass_side=None, thi
     wall("w", x0 + thick / 2, z0 + thick, z1 - thick, False)
     wall("e", x1 - thick / 2, z0 + thick, z1 - thick, False)
     if ceiling:
-        box(parent, "Ceiling", ((x0 + x1) / 2, height, (z0 + z1) / 2), (x1 - x0, 0.4, z1 - z0), color, panel=0.5)
+        box(parent, "Ceiling", ((x0 + x1) / 2, y0 + height, (z0 + z1) / 2), (x1 - x0, 0.4, z1 - z0), color, panel=0.5)
 
 
 def floor_plane(name, x0, x1, z0, z1, col_a, col_b, y=0.004, energy=0.7, cell=2.0, surface=None):
@@ -408,9 +409,10 @@ def collider(name, parent, pos, size, rot=(0, 0, 0), surface=None):
 
 
 def encounter(area, waves, color, trigger_pos, trigger_size, spawns, health=0.0,
-              tiers=None, heavy_from=None, max_heavy=None):
+              tiers=None, heavy_from=None, max_heavy=None, extra=None):
     """A WaveSpawner that starts when the player enters its Trigger volume.
-    tiers = {"grunt": w, "armored": w, "heavy": w} enemy variant weights (spec 13)."""
+    tiers = {"grunt": w, "armored": w, "heavy": w} enemy variant weights (spec 13).
+    extra = more WaveSpawner properties as Godot literals (e.g. chatter lines, flee_chance)."""
     props = {
         "autostart": "false",
         "waves": "Array[int]([" + ", ".join(str(w) for w in waves) + "])",
@@ -424,6 +426,7 @@ def encounter(area, waves, color, trigger_pos, trigger_size, spawns, health=0.0,
         props["heavy_from_wave"] = heavy_from
     if max_heavy is not None:
         props["max_heavy_per_wave"] = max_heavy
+    props.update(extra or {})
     n = S.node(f"{area}Encounter", parent="Encounters", instance=WAVES, props=props)
     path = f"Encounters/{n}"
     trig = S.node("Trigger", "Area3D", parent=path, props={"transform": xf(trigger_pos)})

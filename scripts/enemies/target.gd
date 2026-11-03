@@ -9,6 +9,14 @@ const SPARKS_SCENE: PackedScene = preload("res://scenes/combat/impact_sparks.tsc
 
 @export var color: Color = Color(1.0, 0.9, 0.65)
 @export var notice_distance: float = 7.0
+## He sees Rhett coming and speaks (once) within this distance.
+@export var talk_distance: float = 12.0
+## The exchange (Chatter format: "SPEAKER|text").
+@export var talk_lines: Array[String] = [
+	"TARGET|Rhett? No... no. They told me you were finished.",
+	"RHETT|I am. After this one.",
+	"TARGET|Wait - whatever they're paying you, I can double it-",
+]
 ## Suit look (docs/specs/13-gear-armour.md).
 @export var outfit: Array[String] = ["Collar", "Tie"]
 @export var suit_color: Color = Color(0.75, 0.85, 1.0)
@@ -17,6 +25,7 @@ var _pivots: Dictionary = {}
 var _dead: bool = false
 var _hands_up: float = 0.0
 var _t: float = 0.0
+var _talked: bool = false
 
 
 func _ready() -> void:
@@ -33,7 +42,11 @@ func _process(delta: float) -> void:
 		return
 	_t += delta
 	var player: Node3D = get_tree().get_first_node_in_group("player") as Node3D
-	var near: bool = player != null and player.global_position.distance_to(global_position) < notice_distance
+	var dist: float = player.global_position.distance_to(global_position) if player != null else INF
+	if not _talked and dist < talk_distance:
+		_talked = true
+		Chatter.play(self, talk_lines, "TARGET")
+	var near: bool = dist < notice_distance
 	_hands_up = move_toward(_hands_up, 1.0 if near else 0.0, delta * 2.5)
 	# Arms: resting forward on the desk -> raised beside the head.
 	var arm_x: float = lerpf(deg_to_rad(70.0), deg_to_rad(165.0), _hands_up)

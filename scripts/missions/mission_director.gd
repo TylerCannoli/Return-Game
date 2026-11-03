@@ -36,6 +36,9 @@ func _resume() -> void:
 		var enc: Node = s.get_node_or_null(s.encounter)
 		if enc != null and enc.has_method("mark_done"):
 			enc.mark_done()
+		var cond: Node = s.get_node_or_null(s.condition)
+		if cond != null and cond.has_method("mark_done"):
+			cond.mark_done()
 		var door: Node = s.get_node_or_null(s.opens)
 		if door != null and door.has_method("open_instantly"):
 			door.open_instantly()
@@ -63,6 +66,11 @@ func _process(_delta: float) -> void:
 		completed.emit()
 	var step: MissionStep = current_step()
 	if step == null or _done:
+		return
+	if not step.condition.is_empty():
+		var cond: Node = step.get_node_or_null(step.condition)
+		if cond != null and cond.has_method("is_done") and cond.is_done():
+			_complete_step()
 		return
 	if step.encounter.is_empty() and step.target.is_empty() and not step.waypoint.is_empty():
 		var player: Node3D = get_tree().get_first_node_in_group("player") as Node3D
