@@ -4,13 +4,11 @@
 [ext_resource type="PackedScene" path="res://scenes/missions/complex.tscn" id="2_level"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
-[ext_resource type="Script" path="res://scripts/main.gd" id="5_main"]
+[ext_resource type="Script" path="res://scripts/story/prologue_main.gd" id="5_main"]
 
 [node name="Prologue" type="Node3D"]
 script = ExtResource("5_main")
 ambience_bed = "amb_complex"
-music_explore = "prologue_explore"
-music_combat = "prologue_combat"
 next_scene = "res://scenes/story/park.tscn"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
@@ -19,7 +17,7 @@ environment = ExtResource("1_env")
 [node name="Complex" parent="." instance=ExtResource("2_level")]
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 58)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 27.5)
 loadout = Array[String](["pistol", "rifle", "shotgun"])
 grenades = 4
 

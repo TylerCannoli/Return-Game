@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/grunt.tscn" id="1_grunt"]
+[ext_resource type="Script" path="res://scripts/story/lobby_guard.gd" id="2_script"]
+
+[node name="LobbyGuard" instance=ExtResource("1_grunt")]
+script = ExtResource("2_script")
