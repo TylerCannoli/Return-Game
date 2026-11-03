@@ -15,6 +15,8 @@ const HALF: Dictionary = {
 	"motorcycle": Vector3(0.45, 0.75, 1.15),
 	"armored_truck": Vector3(1.35, 1.5, 3.6),
 }
+## Half-width of the strip a car sweeps, plus a body's radius and a margin (m).
+const DANGER_HALF_WIDTH: float = 2.1
 const PLAYER_MASK: int = 1 << 1
 const ENEMY_MASK: int = 1 << 2
 
@@ -35,6 +37,44 @@ var _cars: Array[Dictionary] = []  # {node, area, model, speed, z, horned, passe
 var _pool: Dictionary = {}  # model -> Array[Dictionary]
 var _timer: float = 0.0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+
+static var _lanes: Array[TrafficLane] = []
+
+
+## Is [param pos] standing in any lane's path? (For enemies picking where to stand.)
+static func on_road(pos: Vector3) -> bool:
+	for lane: TrafficLane in _lanes:
+		var l: Vector3 = lane.to_local(pos)
+		if absf(l.x) < DANGER_HALF_WIDTH and l.z < 0.0 and l.z > -lane.length:
+			return true
+	return false
+
+
+## If a car will sweep through [param pos] within [param horizon] world seconds,
+## returns the horizontal direction (unit) to step out of its path; else ZERO.
+static func escape_from(pos: Vector3, horizon: float = 1.6) -> Vector3:
+	for lane: TrafficLane in _lanes:
+		var l: Vector3 = lane.to_local(pos)
+		if absf(l.x) >= DANGER_HALF_WIDTH or l.z > 2.0 or l.z < -lane.length:
+			continue
+		for car: Dictionary in lane._cars:
+			var ahead: float = float(car["z"]) - l.z  # metres until the car's nose reaches us
+			var half: float = (HALF.get(car["model"], Vector3.ONE) as Vector3).z
+			if ahead > -half and ahead < float(car["speed"]) * horizon + half:
+				var side: float = signf(l.x) if absf(l.x) > 0.05 else 1.0
+				var out: Vector3 = lane.global_basis * Vector3(side, 0.0, 0.0)
+				out.y = 0.0
+				return out.normalized()
+	return Vector3.ZERO
+
+
+func _enter_tree() -> void:
+	if not _lanes.has(self):
+		_lanes.append(self)
+
+
+func _exit_tree() -> void:
+	_lanes.erase(self)
 
 
 func _ready() -> void:

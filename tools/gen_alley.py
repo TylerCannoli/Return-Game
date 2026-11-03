@@ -33,6 +33,7 @@ LANE = S.ext_res("Script", "res://scripts/world/traffic_lane.gd")
 FIRE = S.ext_res("Script", "res://scripts/world/fire_fx.gd")
 FLICKER = S.ext_res("Script", "res://scripts/world/flicker.gd")
 VEHICLE = S.ext_res("Script", "res://scripts/props/vehicle_prop.gd")
+SPAWN_DOOR = S.ext_res("Script", "res://scripts/world/spawn_door.gd")
 
 # --- Palettes (spec 21) ----------------------------------------------------------------
 MAG, VIO, CYAN = hexc("ff26d9"), hexc("9933ff"), hexc("1accff")
@@ -479,9 +480,9 @@ prop("Tunnel", "trash_bags", (TX0 - 1.0, 0, -139.3), rot=(0, 70, 0), color=VIO)
 prop("Tunnel", "oil_drum", (TX0 - 2.4, 0, -139.0), color=FIRE_ORANGE)
 fire("Tunnel", (TX0 - 2.4, 0.9, -139.0), energy=1.6, rng_=7.0)
 prop("Tunnel", "pipe_cluster", (TX1, 0, -124.0), rot=(0, FACE_W, 0), color=TCOL)
-prop("Tunnel", "pipe_cluster", (TX0, 0, -152.0), rot=(0, FACE_E, 0), color=TCOL)
+prop("Tunnel", "pipe_cluster", (TX0, 0, -146.0), rot=(0, FACE_E, 0), color=TCOL)
 prop("Tunnel", "utility_box", (TX1 - 0.3, 0, -147.0), rot=(0, FACE_W, 0), color=TCOL, glow=hexc("39ff7a"))
-prop("Tunnel", "trash_bags", (TX1 - 0.9, 0, -158.0), rot=(0, 10, 0), color=VIO)
+prop("Tunnel", "trash_bags", (TX1 - 0.9, 0, -162.5), rot=(0, 10, 0), color=VIO)
 prop("Tunnel", "chainlink_fence", (TX0 + 1.8, 0, -128.0), rot=(0, 70, 0), color=TCOL)
 prop("Tunnel", "jersey_barrier", (TX0 + 2.5, 0, -150.0), rot=(0, 15, 0), color=hexc("b8a890"))
 prop("Tunnel", "jersey_barrier", (TX1 - 2.2, 0, -156.0), rot=(0, -10, 0), color=hexc("b8a890"))
@@ -555,29 +556,57 @@ grunt(CY, "Gunman", (32.2, 1.0, -45.5), 90, kind="gun", unaware=True, drops="pis
       pose="guard")
 marker("Waypoints", "PistolFallback", (31.5, 1.0, -44.0))
 
-# 3. Fire-escape alley: gunmen on the ground and the balcony; armour shows up.
-encounter("FireEscape", [3, 3], ENEMY_ALLEY, (31, 1.5, -55.0), (6, 3, 3),
-          [(31, 0, -80), (29.5, 0, -75), (32.8, BAL_Y, -65), (32.8, BAL_Y, -69), (30.5, 0, -70), (32.5, 0, -83)],
-          tiers={"grunt": 3, "armored": 1.2}, heavy_from=9,
-          extra={"on_start_lines": lines("RADIO|He's out of the courtyard. Light up the fire escape!",
-                                          "RADIO|That's Rhett? He looks like hell."),
-                 "melee_chance": 0.25, "flee_chance": 0.25})
+def spawn_door(enc, name, pos, yaw, width=1.6, walk_out=2.2, frame=DIM_WALL, leaf=hexc("6a5a8a")):
+    """An inaccessible door enemies come out of (SpawnDoor): pos on the wall face at floor level,
+    yaw so its local -Z points out of the wall. The leaf slides into the wall when it opens."""
+    path = f"{enc}/" + S.node(name, "Marker3D", parent=enc, props={
+        "transform": xf(pos, (0, yaw, 0)), "script": f'ExtResource("{SPAWN_DOOR}")',
+        "width": width, "walk_out": walk_out})
+    h = 2.4
+    box(path, "Dark", (0, 0, 0.32), (width, h, 0.2), (0.04, 0.03, 0.06), collide=False)
+    box(path, "Leaf", (0, 0, 0.06), (width, h, 0.08), leaf, panel=0.35, collide=False, dynamic=True)
+    for x in (-width / 2 - 0.06, width / 2 + 0.06):
+        box(path, "Jamb", (x, 0, 0.0), (0.12, h + 0.12, 0.16), frame, collide=False)
+    box(path, "Lintel", (0, h, 0.0), (width + 0.24, 0.12, 0.16), frame, collide=False)
+    box(path, "Lamp", (0, h + 0.22, -0.05), (0.5, 0.08, 0.08), hexc("ff2633"), glow=True, collide=False, dynamic=True)
 
-# 4. The street: gunmen on the median and the far pavement.
-encounter("Street", [4, 4], ENEMY_STREET, (31, 1.5, -87.6), (6, 3, 2),
-          [(20, 0, MZ), (44, 0, MZ), (56, 0, MZ), (12, 0, -109.2), (38, 0, -109.0), (54, 0, -108.6),
-           (80, 0, -109.0), (70, 0, MZ)],
-          tiers={"grunt": 3, "armored": 1.5}, heavy_from=9,
-          extra={"on_start_lines": lines("RADIO|Target's on Sixth! Don't let him cross!",
-                                          "RADIO|Garett wants him breathing. Mostly."),
-                 "flee_chance": 0.3, "min_player_distance": 10.0})
 
-# 5. The tunnel: an ambush from the alcoves and the dark end.
-encounter("Tunnel", [3, 4], ENEMY_ALLEY, (66, 1.5, -123.0), (8, 3, 2),
-          [(TX0 - 1.8, 0, -137.5), (TX1 + 1.8, 0, -137.5), (66, 0, -156), (63.5, 0, -150), (68.5, 0, -161)],
-          tiers={"grunt": 3, "armored": 1, "heavy": 0.6}, heavy_from=1, max_heavy=1,
-          extra={"on_start_lines": lines("THUG|Last chance, Rhett! Walk away!", "THUG|Close the tunnel! Now!"),
-                 "melee_chance": 0.4})
+def door_encounter(area, count, color, trigger_pos, trigger_size, doors, stagger=0.8, **kw):
+    """One wave of `count` enemies that file out of `doors` [(name, pos, yaw, walk_out)] ahead of the
+    player (route_forward -Z)."""
+    extra = kw.pop("extra", {})
+    extra.update({"stagger": stagger, "route_forward": "Vector3(0, 0, -1)", "min_ahead": 6.0,
+                  "first_delay": 0.6})
+    encounter(area, [count], color, trigger_pos, trigger_size, [], extra=extra, **kw)
+    enc = f"Encounters/{area}Encounter"
+    for name, pos, yaw, walk in doors:
+        spawn_door(enc, name, pos, yaw, walk_out=walk)
+
+
+# 3. Fire-escape alley: gunmen file out of the side doors and onto the balcony; armour shows up.
+door_encounter("FireEscape", 5, ENEMY_ALLEY, (31, 1.5, -55.0), (6, 3, 3),
+               [("DoorW1", (28.0, 0, -68.5), FACE_E, 2.0), ("DoorE1", (34.0, 0, -75.0), FACE_W, 2.0),
+                ("DoorW2", (28.0, 0, -79.5), FACE_E, 2.0), ("BalconyDoor", (34.0, BAL_Y, -68.5), FACE_W, 1.0)],
+               stagger=0.9, tiers={"grunt": 3, "armored": 1.2}, heavy_from=9,
+               extra={"on_start_lines": lines("RADIO|He's out of the courtyard. Light up the fire escape!",
+                                               "RADIO|That's Rhett? He looks like hell."),
+                      "melee_chance": 0.25, "flee_chance": 0.25})
+
+# 4. The street: gunmen pour out of the shopfronts on the far side and take the median.
+STREET_DOORS = [(f"Shop{i + 1}", (x, 0, -111.0), FACE_S, 2.0) for i, x in enumerate((6, 24, 33, 43.5, 75, 88))]
+door_encounter("Street", 6, ENEMY_STREET, (31, 1.5, -87.6), (6, 3, 2), STREET_DOORS, stagger=0.8,
+               tiers={"grunt": 3, "armored": 1.5}, heavy_from=9,
+               extra={"on_start_lines": lines("RADIO|Target's on Sixth! Don't let him cross!",
+                                               "RADIO|Garett wants him breathing. Mostly."),
+                      "flee_chance": 0.3})
+
+# 5. The tunnel: an ambush out of the maintenance doors.
+door_encounter("Tunnel", 6, ENEMY_ALLEY, (66, 1.5, -123.0), (8, 3, 2),
+               [("AlcoveDoorW", (TX0 - 3.0, 0, -137.5), FACE_E, 2.6), ("AlcoveDoorE", (TX1 + 3.0, 0, -137.5), FACE_W, 2.6),
+                ("ServiceDoorW", (TX0, 0, -152.0), FACE_E, 1.8), ("ServiceDoorE", (TX1, 0, -158.0), FACE_W, 1.8)],
+               stagger=0.7, tiers={"grunt": 3, "armored": 1, "heavy": 0.6}, heavy_from=0, max_heavy=1,
+               extra={"on_start_lines": lines("THUG|Last chance, Rhett! Walk away!", "THUG|Close the tunnel! Now!"),
+                      "melee_chance": 0.4})
 
 # =======================================================================================
 # AMBIENCE ZONES + AREA BANNERS

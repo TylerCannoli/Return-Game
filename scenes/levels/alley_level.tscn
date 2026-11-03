@@ -20,14 +20,15 @@
 [ext_resource type="Script" path="res://scripts/world/fire_fx.gd" id="18_r"]
 [ext_resource type="Script" path="res://scripts/world/flicker.gd" id="19_r"]
 [ext_resource type="Script" path="res://scripts/props/vehicle_prop.gd" id="20_r"]
-[ext_resource type="Shader" path="res://shaders/neon_paving.gdshader" id="21_r"]
-[ext_resource type="PackedScene" path="res://scenes/props/neon_prop.tscn" id="22_r"]
+[ext_resource type="Script" path="res://scripts/world/spawn_door.gd" id="21_r"]
+[ext_resource type="Shader" path="res://shaders/neon_paving.gdshader" id="22_r"]
+[ext_resource type="PackedScene" path="res://scenes/props/neon_prop.tscn" id="23_r"]
 
 [sub_resource type="BoxShape3D" id="S1"]
 size = Vector3(260, 1, 260)
 
 [sub_resource type="ShaderMaterial" id="S2"]
-shader = ExtResource("21_r")
+shader = ExtResource("22_r")
 shader_parameter/pattern = 1
 shader_parameter/line_color_a = Color(1, 0.14902, 0.85098, 1)
 shader_parameter/line_color_b = Color(0.101961, 0.8, 1, 1)
@@ -41,7 +42,7 @@ material = SubResource("S2")
 size = Vector2(6, 60)
 
 [sub_resource type="ShaderMaterial" id="S4"]
-shader = ExtResource("21_r")
+shader = ExtResource("22_r")
 shader_parameter/pattern = 1
 shader_parameter/line_color_a = Color(0.6, 0.2, 1, 1)
 shader_parameter/line_color_b = Color(1, 0.14902, 0.85098, 1)
@@ -55,7 +56,7 @@ material = SubResource("S4")
 size = Vector2(9, 7)
 
 [sub_resource type="ShaderMaterial" id="S6"]
-shader = ExtResource("21_r")
+shader = ExtResource("22_r")
 shader_parameter/pattern = 1
 shader_parameter/line_color_a = Color(1, 0.478431, 0.164706, 1)
 shader_parameter/line_color_b = Color(0.6, 0.2, 1, 1)
@@ -69,7 +70,7 @@ material = SubResource("S6")
 size = Vector2(22, 28)
 
 [sub_resource type="ShaderMaterial" id="S8"]
-shader = ExtResource("21_r")
+shader = ExtResource("22_r")
 shader_parameter/pattern = 1
 shader_parameter/line_color_a = Color(0.101961, 0.8, 1, 1)
 shader_parameter/line_color_b = Color(1, 0.14902, 0.85098, 1)
@@ -83,7 +84,7 @@ material = SubResource("S8")
 size = Vector2(6, 34)
 
 [sub_resource type="ShaderMaterial" id="S10"]
-shader = ExtResource("21_r")
+shader = ExtResource("22_r")
 shader_parameter/pattern = 1
 shader_parameter/line_color_a = Color(1, 0.701961, 0.278431, 1)
 shader_parameter/line_color_b = Color(0.901961, 0.92549, 1, 1)
@@ -97,7 +98,7 @@ material = SubResource("S10")
 size = Vector2(190, 25)
 
 [sub_resource type="ShaderMaterial" id="S12"]
-shader = ExtResource("21_r")
+shader = ExtResource("22_r")
 shader_parameter/pattern = 1
 shader_parameter/line_color_a = Color(0.180392, 0.901961, 0.784314, 1)
 shader_parameter/line_color_b = Color(0.180392, 0.901961, 0.784314, 1)
@@ -111,7 +112,7 @@ material = SubResource("S12")
 size = Vector2(8, 55)
 
 [sub_resource type="ShaderMaterial" id="S14"]
-shader = ExtResource("21_r")
+shader = ExtResource("22_r")
 shader_parameter/pattern = 1
 shader_parameter/line_color_a = Color(1, 0.827451, 0.419608, 1)
 shader_parameter/line_color_b = Color(1, 0.309804, 0.639216, 1)
@@ -398,12 +399,12 @@ panel_lines = 0.15
 accent_color = Color(1, 0.435294, 0.709804, 1)
 lit_ratio = 0.16
 
-[node name="ChainlinkFence" parent="Dressing" instance=ExtResource("22_r")]
+[node name="ChainlinkFence" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, 4)
 prop = "chainlink_fence"
 line_color = Color(0.6, 0.2, 1, 1)
 
-[node name="ChainlinkFence2" parent="Dressing" instance=ExtResource("22_r")]
+[node name="ChainlinkFence2" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 4)
 prop = "chainlink_fence"
 line_color = Color(0.6, 0.2, 1, 1)
@@ -458,52 +459,52 @@ line_color = Color(0.7, 0.63, 0.35, 1)
 solid_glow = true
 collide = false
 
-[node name="Dumpster" parent="Dressing" instance=ExtResource("22_r")]
+[node name="Dumpster" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -2.2, 0, -3.5)
 prop = "dumpster"
 line_color = Color(0.6, 0.2, 1, 1)
 
-[node name="TrashBags" parent="Dressing" instance=ExtResource("22_r")]
+[node name="TrashBags" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, -2.3, 0, -1.4)
 prop = "trash_bags"
 line_color = Color(0.6, 0.2, 1, 1)
 
-[node name="CardboardBoxes" parent="Dressing" instance=ExtResource("22_r")]
+[node name="CardboardBoxes" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(0.258819, 0, 0.965926, 0, 1, 0, -0.965926, 0, 0.258819, 2.4, 0, -6)
 prop = "cardboard_boxes"
 line_color = Color(1, 0.14902, 0.85098, 1)
 
-[node name="Pallet" parent="Dressing" instance=ExtResource("22_r")]
+[node name="Pallet" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0.984808, 0.173648, 0, 0.173648, -0.984808, -1, 6.03021e-17, 1.06329e-17, 2.85, 0, -8.2)
 prop = "pallet"
 line_color = Color(0.6, 0.2, 1, 1)
 
-[node name="AcUnit" parent="Dressing" instance=ExtResource("22_r")]
+[node name="AcUnit" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -3, 3.4, -6.5)
 prop = "ac_unit"
 line_color = Color(0.352941, 0.239216, 0.54902, 1)
 
-[node name="AcUnit2" parent="Dressing" instance=ExtResource("22_r")]
+[node name="AcUnit2" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -3, 6.8, -9)
 prop = "ac_unit"
 line_color = Color(0.352941, 0.239216, 0.54902, 1)
 
-[node name="AcUnit3" parent="Dressing" instance=ExtResource("22_r")]
+[node name="AcUnit3" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 3, 4.2, -13)
 prop = "ac_unit"
 line_color = Color(0.352941, 0.239216, 0.54902, 1)
 
-[node name="PipeCluster" parent="Dressing" instance=ExtResource("22_r")]
+[node name="PipeCluster" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -3, 0, -11)
 prop = "pipe_cluster"
 line_color = Color(0.352941, 0.239216, 0.54902, 1)
 
-[node name="PipeCluster2" parent="Dressing" instance=ExtResource("22_r")]
+[node name="PipeCluster2" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 3, 0, -19.5)
 prop = "pipe_cluster"
 line_color = Color(0.352941, 0.239216, 0.54902, 1)
 
-[node name="SteamVent" parent="Dressing" instance=ExtResource("22_r")]
+[node name="SteamVent" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.01, -10.5)
 prop = "steam_vent"
 line_color = Color(0.352941, 0.239216, 0.54902, 1)
@@ -514,27 +515,27 @@ script = ExtResource("18_r")
 kind = "steam"
 radius = 0.3
 
-[node name="FireEscape" parent="Dressing" instance=ExtResource("22_r")]
+[node name="FireEscape" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -3, 3.2, -15)
 prop = "fire_escape"
 line_color = Color(0.352941, 0.239216, 0.54902, 1)
 
-[node name="FireEscape2" parent="Dressing" instance=ExtResource("22_r")]
+[node name="FireEscape2" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -3, 6.4, -15)
 prop = "fire_escape"
 line_color = Color(0.352941, 0.239216, 0.54902, 1)
 
-[node name="FireEscape3" parent="Dressing" instance=ExtResource("22_r")]
+[node name="FireEscape3" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -3, 9.6, -15)
 prop = "fire_escape"
 line_color = Color(0.352941, 0.239216, 0.54902, 1)
 
-[node name="FireEscape4" parent="Dressing" instance=ExtResource("22_r")]
+[node name="FireEscape4" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -3, 12.8, -15)
 prop = "fire_escape"
 line_color = Color(0.352941, 0.239216, 0.54902, 1)
 
-[node name="LaundryLine" parent="Dressing" instance=ExtResource("22_r")]
+[node name="LaundryLine" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 0, 6.5, -18)
 prop = "laundry_line"
 line_color = Color(1, 0.435294, 0.709804, 1)
@@ -665,7 +666,7 @@ line_color = Color(0.3, 0.3, 0.4, 1)
 collide = false
 line_thickness = 0.004
 
-[node name="WallLamp" parent="Dressing" instance=ExtResource("22_r")]
+[node name="WallLamp" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -3, 3, -7.5)
 prop = "wall_lamp"
 line_color = Color(0.352941, 0.239216, 0.54902, 1)
@@ -679,7 +680,7 @@ omni_range = 7
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="NeonSignVertical" parent="Dressing" instance=ExtResource("22_r")]
+[node name="NeonSignVertical" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 3, 5, -14)
 prop = "neon_sign_vertical"
 line_color = Color(1, 0.14902, 0.85098, 1)
@@ -711,7 +712,7 @@ light_energy = 0.9
 omni_range = 7.0
 shadow_enabled = false
 
-[node name="WallLamp2" parent="Dressing" instance=ExtResource("22_r")]
+[node name="WallLamp2" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 3, 3, -27)
 prop = "wall_lamp"
 line_color = Color(0.352941, 0.239216, 0.54902, 1)
@@ -725,28 +726,28 @@ omni_range = 7
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="UtilityBox" parent="Dressing" instance=ExtResource("22_r")]
+[node name="UtilityBox" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -2.6, 0, -29.5)
 prop = "utility_box"
 line_color = Color(0.6, 0.2, 1, 1)
 glow_color = Color(0.223529, 1, 0.478431, 1)
 
-[node name="TrashBags2" parent="Dressing" instance=ExtResource("22_r")]
+[node name="TrashBags2" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(-0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.939693, 2.2, 0, -31)
 prop = "trash_bags"
 line_color = Color(0.6, 0.2, 1, 1)
 
-[node name="OilDrum" parent="Dressing" instance=ExtResource("22_r")]
+[node name="OilDrum" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0, -36.5)
 prop = "oil_drum"
 line_color = Color(0.6, 0.2, 1, 1)
 
-[node name="Dumpster2" parent="Dressing" instance=ExtResource("22_r")]
+[node name="Dumpster2" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -0.5, 0, -39.1)
 prop = "dumpster"
 line_color = Color(1, 0.14902, 0.85098, 1)
 
-[node name="NeonSignBox" parent="Dressing" instance=ExtResource("22_r")]
+[node name="NeonSignBox" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 0, 4.2, -40)
 prop = "neon_sign_box"
 line_color = Color(0.101961, 0.8, 1, 1)
@@ -928,17 +929,17 @@ panel_lines = 0.15
 accent_color = Color(1, 0.435294, 0.709804, 1)
 lit_ratio = 0.16
 
-[node name="AcUnit4" parent="Dressing" instance=ExtResource("22_r")]
+[node name="AcUnit4" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3, -33)
 prop = "ac_unit"
 line_color = Color(0.352941, 0.239216, 0.54902, 1)
 
-[node name="PipeCluster3" parent="Dressing" instance=ExtResource("22_r")]
+[node name="PipeCluster3" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 9, 0, -40)
 prop = "pipe_cluster"
 line_color = Color(0.352941, 0.239216, 0.54902, 1)
 
-[node name="CardboardBoxes2" parent="Dressing" instance=ExtResource("22_r")]
+[node name="CardboardBoxes2" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 10.5, 0, -39)
 prop = "cardboard_boxes"
 line_color = Color(1, 0.14902, 0.85098, 1)
@@ -985,7 +986,7 @@ line_color = Color(0.3, 0.3, 0.4, 1)
 collide = false
 line_thickness = 0.004
 
-[node name="OilDrum2" parent="Dressing" instance=ExtResource("22_r")]
+[node name="OilDrum2" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -44)
 prop = "oil_drum"
 line_color = Color(1, 0.478431, 0.164706, 1)
@@ -997,42 +998,42 @@ kind = "fire"
 light_energy = 2.6
 light_range = 12.0
 
-[node name="CrateStack" parent="Dressing" instance=ExtResource("22_r")]
+[node name="CrateStack" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, 16.5, 0, -48.5)
 prop = "crate_stack"
 line_color = Color(0.6, 0.2, 1, 1)
 
-[node name="Pallet2" parent="Dressing" instance=ExtResource("22_r")]
+[node name="Pallet2" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 24.5, 0, -48.5)
 prop = "pallet"
 line_color = Color(0.6, 0.2, 1, 1)
 
-[node name="Pallet3" parent="Dressing" instance=ExtResource("22_r")]
+[node name="Pallet3" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(0.798636, 0, 0.601815, 0, 1, 0, -0.601815, 0, 0.798636, 24.6, 0.15, -48.4)
 prop = "pallet"
 line_color = Color(0.6, 0.2, 1, 1)
 
-[node name="TrashBags3" parent="Dressing" instance=ExtResource("22_r")]
+[node name="TrashBags3" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 13, 0, -50.5)
 prop = "trash_bags"
 line_color = Color(0.6, 0.2, 1, 1)
 
-[node name="Dumpster3" parent="Dressing" instance=ExtResource("22_r")]
+[node name="Dumpster3" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 14, 0, -28)
 prop = "dumpster"
 line_color = Color(1, 0.14902, 0.85098, 1)
 
-[node name="Dumpster4" parent="Dressing" instance=ExtResource("22_r")]
+[node name="Dumpster4" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -25.2)
 prop = "dumpster"
 line_color = Color(0.6, 0.2, 1, 1)
 
-[node name="CardboardBoxes3" parent="Dressing" instance=ExtResource("22_r")]
+[node name="CardboardBoxes3" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, 13, 0, -31)
 prop = "cardboard_boxes"
 line_color = Color(1, 0.14902, 0.85098, 1)
 
-[node name="Van" parent="Dressing" instance=ExtResource("22_r")]
+[node name="Van" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(0.990268, 0, 0.139173, 0, 1, 0, -0.139173, 0, 0.990268, 29.5, 0, -30)
 prop = "van"
 line_color = Color(0.478431, 0.415686, 0.627451, 1)
@@ -1058,7 +1059,7 @@ spot_range = 9
 spot_angle = 50
 shadow_enabled = false
 
-[node name="SteamVent2" parent="Dressing" instance=ExtResource("22_r")]
+[node name="SteamVent2" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0.01, -25)
 prop = "steam_vent"
 line_color = Color(0.352941, 0.239216, 0.54902, 1)
@@ -1069,7 +1070,7 @@ script = ExtResource("18_r")
 kind = "steam"
 radius = 0.25
 
-[node name="AcUnit5" parent="Dressing" instance=ExtResource("22_r")]
+[node name="AcUnit5" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 3.5, -24)
 prop = "ac_unit"
 line_color = Color(0.352941, 0.239216, 0.54902, 1)
@@ -1106,12 +1107,12 @@ line_color = Color(1, 0.435294, 0.709804, 1)
 solid_glow = true
 collide = false
 
-[node name="CardboardBoxes4" parent="Dressing" instance=ExtResource("22_r")]
+[node name="CardboardBoxes4" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, 0.766044, 31, 1, -47)
 prop = "cardboard_boxes"
 line_color = Color(1, 0.14902, 0.85098, 1)
 
-[node name="WallLamp3" parent="Dressing" instance=ExtResource("22_r")]
+[node name="WallLamp3" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 34, 3.6, -40.5)
 prop = "wall_lamp"
 line_color = Color(0.352941, 0.239216, 0.54902, 1)
@@ -1125,32 +1126,32 @@ omni_range = 8
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="LaundryLine2" parent="Dressing" instance=ExtResource("22_r")]
+[node name="LaundryLine2" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(1.10218e-16, 0, 1.8, 0, 1.8, 0, -1.8, 0, 1.10218e-16, 23, 7, -38)
 prop = "laundry_line"
 line_color = Color(1, 0.435294, 0.709804, 1)
 
-[node name="LaundryLine3" parent="Dressing" instance=ExtResource("22_r")]
+[node name="LaundryLine3" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(1.40954, 0, 0.51303, 0, 1.5, 0, -0.51303, 0, 1.40954, 17, 8.5, -32)
 prop = "laundry_line"
 line_color = Color(0.101961, 0.8, 1, 1)
 
-[node name="FireEscape5" parent="Dressing" instance=ExtResource("22_r")]
+[node name="FireEscape5" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 16, 3.2, -51.9)
 prop = "fire_escape"
 line_color = Color(0.352941, 0.239216, 0.54902, 1)
 
-[node name="FireEscape6" parent="Dressing" instance=ExtResource("22_r")]
+[node name="FireEscape6" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 16, 6.4, -51.9)
 prop = "fire_escape"
 line_color = Color(0.352941, 0.239216, 0.54902, 1)
 
-[node name="FireEscape7" parent="Dressing" instance=ExtResource("22_r")]
+[node name="FireEscape7" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 16, 9.6, -51.9)
 prop = "fire_escape"
 line_color = Color(0.352941, 0.239216, 0.54902, 1)
 
-[node name="NeonSignVertical2" parent="Dressing" instance=ExtResource("22_r")]
+[node name="NeonSignVertical2" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 12, 6, -45)
 prop = "neon_sign_vertical"
 line_color = Color(0.6, 0.2, 1, 1)
@@ -1248,32 +1249,32 @@ line_color = Color(0.3, 0.3, 0.4, 1)
 collide = false
 line_thickness = 0.004
 
-[node name="FireEscape8" parent="Dressing" instance=ExtResource("22_r")]
+[node name="FireEscape8" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 28, 3.2, -62)
 prop = "fire_escape"
 line_color = Color(0.352941, 0.239216, 0.54902, 1)
 
-[node name="FireEscape9" parent="Dressing" instance=ExtResource("22_r")]
+[node name="FireEscape9" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 28, 6.4, -62)
 prop = "fire_escape"
 line_color = Color(0.352941, 0.239216, 0.54902, 1)
 
-[node name="FireEscape10" parent="Dressing" instance=ExtResource("22_r")]
+[node name="FireEscape10" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 28, 9.6, -62)
 prop = "fire_escape"
 line_color = Color(0.352941, 0.239216, 0.54902, 1)
 
-[node name="FireEscape11" parent="Dressing" instance=ExtResource("22_r")]
+[node name="FireEscape11" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 34, 3.2, -75)
 prop = "fire_escape"
 line_color = Color(0.352941, 0.239216, 0.54902, 1)
 
-[node name="FireEscape12" parent="Dressing" instance=ExtResource("22_r")]
+[node name="FireEscape12" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 34, 6.4, -75)
 prop = "fire_escape"
 line_color = Color(0.352941, 0.239216, 0.54902, 1)
 
-[node name="FireEscape13" parent="Dressing" instance=ExtResource("22_r")]
+[node name="FireEscape13" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 34, 9.6, -75)
 prop = "fire_escape"
 line_color = Color(0.352941, 0.239216, 0.54902, 1)
@@ -1290,58 +1291,58 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.25, 3.2, -67)
 size = Vector3(0.08, 1, 7)
 line_color = Color(0.101961, 0.8, 1, 1)
 
-[node name="Dumpster5" parent="Dressing" instance=ExtResource("22_r")]
+[node name="Dumpster5" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 29.2, 0, -58)
 prop = "dumpster"
 line_color = Color(0.101961, 0.8, 1, 1)
 
-[node name="TrashBags4" parent="Dressing" instance=ExtResource("22_r")]
+[node name="TrashBags4" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(-0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, -0.766044, 33, 0, -60.5)
 prop = "trash_bags"
 line_color = Color(0.6, 0.2, 1, 1)
 
-[node name="OilDrum3" parent="Dressing" instance=ExtResource("22_r")]
+[node name="OilDrum3" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29, 0, -71.5)
 prop = "oil_drum"
 line_color = Color(0.6, 0.2, 1, 1)
 
-[node name="OilDrum4" parent="Dressing" instance=ExtResource("22_r")]
+[node name="OilDrum4" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.6, 0, -72.3)
 prop = "oil_drum"
 line_color = Color(0.6, 0.2, 1, 1)
 
-[node name="CardboardBoxes5" parent="Dressing" instance=ExtResource("22_r")]
+[node name="CardboardBoxes5" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(0.5, 0, 0.866025, 0, 1, 0, -0.866025, 0, 0.5, 33, 0, -78)
 prop = "cardboard_boxes"
 line_color = Color(1, 0.14902, 0.85098, 1)
 
-[node name="Pallet4" parent="Dressing" instance=ExtResource("22_r")]
+[node name="Pallet4" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(0.978148, 0, 0.207912, 0, 1, 0, -0.207912, 0, 0.978148, 29, 0, -80.5)
 prop = "pallet"
 line_color = Color(0.6, 0.2, 1, 1)
 
-[node name="UtilityBox2" parent="Dressing" instance=ExtResource("22_r")]
+[node name="UtilityBox2" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 33.6, 0, -82)
 prop = "utility_box"
 line_color = Color(0.6, 0.2, 1, 1)
 glow_color = Color(1, 0.231373, 0.231373, 1)
 
-[node name="PipeCluster4" parent="Dressing" instance=ExtResource("22_r")]
+[node name="PipeCluster4" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 28, 0, -66)
 prop = "pipe_cluster"
 line_color = Color(0.352941, 0.239216, 0.54902, 1)
 
-[node name="AcUnit6" parent="Dressing" instance=ExtResource("22_r")]
+[node name="AcUnit6" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 34, 6.5, -58)
 prop = "ac_unit"
 line_color = Color(0.352941, 0.239216, 0.54902, 1)
 
-[node name="AcUnit7" parent="Dressing" instance=ExtResource("22_r")]
+[node name="AcUnit7" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 28, 5, -77)
 prop = "ac_unit"
 line_color = Color(0.352941, 0.239216, 0.54902, 1)
 
-[node name="NeonSignVertical3" parent="Dressing" instance=ExtResource("22_r")]
+[node name="NeonSignVertical3" parent="Dressing" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 28, 5.5, -56)
 prop = "neon_sign_vertical"
 line_color = Color(0.101961, 0.8, 1, 1)
@@ -2353,197 +2354,197 @@ line_color = Color(1, 0.701961, 0.278431, 1)
 collide = false
 line_thickness = 0.008
 
-[node name="JerseyBarrier" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(0.0381363, 0, 0.999273, 0, 1, 0, -0.999273, 0, 0.0381363, -28.9, 0, -97.8734)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier2" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier2" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-0.0437493, 0, 0.999043, 0, 1, 0, -0.999043, 0, -0.0437493, -26.5, 0, -97.7234)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier3" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier3" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-0.0577242, 0, 0.998333, 0, 1, 0, -0.998333, 0, -0.0577242, -24.1, 0, -98.1854)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier4" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier4" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-0.0486543, 0, 0.998816, 0, 1, 0, -0.998816, 0, -0.0486543, -21.7, 0, -98.2376)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier5" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier5" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-0.0437397, 0, 0.999043, 0, 1, 0, -0.999043, 0, -0.0437397, -19.3, 0, -97.9703)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier6" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier6" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-0.0356056, 0, 0.999366, 0, 1, 0, -0.999366, 0, -0.0356056, -16.9, 0, -97.7151)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier7" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier7" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(0.0590914, 0, 0.998253, 0, 1, 0, -0.998253, 0, 0.0590914, -14.5, 0, -97.8911)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier8" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier8" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(0.0169782, 0, 0.999856, 0, 1, 0, -0.999856, 0, 0.0169782, -12.1, 0, -97.7402)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier9" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier9" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(0.0213101, 0, 0.999773, 0, 1, 0, -0.999773, 0, 0.0213101, -9.7, 0, -97.9936)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier10" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier10" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-0.0674728, 0, 0.997721, 0, 1, 0, -0.997721, 0, -0.0674728, -7.3, 0, -97.8489)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier11" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier11" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(0.0122317, 0, 0.999925, 0, 1, 0, -0.999925, 0, 0.0122317, 3.1, 0, -98.1369)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier12" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier12" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(0.0332664, 0, 0.999447, 0, 1, 0, -0.999447, 0, 0.0332664, 5.5, 0, -98.0393)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier13" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier13" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(0.00752245, 0, 0.999972, 0, 1, 0, -0.999972, 0, 0.00752245, 7.9, 0, -97.9189)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier14" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier14" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(0.000740146, 0, 1, 0, 1, 0, -1, 0, 0.000740146, 10.3, 0, -97.8896)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier15" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier15" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-0.00486893, 0, 0.999988, 0, 1, 0, -0.999988, 0, -0.00486893, 12.7, 0, -98.2339)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier16" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier16" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(0.0680892, 0, 0.997679, 0, 1, 0, -0.997679, 0, 0.0680892, 15.1, 0, -97.9638)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier17" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier17" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(0.0118987, 0, 0.999929, 0, 1, 0, -0.999929, 0, 0.0118987, 17.5, 0, -98.0372)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier18" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier18" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(0.0150975, 0, 0.999886, 0, 1, 0, -0.999886, 0, 0.0150975, 19.9, 0, -97.9242)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier19" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier19" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(0.00323276, 0, 0.999995, 0, 1, 0, -0.999995, 0, 0.00323276, 22.3, 0, -98.1733)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier20" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier20" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(0.0405167, 0, 0.999179, 0, 1, 0, -0.999179, 0, 0.0405167, 24.7, 0, -97.9943)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier21" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier21" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(0.00824014, 0, 0.999966, 0, 1, 0, -0.999966, 0, 0.00824014, 39.1, 0, -98.2604)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier22" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier22" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-0.0348138, 0, 0.999394, 0, 1, 0, -0.999394, 0, -0.0348138, 41.5, 0, -98.2388)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier23" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier23" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(0.0236688, 0, 0.99972, 0, 1, 0, -0.99972, 0, 0.0236688, 43.9, 0, -98.0792)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier24" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier24" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(0.0405214, 0, 0.999179, 0, 1, 0, -0.999179, 0, 0.0405214, 46.3, 0, -97.7319)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier25" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier25" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-0.0413029, 0, 0.999147, 0, 1, 0, -0.999147, 0, -0.0413029, 48.7, 0, -97.8976)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier26" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier26" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-0.00721747, 0, 0.999974, 0, 1, 0, -0.999974, 0, -0.00721747, 51.1, 0, -98.1511)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier27" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier27" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-0.0232956, 0, 0.999729, 0, 1, 0, -0.999729, 0, -0.0232956, 53.5, 0, -97.8017)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier28" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier28" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(0.0223491, 0, 0.99975, 0, 1, 0, -0.99975, 0, 0.0223491, 55.9, 0, -97.8135)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier29" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier29" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-0.0556599, 0, 0.99845, 0, 1, 0, -0.99845, 0, -0.0556599, 75.1, 0, -97.7176)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier30" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier30" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-0.0590361, 0, 0.998256, 0, 1, 0, -0.998256, 0, -0.0590361, 77.5, 0, -98.2965)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier31" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier31" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-0.00545603, 0, 0.999985, 0, 1, 0, -0.999985, 0, -0.00545603, 79.9, 0, -98.2318)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier32" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier32" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(0.0681506, 0, 0.997675, 0, 1, 0, -0.997675, 0, 0.0681506, 82.3, 0, -97.9186)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier33" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier33" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(0.0073691, 0, 0.999973, 0, 1, 0, -0.999973, 0, 0.0073691, 84.7, 0, -97.9713)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier34" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier34" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(0.0478252, 0, 0.998856, 0, 1, 0, -0.998856, 0, 0.0478252, 87.1, 0, -98.2247)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier35" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier35" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-0.00111652, 0, 0.999999, 0, 1, 0, -0.999999, 0, -0.00111652, 89.5, 0, -98.0581)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier36" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier36" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(0.0259609, 0, 0.999663, 0, 1, 0, -0.999663, 0, 0.0259609, 91.9, 0, -98.1368)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier37" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier37" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-0.0434626, 0, 0.999055, 0, 1, 0, -0.999055, 0, -0.0434626, 94.3, 0, -98.1801)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier38" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier38" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-0.0162096, 0, 0.999869, 0, 1, 0, -0.999869, 0, -0.0162096, 96.7, 0, -98.0106)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier39" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier39" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(0.0540686, 0, 0.998537, 0, 1, 0, -0.998537, 0, 0.0540686, 99.1, 0, -98.1161)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
@@ -2623,13 +2624,13 @@ line_color = Color(0.16, 0.16, 0.2, 1)
 solid_glow = true
 collide = false
 
-[node name="TrafficLight" parent="Street" instance=ExtResource("22_r")]
+[node name="TrafficLight" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, -87.6)
 prop = "traffic_light"
 line_color = Color(0.541176, 0.541176, 0.627451, 1)
 glow_color = Color(1, 0.701961, 0.278431, 1)
 
-[node name="TrafficLight2" parent="Street" instance=ExtResource("22_r")]
+[node name="TrafficLight2" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 35.5, 0, -109.4)
 prop = "traffic_light"
 line_color = Color(0.541176, 0.541176, 0.627451, 1)
@@ -2647,7 +2648,7 @@ omni_range = 8
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="LampPost" parent="Street" instance=ExtResource("22_r")]
+[node name="LampPost" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 0, -87.3)
 prop = "lamp_post"
 line_color = Color(0.541176, 0.478431, 0.415686, 1)
@@ -2661,7 +2662,7 @@ omni_range = 13
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="LampPost2" parent="Street" instance=ExtResource("22_r")]
+[node name="LampPost2" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -36, 0, -109.6)
 prop = "lamp_post"
 line_color = Color(0.541176, 0.478431, 0.415686, 1)
@@ -2675,7 +2676,7 @@ omni_range = 13
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="LampPost3" parent="Street" instance=ExtResource("22_r")]
+[node name="LampPost3" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, -87.3)
 prop = "lamp_post"
 line_color = Color(0.541176, 0.478431, 0.415686, 1)
@@ -2689,7 +2690,7 @@ omni_range = 13
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="LampPost4" parent="Street" instance=ExtResource("22_r")]
+[node name="LampPost4" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -18, 0, -109.6)
 prop = "lamp_post"
 line_color = Color(0.541176, 0.478431, 0.415686, 1)
@@ -2703,7 +2704,7 @@ omni_range = 13
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="LampPost5" parent="Street" instance=ExtResource("22_r")]
+[node name="LampPost5" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -87.3)
 prop = "lamp_post"
 line_color = Color(0.541176, 0.478431, 0.415686, 1)
@@ -2717,7 +2718,7 @@ omni_range = 13
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="LampPost6" parent="Street" instance=ExtResource("22_r")]
+[node name="LampPost6" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 0, 0, -109.6)
 prop = "lamp_post"
 line_color = Color(0.541176, 0.478431, 0.415686, 1)
@@ -2731,7 +2732,7 @@ omni_range = 13
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="LampPost7" parent="Street" instance=ExtResource("22_r")]
+[node name="LampPost7" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, -87.3)
 prop = "lamp_post"
 line_color = Color(0.541176, 0.478431, 0.415686, 1)
@@ -2745,7 +2746,7 @@ omni_range = 13
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="LampPost8" parent="Street" instance=ExtResource("22_r")]
+[node name="LampPost8" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 18, 0, -109.6)
 prop = "lamp_post"
 line_color = Color(0.541176, 0.478431, 0.415686, 1)
@@ -2759,7 +2760,7 @@ omni_range = 13
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="LampPost9" parent="Street" instance=ExtResource("22_r")]
+[node name="LampPost9" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, -87.3)
 prop = "lamp_post"
 line_color = Color(0.541176, 0.478431, 0.415686, 1)
@@ -2773,7 +2774,7 @@ omni_range = 13
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="LampPost10" parent="Street" instance=ExtResource("22_r")]
+[node name="LampPost10" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 36, 0, -109.6)
 prop = "lamp_post"
 line_color = Color(0.541176, 0.478431, 0.415686, 1)
@@ -2787,7 +2788,7 @@ omni_range = 13
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="LampPost11" parent="Street" instance=ExtResource("22_r")]
+[node name="LampPost11" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54, 0, -87.3)
 prop = "lamp_post"
 line_color = Color(0.541176, 0.478431, 0.415686, 1)
@@ -2801,7 +2802,7 @@ omni_range = 13
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="LampPost12" parent="Street" instance=ExtResource("22_r")]
+[node name="LampPost12" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 54, 0, -109.6)
 prop = "lamp_post"
 line_color = Color(0.541176, 0.478431, 0.415686, 1)
@@ -2815,7 +2816,7 @@ omni_range = 13
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="LampPost13" parent="Street" instance=ExtResource("22_r")]
+[node name="LampPost13" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72, 0, -87.3)
 prop = "lamp_post"
 line_color = Color(0.541176, 0.478431, 0.415686, 1)
@@ -2829,7 +2830,7 @@ omni_range = 13
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="LampPost14" parent="Street" instance=ExtResource("22_r")]
+[node name="LampPost14" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 72, 0, -109.6)
 prop = "lamp_post"
 line_color = Color(0.541176, 0.478431, 0.415686, 1)
@@ -2843,7 +2844,7 @@ omni_range = 13
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="LampPost15" parent="Street" instance=ExtResource("22_r")]
+[node name="LampPost15" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 0, -87.3)
 prop = "lamp_post"
 line_color = Color(0.541176, 0.478431, 0.415686, 1)
@@ -2857,7 +2858,7 @@ omni_range = 13
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="LampPost16" parent="Street" instance=ExtResource("22_r")]
+[node name="LampPost16" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 90, 0, -109.6)
 prop = "lamp_post"
 line_color = Color(0.541176, 0.478431, 0.415686, 1)
@@ -2871,7 +2872,7 @@ omni_range = 13
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="LampPost17" parent="Street" instance=ExtResource("22_r")]
+[node name="LampPost17" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 108, 0, -87.3)
 prop = "lamp_post"
 line_color = Color(0.541176, 0.478431, 0.415686, 1)
@@ -2885,7 +2886,7 @@ omni_range = 13
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="LampPost18" parent="Street" instance=ExtResource("22_r")]
+[node name="LampPost18" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 108, 0, -109.6)
 prop = "lamp_post"
 line_color = Color(0.541176, 0.478431, 0.415686, 1)
@@ -2899,64 +2900,64 @@ omni_range = 13
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="StreetBin" parent="Street" instance=ExtResource("22_r")]
+[node name="StreetBin" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 10, 0, -109.8)
 prop = "street_bin"
 line_color = Color(1, 0.701961, 0.278431, 1)
 
-[node name="Hydrant" parent="Street" instance=ExtResource("22_r")]
+[node name="Hydrant" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, -110)
 prop = "hydrant"
 line_color = Color(1, 0.14902, 0.85098, 1)
 
-[node name="UtilityBox" parent="Street" instance=ExtResource("22_r")]
+[node name="UtilityBox" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 46, 0, -109.9)
 prop = "utility_box"
 line_color = Color(1, 0.701961, 0.278431, 1)
 
-[node name="VendingMachine" parent="Street" instance=ExtResource("22_r")]
+[node name="VendingMachine" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 52, 0, -109.5)
 prop = "vending_machine"
 line_color = Color(0.101961, 0.8, 1, 1)
 glow_color = Color(0.101961, 0.8, 1, 1)
 
-[node name="StreetBin2" parent="Street" instance=ExtResource("22_r")]
+[node name="StreetBin2" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 80, 0, -110)
 prop = "street_bin"
 line_color = Color(1, 0.701961, 0.278431, 1)
 
-[node name="Hydrant2" parent="Street" instance=ExtResource("22_r")]
+[node name="Hydrant2" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -87.2)
 prop = "hydrant"
 line_color = Color(1, 0.14902, 0.85098, 1)
 
-[node name="StreetBin3" parent="Street" instance=ExtResource("22_r")]
+[node name="StreetBin3" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -87)
 prop = "street_bin"
 line_color = Color(1, 0.701961, 0.278431, 1)
 
-[node name="BikeRack" parent="Street" instance=ExtResource("22_r")]
+[node name="BikeRack" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 0, -87)
 prop = "bike_rack"
 line_color = Color(0.101961, 0.8, 1, 1)
 
-[node name="VendingMachine2" parent="Street" instance=ExtResource("22_r")]
+[node name="VendingMachine2" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58, 0, -87.1)
 prop = "vending_machine"
 line_color = Color(1, 0.14902, 0.85098, 1)
 glow_color = Color(1, 0.14902, 0.85098, 1)
 
-[node name="Manhole" parent="Street" instance=ExtResource("22_r")]
+[node name="Manhole" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76, 0, -108.6)
 prop = "manhole"
 line_color = Color(0.901961, 0.92549, 1, 1)
 
-[node name="Manhole2" parent="Street" instance=ExtResource("22_r")]
+[node name="Manhole2" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.005, -93)
 prop = "manhole"
 line_color = Color(0.541176, 0.541176, 0.627451, 1)
 
-[node name="Manhole3" parent="Street" instance=ExtResource("22_r")]
+[node name="Manhole3" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 0.005, -103.5)
 prop = "manhole"
 line_color = Color(0.541176, 0.541176, 0.627451, 1)
@@ -2967,35 +2968,35 @@ script = ExtResource("18_r")
 kind = "steam"
 radius = 0.3
 
-[node name="JerseyBarrier40" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier40" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(0.990268, 0, 0.139173, 0, 1, 0, -0.139173, 0, 0.990268, 40, 0, -109)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier41" parent="Street" instance=ExtResource("22_r")]
+[node name="JerseyBarrier41" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(0.994522, 0, -0.104528, 0, 1, 0, 0.104528, 0, 0.994522, 57, 0, -108.8)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="NeonSignBox" parent="Street" instance=ExtResource("22_r")]
+[node name="NeonSignBox" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-2, 0, 2.44929e-16, 0, 2, 0, -2.44929e-16, 0, -2, 20, 7, -111)
 prop = "neon_sign_box"
 line_color = Color(1, 0.701961, 0.278431, 1)
 glow_color = Color(1, 0.701961, 0.278431, 1)
 
-[node name="NeonSignBox2" parent="Street" instance=ExtResource("22_r")]
+[node name="NeonSignBox2" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-2.2, 0, 2.69422e-16, 0, 2.2, 0, -2.69422e-16, 0, -2.2, 88, 9, -111)
 prop = "neon_sign_box"
 line_color = Color(0.101961, 0.8, 1, 1)
 glow_color = Color(0.101961, 0.8, 1, 1)
 
-[node name="NeonSignVertical" parent="Street" instance=ExtResource("22_r")]
+[node name="NeonSignVertical" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 50, 8, -86)
 prop = "neon_sign_vertical"
 line_color = Color(1, 0.14902, 0.85098, 1)
 glow_color = Color(1, 0.14902, 0.85098, 1)
 
-[node name="NeonSignVertical2" parent="Street" instance=ExtResource("22_r")]
+[node name="NeonSignVertical2" parent="Street" instance=ExtResource("23_r")]
 transform = Transform3D(-2, 0, 2.44929e-16, 0, 2, 0, -2.44929e-16, 0, -2, -12, 8, -111)
 prop = "neon_sign_vertical"
 line_color = Color(0.6, 0.2, 1, 1)
@@ -3144,7 +3145,7 @@ size = Vector3(20, 10, 45)
 line_color = Color(0.164706, 0.415686, 0.4, 1)
 collide = false
 
-[node name="TunnelLight" parent="Tunnel" instance=ExtResource("22_r")]
+[node name="TunnelLight" parent="Tunnel" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 66, 4.8, -114)
 prop = "tunnel_light"
 line_color = Color(0.164706, 0.415686, 0.4, 1)
@@ -3158,13 +3159,13 @@ omni_range = 8
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="TunnelLight2" parent="Tunnel" instance=ExtResource("22_r")]
+[node name="TunnelLight2" parent="Tunnel" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 66, 4.8, -118.5)
 prop = "tunnel_light"
 line_color = Color(0.164706, 0.415686, 0.4, 1)
 glow_color = Color(0.180392, 0.901961, 0.784314, 1)
 
-[node name="TunnelLight3" parent="Tunnel" instance=ExtResource("22_r")]
+[node name="TunnelLight3" parent="Tunnel" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 66, 4.8, -123)
 prop = "tunnel_light"
 line_color = Color(0.164706, 0.415686, 0.4, 1)
@@ -3178,13 +3179,13 @@ omni_range = 8
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="TunnelLight4" parent="Tunnel" instance=ExtResource("22_r")]
+[node name="TunnelLight4" parent="Tunnel" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 66, 4.8, -127.5)
 prop = "tunnel_light"
 line_color = Color(0.164706, 0.415686, 0.4, 1)
 glow_color = Color(0.08, 0.1, 0.1, 1)
 
-[node name="TunnelLight5" parent="Tunnel" instance=ExtResource("22_r")]
+[node name="TunnelLight5" parent="Tunnel" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 66, 4.8, -132)
 prop = "tunnel_light"
 line_color = Color(0.164706, 0.415686, 0.4, 1)
@@ -3202,7 +3203,7 @@ shadow_enabled = false
 script = ExtResource("19_r")
 pattern = "dying"
 
-[node name="TunnelLight" parent="Tunnel/Dying5" instance=ExtResource("22_r") groups=["dynamic"]]
+[node name="TunnelLight" parent="Tunnel/Dying5" instance=ExtResource("23_r") groups=["dynamic"]]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 66, 4.8, -136.5)
 prop = "tunnel_light"
 line_color = Color(0.164706, 0.415686, 0.4, 1)
@@ -3220,7 +3221,7 @@ shadow_enabled = false
 script = ExtResource("19_r")
 pattern = "dying"
 
-[node name="TunnelLight" parent="Tunnel/Dying6" instance=ExtResource("22_r") groups=["dynamic"]]
+[node name="TunnelLight" parent="Tunnel/Dying6" instance=ExtResource("23_r") groups=["dynamic"]]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 66, 4.8, -141)
 prop = "tunnel_light"
 line_color = Color(0.164706, 0.415686, 0.4, 1)
@@ -3234,13 +3235,13 @@ omni_range = 7
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="TunnelLight6" parent="Tunnel" instance=ExtResource("22_r")]
+[node name="TunnelLight6" parent="Tunnel" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 66, 4.8, -145.5)
 prop = "tunnel_light"
 line_color = Color(0.164706, 0.415686, 0.4, 1)
 glow_color = Color(0.180392, 0.901961, 0.784314, 1)
 
-[node name="TunnelLight7" parent="Tunnel" instance=ExtResource("22_r")]
+[node name="TunnelLight7" parent="Tunnel" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 66, 4.8, -150)
 prop = "tunnel_light"
 line_color = Color(0.164706, 0.415686, 0.4, 1)
@@ -3254,13 +3255,13 @@ omni_range = 8
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="TunnelLight8" parent="Tunnel" instance=ExtResource("22_r")]
+[node name="TunnelLight8" parent="Tunnel" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 66, 4.8, -154.5)
 prop = "tunnel_light"
 line_color = Color(0.164706, 0.415686, 0.4, 1)
 glow_color = Color(0.08, 0.1, 0.1, 1)
 
-[node name="TunnelLight9" parent="Tunnel" instance=ExtResource("22_r")]
+[node name="TunnelLight9" parent="Tunnel" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 66, 4.8, -159)
 prop = "tunnel_light"
 line_color = Color(0.164706, 0.415686, 0.4, 1)
@@ -3278,7 +3279,7 @@ shadow_enabled = false
 script = ExtResource("19_r")
 pattern = "dying"
 
-[node name="TunnelLight" parent="Tunnel/Dying11" instance=ExtResource("22_r") groups=["dynamic"]]
+[node name="TunnelLight" parent="Tunnel/Dying11" instance=ExtResource("23_r") groups=["dynamic"]]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 66, 4.8, -163.5)
 prop = "tunnel_light"
 line_color = Color(0.164706, 0.415686, 0.4, 1)
@@ -3306,17 +3307,17 @@ line_color = Color(0.0631373, 0.315686, 0.27451, 1)
 solid_glow = true
 collide = false
 
-[node name="CardboardBoxes" parent="Tunnel" instance=ExtResource("22_r")]
+[node name="CardboardBoxes" parent="Tunnel" instance=ExtResource("23_r")]
 transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 59.5, 0, -135.9)
 prop = "cardboard_boxes"
 line_color = Color(0.6, 0.2, 1, 1)
 
-[node name="TrashBags" parent="Tunnel" instance=ExtResource("22_r")]
+[node name="TrashBags" parent="Tunnel" instance=ExtResource("23_r")]
 transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, 61, 0, -139.3)
 prop = "trash_bags"
 line_color = Color(0.6, 0.2, 1, 1)
 
-[node name="OilDrum" parent="Tunnel" instance=ExtResource("22_r")]
+[node name="OilDrum" parent="Tunnel" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.6, 0, -139)
 prop = "oil_drum"
 line_color = Color(1, 0.478431, 0.164706, 1)
@@ -3328,38 +3329,38 @@ kind = "fire"
 light_energy = 1.6
 light_range = 7.0
 
-[node name="PipeCluster" parent="Tunnel" instance=ExtResource("22_r")]
+[node name="PipeCluster" parent="Tunnel" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 70, 0, -124)
 prop = "pipe_cluster"
 line_color = Color(0.164706, 0.415686, 0.4, 1)
 
-[node name="PipeCluster2" parent="Tunnel" instance=ExtResource("22_r")]
-transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 62, 0, -152)
+[node name="PipeCluster2" parent="Tunnel" instance=ExtResource("23_r")]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 62, 0, -146)
 prop = "pipe_cluster"
 line_color = Color(0.164706, 0.415686, 0.4, 1)
 
-[node name="UtilityBox" parent="Tunnel" instance=ExtResource("22_r")]
+[node name="UtilityBox" parent="Tunnel" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 69.7, 0, -147)
 prop = "utility_box"
 line_color = Color(0.164706, 0.415686, 0.4, 1)
 glow_color = Color(0.223529, 1, 0.478431, 1)
 
-[node name="TrashBags2" parent="Tunnel" instance=ExtResource("22_r")]
-transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, 69.1, 0, -158)
+[node name="TrashBags2" parent="Tunnel" instance=ExtResource("23_r")]
+transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, 69.1, 0, -162.5)
 prop = "trash_bags"
 line_color = Color(0.6, 0.2, 1, 1)
 
-[node name="ChainlinkFence" parent="Tunnel" instance=ExtResource("22_r")]
+[node name="ChainlinkFence" parent="Tunnel" instance=ExtResource("23_r")]
 transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, 63.8, 0, -128)
 prop = "chainlink_fence"
 line_color = Color(0.164706, 0.415686, 0.4, 1)
 
-[node name="JerseyBarrier" parent="Tunnel" instance=ExtResource("22_r")]
+[node name="JerseyBarrier" parent="Tunnel" instance=ExtResource("23_r")]
 transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, 64.5, 0, -150)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
 
-[node name="JerseyBarrier2" parent="Tunnel" instance=ExtResource("22_r")]
+[node name="JerseyBarrier2" parent="Tunnel" instance=ExtResource("23_r")]
 transform = Transform3D(0.984808, 0, -0.173648, 0, 1, 0, 0.173648, 0, 0.984808, 67.8, 0, -156)
 prop = "jersey_barrier"
 line_color = Color(0.721569, 0.658824, 0.564706, 1)
@@ -3478,49 +3479,49 @@ size = Vector3(8.4, 4, 0.4)
 line_color = Color(0.164706, 0.415686, 0.4, 1)
 panel_lines = 0.4
 
-[node name="ToriiGate" parent="Market" instance=ExtResource("22_r")]
+[node name="ToriiGate" parent="Market" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 0, -171)
 prop = "torii_gate"
 line_color = Color(1, 0.309804, 0.639216, 1)
 glow_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="NeonSignBox" parent="Market" instance=ExtResource("22_r")]
+[node name="NeonSignBox" parent="Market" instance=ExtResource("23_r")]
 transform = Transform3D(-1.4, 0, 1.71451e-16, 0, 1.4, 0, -1.71451e-16, 0, -1.4, 66, 4, -171.3)
 prop = "neon_sign_box"
 line_color = Color(1, 0.827451, 0.419608, 1)
 glow_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="MarketStall" parent="Market" instance=ExtResource("22_r")]
+[node name="MarketStall" parent="Market" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 62.5, 0, -178)
 prop = "market_stall"
 line_color = Color(1, 0.309804, 0.639216, 1)
 glow_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="MarketStall2" parent="Market" instance=ExtResource("22_r")]
+[node name="MarketStall2" parent="Market" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 69.5, 0, -184)
 prop = "market_stall"
 line_color = Color(1, 0.309804, 0.639216, 1)
 glow_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="MarketStall3" parent="Market" instance=ExtResource("22_r")]
+[node name="MarketStall3" parent="Market" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 62.5, 0, -190)
 prop = "market_stall"
 line_color = Color(1, 0.309804, 0.639216, 1)
 glow_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="MarketStall4" parent="Market" instance=ExtResource("22_r")]
+[node name="MarketStall4" parent="Market" instance=ExtResource("23_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 69.5, 0, -196)
 prop = "market_stall"
 line_color = Color(1, 0.309804, 0.639216, 1)
 glow_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="NoodleCart" parent="Market" instance=ExtResource("22_r")]
+[node name="NoodleCart" parent="Market" instance=ExtResource("23_r")]
 transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 66, 0, -186)
 prop = "noodle_cart"
 line_color = Color(1, 0.827451, 0.419608, 1)
 glow_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="StringLights" parent="Market" instance=ExtResource("22_r")]
+[node name="StringLights" parent="Market" instance=ExtResource("23_r")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 66, 4.6, -172)
 prop = "string_lights"
 line_color = Color(1, 0.827451, 0.419608, 1)
@@ -3534,7 +3535,7 @@ omni_range = 10
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="StringLights2" parent="Market" instance=ExtResource("22_r")]
+[node name="StringLights2" parent="Market" instance=ExtResource("23_r")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 66, 4.6, -177)
 prop = "string_lights"
 line_color = Color(1, 0.827451, 0.419608, 1)
@@ -3548,7 +3549,7 @@ omni_range = 10
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="StringLights3" parent="Market" instance=ExtResource("22_r")]
+[node name="StringLights3" parent="Market" instance=ExtResource("23_r")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 66, 4.6, -182)
 prop = "string_lights"
 line_color = Color(1, 0.827451, 0.419608, 1)
@@ -3562,7 +3563,7 @@ omni_range = 10
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="StringLights4" parent="Market" instance=ExtResource("22_r")]
+[node name="StringLights4" parent="Market" instance=ExtResource("23_r")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 66, 4.6, -187)
 prop = "string_lights"
 line_color = Color(1, 0.827451, 0.419608, 1)
@@ -3576,7 +3577,7 @@ omni_range = 10
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="StringLights5" parent="Market" instance=ExtResource("22_r")]
+[node name="StringLights5" parent="Market" instance=ExtResource("23_r")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 66, 4.6, -192)
 prop = "string_lights"
 line_color = Color(1, 0.827451, 0.419608, 1)
@@ -3590,7 +3591,7 @@ omni_range = 10
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="StringLights6" parent="Market" instance=ExtResource("22_r")]
+[node name="StringLights6" parent="Market" instance=ExtResource("23_r")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 66, 4.6, -197)
 prop = "string_lights"
 line_color = Color(1, 0.827451, 0.419608, 1)
@@ -3604,25 +3605,25 @@ omni_range = 10
 omni_attenuation = 1.2
 shadow_enabled = false
 
-[node name="Lantern" parent="Market" instance=ExtResource("22_r")]
+[node name="Lantern" parent="Market" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63, 3, -175)
 prop = "lantern"
 line_color = Color(1, 0.309804, 0.639216, 1)
 glow_color = Color(1, 0.541176, 0.352941, 1)
 
-[node name="Lantern2" parent="Market" instance=ExtResource("22_r")]
+[node name="Lantern2" parent="Market" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69, 3, -181)
 prop = "lantern"
 line_color = Color(1, 0.309804, 0.639216, 1)
 glow_color = Color(1, 0.541176, 0.352941, 1)
 
-[node name="Lantern3" parent="Market" instance=ExtResource("22_r")]
+[node name="Lantern3" parent="Market" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63, 3, -187)
 prop = "lantern"
 line_color = Color(1, 0.309804, 0.639216, 1)
 glow_color = Color(1, 0.541176, 0.352941, 1)
 
-[node name="Lantern4" parent="Market" instance=ExtResource("22_r")]
+[node name="Lantern4" parent="Market" instance=ExtResource("23_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69, 3, -193)
 prop = "lantern"
 line_color = Color(1, 0.309804, 0.639216, 1)
@@ -3685,13 +3686,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.5, 1, -44)
 
 [node name="FireEscapeEncounter" parent="Encounters" instance=ExtResource("8_r")]
 autostart = false
-waves = Array[int]([3, 3])
+waves = Array[int]([5])
 enemy_color = Color(1, 0.352941, 0.101961, 1)
 variant_weights = Dictionary[String, float]({"grunt": 3.0, "armored": 1.2})
 heavy_from_wave = 9
 on_start_lines = Array[String](["RADIO|He's out of the courtyard. Light up the fire escape!", "RADIO|That's Rhett? He looks like hell."])
 melee_chance = 0.25
 flee_chance = 0.25
+stagger = 0.9
+route_forward = Vector3(0, 0, -1)
+min_ahead = 6.0
+first_delay = 0.6
 
 [node name="Trigger" type="Area3D" parent="Encounters/FireEscapeEncounter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 1.5, -55)
@@ -3699,33 +3704,194 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 1.5, -55)
 [node name="Shape" type="CollisionShape3D" parent="Encounters/FireEscapeEncounter/Trigger"]
 shape = SubResource("S21")
 
-[node name="Spawn1" type="Marker3D" parent="Encounters/FireEscapeEncounter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, -80)
+[node name="DoorW1" type="Marker3D" parent="Encounters/FireEscapeEncounter"]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 28, 0, -68.5)
+script = ExtResource("21_r")
+width = 1.6
+walk_out = 2.0
 
-[node name="Spawn2" type="Marker3D" parent="Encounters/FireEscapeEncounter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.5, 0, -75)
+[node name="Dark" parent="Encounters/FireEscapeEncounter/DoorW1" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.32)
+size = Vector3(1.6, 2.4, 0.2)
+line_color = Color(0.04, 0.03, 0.06, 1)
+collide = false
 
-[node name="Spawn3" type="Marker3D" parent="Encounters/FireEscapeEncounter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.8, 3.2, -65)
+[node name="Leaf" parent="Encounters/FireEscapeEncounter/DoorW1" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.06)
+size = Vector3(1.6, 2.4, 0.08)
+line_color = Color(0.415686, 0.352941, 0.541176, 1)
+panel_lines = 0.35
+collide = false
 
-[node name="Spawn4" type="Marker3D" parent="Encounters/FireEscapeEncounter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.8, 3.2, -69)
+[node name="Jamb" parent="Encounters/FireEscapeEncounter/DoorW1" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.86, 0, 0)
+size = Vector3(0.12, 2.52, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
 
-[node name="Spawn5" type="Marker3D" parent="Encounters/FireEscapeEncounter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.5, 0, -70)
+[node name="Jamb2" parent="Encounters/FireEscapeEncounter/DoorW1" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 0, 0)
+size = Vector3(0.12, 2.52, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
 
-[node name="Spawn6" type="Marker3D" parent="Encounters/FireEscapeEncounter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 0, -83)
+[node name="Lintel" parent="Encounters/FireEscapeEncounter/DoorW1" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+size = Vector3(1.84, 0.12, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Lamp" parent="Encounters/FireEscapeEncounter/DoorW1" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.62, -0.05)
+size = Vector3(0.5, 0.08, 0.08)
+line_color = Color(1, 0.14902, 0.2, 1)
+solid_glow = true
+collide = false
+
+[node name="DoorE1" type="Marker3D" parent="Encounters/FireEscapeEncounter"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 34, 0, -75)
+script = ExtResource("21_r")
+width = 1.6
+walk_out = 2.0
+
+[node name="Dark" parent="Encounters/FireEscapeEncounter/DoorE1" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.32)
+size = Vector3(1.6, 2.4, 0.2)
+line_color = Color(0.04, 0.03, 0.06, 1)
+collide = false
+
+[node name="Leaf" parent="Encounters/FireEscapeEncounter/DoorE1" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.06)
+size = Vector3(1.6, 2.4, 0.08)
+line_color = Color(0.415686, 0.352941, 0.541176, 1)
+panel_lines = 0.35
+collide = false
+
+[node name="Jamb" parent="Encounters/FireEscapeEncounter/DoorE1" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.86, 0, 0)
+size = Vector3(0.12, 2.52, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Jamb2" parent="Encounters/FireEscapeEncounter/DoorE1" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 0, 0)
+size = Vector3(0.12, 2.52, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Lintel" parent="Encounters/FireEscapeEncounter/DoorE1" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+size = Vector3(1.84, 0.12, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Lamp" parent="Encounters/FireEscapeEncounter/DoorE1" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.62, -0.05)
+size = Vector3(0.5, 0.08, 0.08)
+line_color = Color(1, 0.14902, 0.2, 1)
+solid_glow = true
+collide = false
+
+[node name="DoorW2" type="Marker3D" parent="Encounters/FireEscapeEncounter"]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 28, 0, -79.5)
+script = ExtResource("21_r")
+width = 1.6
+walk_out = 2.0
+
+[node name="Dark" parent="Encounters/FireEscapeEncounter/DoorW2" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.32)
+size = Vector3(1.6, 2.4, 0.2)
+line_color = Color(0.04, 0.03, 0.06, 1)
+collide = false
+
+[node name="Leaf" parent="Encounters/FireEscapeEncounter/DoorW2" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.06)
+size = Vector3(1.6, 2.4, 0.08)
+line_color = Color(0.415686, 0.352941, 0.541176, 1)
+panel_lines = 0.35
+collide = false
+
+[node name="Jamb" parent="Encounters/FireEscapeEncounter/DoorW2" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.86, 0, 0)
+size = Vector3(0.12, 2.52, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Jamb2" parent="Encounters/FireEscapeEncounter/DoorW2" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 0, 0)
+size = Vector3(0.12, 2.52, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Lintel" parent="Encounters/FireEscapeEncounter/DoorW2" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+size = Vector3(1.84, 0.12, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Lamp" parent="Encounters/FireEscapeEncounter/DoorW2" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.62, -0.05)
+size = Vector3(0.5, 0.08, 0.08)
+line_color = Color(1, 0.14902, 0.2, 1)
+solid_glow = true
+collide = false
+
+[node name="BalconyDoor" type="Marker3D" parent="Encounters/FireEscapeEncounter"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 34, 3.2, -68.5)
+script = ExtResource("21_r")
+width = 1.6
+walk_out = 1.0
+
+[node name="Dark" parent="Encounters/FireEscapeEncounter/BalconyDoor" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.32)
+size = Vector3(1.6, 2.4, 0.2)
+line_color = Color(0.04, 0.03, 0.06, 1)
+collide = false
+
+[node name="Leaf" parent="Encounters/FireEscapeEncounter/BalconyDoor" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.06)
+size = Vector3(1.6, 2.4, 0.08)
+line_color = Color(0.415686, 0.352941, 0.541176, 1)
+panel_lines = 0.35
+collide = false
+
+[node name="Jamb" parent="Encounters/FireEscapeEncounter/BalconyDoor" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.86, 0, 0)
+size = Vector3(0.12, 2.52, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Jamb2" parent="Encounters/FireEscapeEncounter/BalconyDoor" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 0, 0)
+size = Vector3(0.12, 2.52, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Lintel" parent="Encounters/FireEscapeEncounter/BalconyDoor" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+size = Vector3(1.84, 0.12, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Lamp" parent="Encounters/FireEscapeEncounter/BalconyDoor" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.62, -0.05)
+size = Vector3(0.5, 0.08, 0.08)
+line_color = Color(1, 0.14902, 0.2, 1)
+solid_glow = true
+collide = false
 
 [node name="StreetEncounter" parent="Encounters" instance=ExtResource("8_r")]
 autostart = false
-waves = Array[int]([4, 4])
+waves = Array[int]([6])
 enemy_color = Color(1, 0.247059, 0.705882, 1)
 variant_weights = Dictionary[String, float]({"grunt": 3.0, "armored": 1.5})
 heavy_from_wave = 9
 on_start_lines = Array[String](["RADIO|Target's on Sixth! Don't let him cross!", "RADIO|Garett wants him breathing. Mostly."])
 flee_chance = 0.3
-min_player_distance = 10.0
+stagger = 0.8
+route_forward = Vector3(0, 0, -1)
+min_ahead = 6.0
+first_delay = 0.6
 
 [node name="Trigger" type="Area3D" parent="Encounters/StreetEncounter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 1.5, -87.6)
@@ -3733,39 +3899,283 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 1.5, -87.6)
 [node name="Shape" type="CollisionShape3D" parent="Encounters/StreetEncounter/Trigger"]
 shape = SubResource("S22")
 
-[node name="Spawn1" type="Marker3D" parent="Encounters/StreetEncounter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -98)
+[node name="Shop1" type="Marker3D" parent="Encounters/StreetEncounter"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 6, 0, -111)
+script = ExtResource("21_r")
+width = 1.6
+walk_out = 2.0
 
-[node name="Spawn2" type="Marker3D" parent="Encounters/StreetEncounter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 0, -98)
+[node name="Dark" parent="Encounters/StreetEncounter/Shop1" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.32)
+size = Vector3(1.6, 2.4, 0.2)
+line_color = Color(0.04, 0.03, 0.06, 1)
+collide = false
 
-[node name="Spawn3" type="Marker3D" parent="Encounters/StreetEncounter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56, 0, -98)
+[node name="Leaf" parent="Encounters/StreetEncounter/Shop1" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.06)
+size = Vector3(1.6, 2.4, 0.08)
+line_color = Color(0.415686, 0.352941, 0.541176, 1)
+panel_lines = 0.35
+collide = false
 
-[node name="Spawn4" type="Marker3D" parent="Encounters/StreetEncounter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -109.2)
+[node name="Jamb" parent="Encounters/StreetEncounter/Shop1" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.86, 0, 0)
+size = Vector3(0.12, 2.52, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
 
-[node name="Spawn5" type="Marker3D" parent="Encounters/StreetEncounter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 0, -109)
+[node name="Jamb2" parent="Encounters/StreetEncounter/Shop1" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 0, 0)
+size = Vector3(0.12, 2.52, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
 
-[node name="Spawn6" type="Marker3D" parent="Encounters/StreetEncounter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54, 0, -108.6)
+[node name="Lintel" parent="Encounters/StreetEncounter/Shop1" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+size = Vector3(1.84, 0.12, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
 
-[node name="Spawn7" type="Marker3D" parent="Encounters/StreetEncounter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, -109)
+[node name="Lamp" parent="Encounters/StreetEncounter/Shop1" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.62, -0.05)
+size = Vector3(0.5, 0.08, 0.08)
+line_color = Color(1, 0.14902, 0.2, 1)
+solid_glow = true
+collide = false
 
-[node name="Spawn8" type="Marker3D" parent="Encounters/StreetEncounter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0, -98)
+[node name="Shop2" type="Marker3D" parent="Encounters/StreetEncounter"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 24, 0, -111)
+script = ExtResource("21_r")
+width = 1.6
+walk_out = 2.0
+
+[node name="Dark" parent="Encounters/StreetEncounter/Shop2" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.32)
+size = Vector3(1.6, 2.4, 0.2)
+line_color = Color(0.04, 0.03, 0.06, 1)
+collide = false
+
+[node name="Leaf" parent="Encounters/StreetEncounter/Shop2" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.06)
+size = Vector3(1.6, 2.4, 0.08)
+line_color = Color(0.415686, 0.352941, 0.541176, 1)
+panel_lines = 0.35
+collide = false
+
+[node name="Jamb" parent="Encounters/StreetEncounter/Shop2" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.86, 0, 0)
+size = Vector3(0.12, 2.52, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Jamb2" parent="Encounters/StreetEncounter/Shop2" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 0, 0)
+size = Vector3(0.12, 2.52, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Lintel" parent="Encounters/StreetEncounter/Shop2" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+size = Vector3(1.84, 0.12, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Lamp" parent="Encounters/StreetEncounter/Shop2" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.62, -0.05)
+size = Vector3(0.5, 0.08, 0.08)
+line_color = Color(1, 0.14902, 0.2, 1)
+solid_glow = true
+collide = false
+
+[node name="Shop3" type="Marker3D" parent="Encounters/StreetEncounter"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 33, 0, -111)
+script = ExtResource("21_r")
+width = 1.6
+walk_out = 2.0
+
+[node name="Dark" parent="Encounters/StreetEncounter/Shop3" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.32)
+size = Vector3(1.6, 2.4, 0.2)
+line_color = Color(0.04, 0.03, 0.06, 1)
+collide = false
+
+[node name="Leaf" parent="Encounters/StreetEncounter/Shop3" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.06)
+size = Vector3(1.6, 2.4, 0.08)
+line_color = Color(0.415686, 0.352941, 0.541176, 1)
+panel_lines = 0.35
+collide = false
+
+[node name="Jamb" parent="Encounters/StreetEncounter/Shop3" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.86, 0, 0)
+size = Vector3(0.12, 2.52, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Jamb2" parent="Encounters/StreetEncounter/Shop3" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 0, 0)
+size = Vector3(0.12, 2.52, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Lintel" parent="Encounters/StreetEncounter/Shop3" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+size = Vector3(1.84, 0.12, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Lamp" parent="Encounters/StreetEncounter/Shop3" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.62, -0.05)
+size = Vector3(0.5, 0.08, 0.08)
+line_color = Color(1, 0.14902, 0.2, 1)
+solid_glow = true
+collide = false
+
+[node name="Shop4" type="Marker3D" parent="Encounters/StreetEncounter"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 43.5, 0, -111)
+script = ExtResource("21_r")
+width = 1.6
+walk_out = 2.0
+
+[node name="Dark" parent="Encounters/StreetEncounter/Shop4" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.32)
+size = Vector3(1.6, 2.4, 0.2)
+line_color = Color(0.04, 0.03, 0.06, 1)
+collide = false
+
+[node name="Leaf" parent="Encounters/StreetEncounter/Shop4" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.06)
+size = Vector3(1.6, 2.4, 0.08)
+line_color = Color(0.415686, 0.352941, 0.541176, 1)
+panel_lines = 0.35
+collide = false
+
+[node name="Jamb" parent="Encounters/StreetEncounter/Shop4" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.86, 0, 0)
+size = Vector3(0.12, 2.52, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Jamb2" parent="Encounters/StreetEncounter/Shop4" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 0, 0)
+size = Vector3(0.12, 2.52, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Lintel" parent="Encounters/StreetEncounter/Shop4" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+size = Vector3(1.84, 0.12, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Lamp" parent="Encounters/StreetEncounter/Shop4" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.62, -0.05)
+size = Vector3(0.5, 0.08, 0.08)
+line_color = Color(1, 0.14902, 0.2, 1)
+solid_glow = true
+collide = false
+
+[node name="Shop5" type="Marker3D" parent="Encounters/StreetEncounter"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 75, 0, -111)
+script = ExtResource("21_r")
+width = 1.6
+walk_out = 2.0
+
+[node name="Dark" parent="Encounters/StreetEncounter/Shop5" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.32)
+size = Vector3(1.6, 2.4, 0.2)
+line_color = Color(0.04, 0.03, 0.06, 1)
+collide = false
+
+[node name="Leaf" parent="Encounters/StreetEncounter/Shop5" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.06)
+size = Vector3(1.6, 2.4, 0.08)
+line_color = Color(0.415686, 0.352941, 0.541176, 1)
+panel_lines = 0.35
+collide = false
+
+[node name="Jamb" parent="Encounters/StreetEncounter/Shop5" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.86, 0, 0)
+size = Vector3(0.12, 2.52, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Jamb2" parent="Encounters/StreetEncounter/Shop5" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 0, 0)
+size = Vector3(0.12, 2.52, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Lintel" parent="Encounters/StreetEncounter/Shop5" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+size = Vector3(1.84, 0.12, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Lamp" parent="Encounters/StreetEncounter/Shop5" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.62, -0.05)
+size = Vector3(0.5, 0.08, 0.08)
+line_color = Color(1, 0.14902, 0.2, 1)
+solid_glow = true
+collide = false
+
+[node name="Shop6" type="Marker3D" parent="Encounters/StreetEncounter"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 88, 0, -111)
+script = ExtResource("21_r")
+width = 1.6
+walk_out = 2.0
+
+[node name="Dark" parent="Encounters/StreetEncounter/Shop6" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.32)
+size = Vector3(1.6, 2.4, 0.2)
+line_color = Color(0.04, 0.03, 0.06, 1)
+collide = false
+
+[node name="Leaf" parent="Encounters/StreetEncounter/Shop6" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.06)
+size = Vector3(1.6, 2.4, 0.08)
+line_color = Color(0.415686, 0.352941, 0.541176, 1)
+panel_lines = 0.35
+collide = false
+
+[node name="Jamb" parent="Encounters/StreetEncounter/Shop6" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.86, 0, 0)
+size = Vector3(0.12, 2.52, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Jamb2" parent="Encounters/StreetEncounter/Shop6" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 0, 0)
+size = Vector3(0.12, 2.52, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Lintel" parent="Encounters/StreetEncounter/Shop6" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+size = Vector3(1.84, 0.12, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Lamp" parent="Encounters/StreetEncounter/Shop6" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.62, -0.05)
+size = Vector3(0.5, 0.08, 0.08)
+line_color = Color(1, 0.14902, 0.2, 1)
+solid_glow = true
+collide = false
 
 [node name="TunnelEncounter" parent="Encounters" instance=ExtResource("8_r")]
 autostart = false
-waves = Array[int]([3, 4])
+waves = Array[int]([6])
 enemy_color = Color(1, 0.352941, 0.101961, 1)
 variant_weights = Dictionary[String, float]({"grunt": 3.0, "armored": 1.0, "heavy": 0.6})
-heavy_from_wave = 1
+heavy_from_wave = 0
 max_heavy_per_wave = 1
 on_start_lines = Array[String](["THUG|Last chance, Rhett! Walk away!", "THUG|Close the tunnel! Now!"])
 melee_chance = 0.4
+stagger = 0.7
+route_forward = Vector3(0, 0, -1)
+min_ahead = 6.0
+first_delay = 0.6
 
 [node name="Trigger" type="Area3D" parent="Encounters/TunnelEncounter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 1.5, -123)
@@ -3773,20 +4183,181 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 1.5, -123)
 [node name="Shape" type="CollisionShape3D" parent="Encounters/TunnelEncounter/Trigger"]
 shape = SubResource("S23")
 
-[node name="Spawn1" type="Marker3D" parent="Encounters/TunnelEncounter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.2, 0, -137.5)
+[node name="AlcoveDoorW" type="Marker3D" parent="Encounters/TunnelEncounter"]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 59, 0, -137.5)
+script = ExtResource("21_r")
+width = 1.6
+walk_out = 2.6
 
-[node name="Spawn2" type="Marker3D" parent="Encounters/TunnelEncounter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 71.8, 0, -137.5)
+[node name="Dark" parent="Encounters/TunnelEncounter/AlcoveDoorW" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.32)
+size = Vector3(1.6, 2.4, 0.2)
+line_color = Color(0.04, 0.03, 0.06, 1)
+collide = false
 
-[node name="Spawn3" type="Marker3D" parent="Encounters/TunnelEncounter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 0, -156)
+[node name="Leaf" parent="Encounters/TunnelEncounter/AlcoveDoorW" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.06)
+size = Vector3(1.6, 2.4, 0.08)
+line_color = Color(0.415686, 0.352941, 0.541176, 1)
+panel_lines = 0.35
+collide = false
 
-[node name="Spawn4" type="Marker3D" parent="Encounters/TunnelEncounter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63.5, 0, -150)
+[node name="Jamb" parent="Encounters/TunnelEncounter/AlcoveDoorW" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.86, 0, 0)
+size = Vector3(0.12, 2.52, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
 
-[node name="Spawn5" type="Marker3D" parent="Encounters/TunnelEncounter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.5, 0, -161)
+[node name="Jamb2" parent="Encounters/TunnelEncounter/AlcoveDoorW" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 0, 0)
+size = Vector3(0.12, 2.52, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Lintel" parent="Encounters/TunnelEncounter/AlcoveDoorW" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+size = Vector3(1.84, 0.12, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Lamp" parent="Encounters/TunnelEncounter/AlcoveDoorW" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.62, -0.05)
+size = Vector3(0.5, 0.08, 0.08)
+line_color = Color(1, 0.14902, 0.2, 1)
+solid_glow = true
+collide = false
+
+[node name="AlcoveDoorE" type="Marker3D" parent="Encounters/TunnelEncounter"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 73, 0, -137.5)
+script = ExtResource("21_r")
+width = 1.6
+walk_out = 2.6
+
+[node name="Dark" parent="Encounters/TunnelEncounter/AlcoveDoorE" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.32)
+size = Vector3(1.6, 2.4, 0.2)
+line_color = Color(0.04, 0.03, 0.06, 1)
+collide = false
+
+[node name="Leaf" parent="Encounters/TunnelEncounter/AlcoveDoorE" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.06)
+size = Vector3(1.6, 2.4, 0.08)
+line_color = Color(0.415686, 0.352941, 0.541176, 1)
+panel_lines = 0.35
+collide = false
+
+[node name="Jamb" parent="Encounters/TunnelEncounter/AlcoveDoorE" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.86, 0, 0)
+size = Vector3(0.12, 2.52, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Jamb2" parent="Encounters/TunnelEncounter/AlcoveDoorE" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 0, 0)
+size = Vector3(0.12, 2.52, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Lintel" parent="Encounters/TunnelEncounter/AlcoveDoorE" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+size = Vector3(1.84, 0.12, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Lamp" parent="Encounters/TunnelEncounter/AlcoveDoorE" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.62, -0.05)
+size = Vector3(0.5, 0.08, 0.08)
+line_color = Color(1, 0.14902, 0.2, 1)
+solid_glow = true
+collide = false
+
+[node name="ServiceDoorW" type="Marker3D" parent="Encounters/TunnelEncounter"]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 62, 0, -152)
+script = ExtResource("21_r")
+width = 1.6
+walk_out = 1.8
+
+[node name="Dark" parent="Encounters/TunnelEncounter/ServiceDoorW" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.32)
+size = Vector3(1.6, 2.4, 0.2)
+line_color = Color(0.04, 0.03, 0.06, 1)
+collide = false
+
+[node name="Leaf" parent="Encounters/TunnelEncounter/ServiceDoorW" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.06)
+size = Vector3(1.6, 2.4, 0.08)
+line_color = Color(0.415686, 0.352941, 0.541176, 1)
+panel_lines = 0.35
+collide = false
+
+[node name="Jamb" parent="Encounters/TunnelEncounter/ServiceDoorW" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.86, 0, 0)
+size = Vector3(0.12, 2.52, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Jamb2" parent="Encounters/TunnelEncounter/ServiceDoorW" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 0, 0)
+size = Vector3(0.12, 2.52, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Lintel" parent="Encounters/TunnelEncounter/ServiceDoorW" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+size = Vector3(1.84, 0.12, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Lamp" parent="Encounters/TunnelEncounter/ServiceDoorW" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.62, -0.05)
+size = Vector3(0.5, 0.08, 0.08)
+line_color = Color(1, 0.14902, 0.2, 1)
+solid_glow = true
+collide = false
+
+[node name="ServiceDoorE" type="Marker3D" parent="Encounters/TunnelEncounter"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 70, 0, -158)
+script = ExtResource("21_r")
+width = 1.6
+walk_out = 1.8
+
+[node name="Dark" parent="Encounters/TunnelEncounter/ServiceDoorE" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.32)
+size = Vector3(1.6, 2.4, 0.2)
+line_color = Color(0.04, 0.03, 0.06, 1)
+collide = false
+
+[node name="Leaf" parent="Encounters/TunnelEncounter/ServiceDoorE" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.06)
+size = Vector3(1.6, 2.4, 0.08)
+line_color = Color(0.415686, 0.352941, 0.541176, 1)
+panel_lines = 0.35
+collide = false
+
+[node name="Jamb" parent="Encounters/TunnelEncounter/ServiceDoorE" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.86, 0, 0)
+size = Vector3(0.12, 2.52, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Jamb2" parent="Encounters/TunnelEncounter/ServiceDoorE" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 0, 0)
+size = Vector3(0.12, 2.52, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Lintel" parent="Encounters/TunnelEncounter/ServiceDoorE" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+size = Vector3(1.84, 0.12, 0.16)
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+collide = false
+
+[node name="Lamp" parent="Encounters/TunnelEncounter/ServiceDoorE" instance=ExtResource("1_r") groups=["dynamic"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.62, -0.05)
+size = Vector3(0.5, 0.08, 0.08)
+line_color = Color(1, 0.14902, 0.2, 1)
+solid_glow = true
+collide = false
 
 [node name="BackAlleyZone" parent="Zones" instance=ExtResource("9_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 5, -10)

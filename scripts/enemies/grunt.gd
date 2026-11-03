@@ -104,6 +104,8 @@ var _pivots: Dictionary = {}  # name -> Node3D
 var _gun: Node3D
 var _muzzle: Marker3D
 var _armor: Array[ArmorPiece] = []
+var _door_exit: Vector3 = Vector3.INF  ## Walking out of a SpawnDoor to here first.
+var _door_time: float = 0.0
 
 @onready var _agent: NavigationAgent3D = %Agent
 
@@ -159,6 +161,9 @@ func _physics_process(delta: float) -> void:
 		State.FLEE:
 			desired = _tick_flee(delta)
 
+	if _door_exit != Vector3.INF:
+		desired = _tick_door(delta)
+	desired = _avoid_traffic(desired)
 	var horizontal: Vector3 = Vector3(velocity.x, 0.0, velocity.z).move_toward(desired, 20.0 * delta)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
@@ -276,6 +281,42 @@ func _tick_idle(_delta: float) -> void:
 func _on_noise(pos: Vector3, radius: float) -> void:
 	if global_position.distance_to(pos) <= radius:
 		alert()
+
+
+# --- Doors and traffic (spec 21) ---------------------------------------------------
+
+## Spawned in a SpawnDoor: walk straight out to [param exit] before fighting.
+func enter_from_door(exit: Vector3) -> void:
+	_door_exit = exit
+	_door_time = 0.0
+	if state == State.IDLE:
+		_enter(State.REPOSITION)
+
+
+func _tick_door(delta: float) -> Vector3:
+	_door_time += delta
+	var to: Vector3 = _door_exit - global_position
+	to.y = 0.0
+	if to.length() < 0.3 or _door_time > 2.5:
+		_door_exit = Vector3.INF
+		_enter(State.REPOSITION)
+		return Vector3.ZERO
+	return to.normalized() * move_speed
+
+
+## Steps out of a lane when a car is coming, unless it is mid-aim at Rhett (then it
+## holds its ground and may get hit). While a car is coming it won't walk into its lane.
+func _avoid_traffic(desired: Vector3) -> Vector3:
+	if state == State.AIM or state == State.IMPALED or state == State.IDLE:
+		return desired
+	var here: Vector3 = TrafficLane.escape_from(global_position, 1.4)
+	if here != Vector3.ZERO:
+		return here * maxf(move_speed * 1.6, 5.0)
+	if desired.length() > 0.1:
+		var next: Vector3 = global_position + desired.normalized() * 1.2
+		if TrafficLane.escape_from(next, 1.8) != Vector3.ZERO:
+			return Vector3.ZERO  # wait at the kerb for the car to pass
+	return desired
 
 
 # --- Execution (spec 21) --------------------------------------------------------
@@ -497,6 +538,8 @@ func _pick_position() -> Vector3:
 		var dist: float = randf_range(preferred_range.x, preferred_range.y)
 		var candidate: Vector3 = _target.global_position + Vector3(cos(angle), 0.0, sin(angle)) * dist
 		candidate = NavigationServer3D.map_get_closest_point(map, candidate)
+		if TrafficLane.on_road(candidate):
+			continue  # never choose to stand in traffic
 		if _los_between(candidate + Vector3.UP * EYE_HEIGHT, _target_eye()):
 			return candidate
 		best = candidate

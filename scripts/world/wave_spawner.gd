@@ -13,6 +13,14 @@ const SPARKS_SCENE: PackedScene = preload("res://scenes/combat/impact_sparks.tsc
 @export var between_delay: float = 2.5
 @export var min_player_distance: float = 6.0
 @export var autostart: bool = true
+## World seconds between enemies of one wave (0 = all at once). With SpawnDoors this
+## makes them file out of the doors one after another (spec 21).
+@export var stagger: float = 0.0
+## Route direction (world, XZ). When set, only spawn points at least
+## [member min_ahead] metres ahead of the player along it are used, so enemies come
+## from in front (spec 21). Zero = off.
+@export var route_forward: Vector3 = Vector3.ZERO
+@export var min_ahead: float = 4.0
 ## Colour applied to spawned enemies (alpha 0 = keep the enemy's default).
 @export var enemy_color: Color = Color(0, 0, 0, 0)
 ## Health applied to spawned enemies (0 = keep the enemy's default).
@@ -48,6 +56,8 @@ var _waiting: bool = false
 var _done: bool = false
 var _started: bool = false
 var _breaking: bool = false
+var _queue: Array[Dictionary] = []  # staggered spawns still to come: {point, variant}
+var _queue_t: float = 0.0
 
 
 func _ready() -> void:
@@ -79,12 +89,19 @@ func is_done() -> bool:
 
 ## Marks the encounter as already cleared (checkpoint resume): never spawns.
 func mark_done() -> void:
+	_queue.clear()
 	_started = true
 	_done = true
 	_waiting = false
 
 
 func _physics_process(delta: float) -> void:
+	if not _queue.is_empty():
+		_queue_t -= delta
+		if _queue_t <= 0.0:
+			var job: Dictionary = _queue.pop_front()
+			_spawn_one(job["point"], job["variant"])
+			_queue_t = stagger
 	if _done or not _waiting:
 		return
 	_timer -= delta
@@ -110,32 +127,43 @@ func _spawn_next_wave() -> void:
 	var heavies: int = 0
 	for i: int in count:
 		var point: Marker3D = points[i % points.size()]
-		var enemy: Node3D = enemy_scene.instantiate()
-		if "variant" in enemy:
-			var v: String = pick_variant(wave_index, heavies, randf())
-			if v == "heavy":
-				heavies += 1
-			enemy.set("variant", v)
-			if melee_chance > 0.0 and v == "grunt" and "weapon_kind" in enemy and randf() < melee_chance:
-				enemy.set("weapon_kind", "pipe" if randf() < 0.6 else "knife")
-			if flee_chance > 0.0 and v == "grunt" and "can_flee" in enemy:
-				enemy.set("can_flee", true)
-		if enemy_color.a > 0.0 and "faction_color" in enemy:
-			enemy.set("faction_color", enemy_color)
-		if enemy_health > 0.0 and "max_health" in enemy:
-			enemy.set("max_health", enemy_health)
-		get_parent().add_child(enemy)
-		enemy.global_position = point.global_position + Vector3(randf_range(-0.5, 0.5), 0.0, randf_range(-0.5, 0.5))
-		_alive.append(enemy)
-		enemy.tree_exited.connect(_on_enemy_gone.bind(enemy))
-		if enemy.has_signal("fled"):
-			enemy.connect("fled", func(_e: Node) -> void: _on_enemy_gone(enemy))
-		var sparks: ImpactSparks = SPARKS_SCENE.instantiate()
-		get_parent().add_child(sparks)
-		sparks.amount = 24
-		var spark_color: Color = enemy_color if enemy_color.a > 0.0 else Color(1.0, 0.5, 0.2)
-		sparks.setup(point.global_position + Vector3.UP * 0.9, Vector3.UP, spark_color * 1.5)
-		Sfx.play_at("spawn", point.global_position + Vector3.UP, -4.0)
+		var v: String = pick_variant(wave_index, heavies, randf())
+		if v == "heavy":
+			heavies += 1
+		if stagger > 0.0:
+			_queue.append({"point": point, "variant": v})
+		else:
+			_spawn_one(point, v)
+	_queue_t = 0.0
+
+
+func _spawn_one(point: Marker3D, v: String) -> void:
+	var enemy: Node3D = enemy_scene.instantiate()
+	if "variant" in enemy:
+		enemy.set("variant", v)
+		if flee_chance > 0.0 and v == "grunt" and "can_flee" in enemy:
+			enemy.set("can_flee", true)
+		if melee_chance > 0.0 and v == "grunt" and "weapon_kind" in enemy and randf() < melee_chance:
+			enemy.set("weapon_kind", "pipe" if randf() < 0.6 else "knife")
+	if enemy_color.a > 0.0 and "faction_color" in enemy:
+		enemy.set("faction_color", enemy_color)
+	if enemy_health > 0.0 and "max_health" in enemy:
+		enemy.set("max_health", enemy_health)
+	get_parent().add_child(enemy)
+	_alive.append(enemy)
+	enemy.tree_exited.connect(_on_enemy_gone.bind(enemy))
+	if enemy.has_signal("fled"):
+		enemy.connect("fled", func(_e: Node) -> void: _on_enemy_gone(enemy))
+	if point.has_method("emerge"):
+		point.call("emerge", enemy)  # out of a door: no spawn flash
+		return
+	enemy.global_position = point.global_position + Vector3(randf_range(-0.5, 0.5), 0.0, randf_range(-0.5, 0.5))
+	var sparks: ImpactSparks = SPARKS_SCENE.instantiate()
+	get_parent().add_child(sparks)
+	sparks.amount = 24
+	var spark_color: Color = enemy_color if enemy_color.a > 0.0 else Color(1.0, 0.5, 0.2)
+	sparks.setup(point.global_position + Vector3.UP * 0.9, Vector3.UP, spark_color * 1.5)
+	Sfx.play_at("spawn", point.global_position + Vector3.UP, -4.0)
 
 
 ## Weighted tier pick for one spawn. [param roll] is uniform in [0, 1).
@@ -166,7 +194,7 @@ func _on_enemy_gone(enemy: Node3D) -> void:
 	_alive.erase(enemy)
 	if not _done and is_inside_tree():
 		_maybe_break()
-	if not _alive.is_empty() or _done or not is_inside_tree():
+	if not _alive.is_empty() or not _queue.is_empty() or _done or not is_inside_tree():
 		return
 	if wave_index + 1 >= waves.size():
 		_done = true
@@ -198,6 +226,12 @@ func _sorted_points() -> Array[Marker3D]:
 			return a.global_position.distance_squared_to(p) > b.global_position.distance_squared_to(p))
 		var far: Array[Marker3D] = points.filter(func(m: Marker3D) -> bool:
 			return m.global_position.distance_to(p) >= min_player_distance)
+		if route_forward != Vector3.ZERO:
+			var fwd: Vector3 = Vector3(route_forward.x, 0.0, route_forward.z).normalized()
+			var ahead: Array[Marker3D] = far.filter(func(m: Marker3D) -> bool:
+				return (m.global_position - p).dot(fwd) >= min_ahead)
+			if not ahead.is_empty():
+				return ahead
 		if not far.is_empty():
 			return far
 	return points

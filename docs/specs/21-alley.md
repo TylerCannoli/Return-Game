@@ -50,6 +50,17 @@ Rhett's Surge is short here (2 s meter; the crash damaged it, story plan). `Main
   implements the encounter interface (`start`, `is_done`, `mark_done`) and emits `encounter_started/cleared`, so a
   `MissionStep` can wait on it like a `WaveSpawner`. When one member is alerted, the rest follow after 0.5 s.
 
+## Spawning (user, after the first playtest)
+- **Enemies always come from in front, one wave per area, out of doors.** The fire escape, the street and the
+  tunnel each have one wave (5, 6, 6) that files out of `SpawnDoor`s: inaccessible doors on the walls ahead
+  (side doors and a balcony door, the far-side shopfronts, the tunnel's maintenance doors). The leaf slides into
+  the wall, the lamp turns amber, an enemy steps out to a point in front, the door shuts. `WaveSpawner.stagger`
+  spaces them (0.7–0.9 s); `route_forward` + `min_ahead` keep spawn points ahead of the player.
+- The smoker and the courtyard are hand-placed (they are waiting for you, part of the story).
+- **Traffic-aware AI:** enemies never pick a spot in a lane (`TrafficLane.on_road`), wait at the kerb when a car
+  is coming, and jump out of a lane when one is about to hit them (`TrafficLane.escape_from`). The exception: an
+  enemy mid-aim at Rhett holds its ground and can be run over.
+
 ## Pistol pickup
 - `WeaponPickup` (`scripts/combat/weapon_pickup.gd`): a slowly turning, glowing pistol above the ground. Within 1.8 m
   the HUD shows `E  TAKE PISTOL`; E gives it. `Arsenal.give(name)` keeps every weapon node (disabled) so weapons can be
