@@ -364,7 +364,7 @@ func _animate_impaled(delta: float) -> void:
 	var k: float = 1.0 - exp(-18.0 * delta)
 	_visual.rotation.x = lerp_angle(_visual.rotation.x, deg_to_rad(-7.0), k)
 	_visual.position.y = lerpf(_visual.position.y, 0.02, k)
-	NeonParts.set_param_recursive(_visual, "flash", 0.04 + 0.04 * sin(_state_time * 40.0))
+	NeonParts.set_param_recursive(_visual, "flash", 0.0)
 
 
 func _drop_weapon(parent: Node) -> void:
