@@ -3,7 +3,7 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## What this is
-**Rhett Turn Her**: a first-person cyberpunk shooter in **Godot 4.7.2** (GDScript, Forward+, Jolt physics; minimum engine 4.5). Rhett is a retired assassin with cyberware. His signature ability is **Surge**: hold the right mouse button to slow the world to ~0.1× while he moves at 1.25× real speed. It runs on a ~4 s meter that kills refill. The project folder and `config/name` are still "first-go"/"First Go".
+**Rhett Turn Her**: a first-person cyberpunk shooter in **Godot 4.7.2** (GDScript, Forward+, Jolt physics; minimum engine 4.5). Rhett is a retired assassin with cyberware. His signature ability is **Surge**: hold the right mouse button to slow the world to ~0.1× while he moves at ~0.9× real speed (the dash keeps full speed). It runs on a ~4 s meter that kills refill. The villain is Garett Silva, and the daughter is Rena (DECISIONS #24). The project folder and `config/name` are still "first-go"/"First Go".
 
 Locked decisions (story, style, controls) are in `DECISIONS.md`, and changing one needs the user's sign-off plus a dated entry. The schedule is in `docs/specs/00-roadmap.md` (due 2026-12-04). Every system has a spec in `docs/specs/NN-*.md`. **Write or update the spec before implementing a new system.** `docs/devlog.md` is a running log for the documentary.
 
@@ -77,7 +77,7 @@ The main scene is `scenes/missions/prologue.tscn`. The game runs as a chain of s
 ### The three clocks
 Getting this wrong is the main source of Surge bugs.
 - **World time:** the default `delta`, scaled by `Engine.time_scale`. Enemies, bullets, VFX, shards, debris and doors use it, so Surge slows them automatically. Shaders must use `world_time` (or the club's `beat` global), never `TIME`.
-- **Player time:** `delta * Surge.player_time_scale()`. The player controller (which keeps its own velocity in player time and converts around `move_and_slide`), the pistol timing and the dash use it.
+- **Player time:** `delta * Surge.player_time_scale()`. The player controller (which keeps its own velocity in player time and converts around `move_and_slide`) and the weapon timing use it. The dash uses `Surge.dash_time_scale()` so it keeps full speed in Surge.
 - **Real time:** `Time.get_ticks_usec()` or timers with `ignore_time_scale`. The HUD, the `Story` overlay, end-card delays and the Surge easing use it.
 
 ### Rendering: the neon look is built in code from meshes
