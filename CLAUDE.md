@@ -40,7 +40,9 @@ timeout 250 godot --headless --path . -s -d --remote-debug tcp://127.0.0.1:0 \
   - Run the generators with `audio-python` (a wrapper for `~/.local/opt/audio-venv`, which has numpy, scipy and soundfile; the system python has no pip): `audio-python tools/gen_sfx.py [--only a,b]` → `assets/audio/sfx/*.wav`, and `audio-python tools/gen_music.py [--only slot]` → `assets/audio/music/<slot>.ogg`.
   - Shared DSP is in `tools/audio_dsp.py`.
   - Nobody can listen headless, so check with `audio-python tools/analyze_audio.py [dir]` (peak/RMS/brightness/loop-seam table; flags CLIP, QUIET, SEAM?), then ask the user to listen.
-  - Numbered variants `name_1..N.wav` are picked at random by `Sfx.play(name)`.
+  - Numbered variants `name_1..N.wav` are picked at random by `Sfx.play(name)` (Sfx auto-discovers every WAV).
+  - Footstep surfaces come from `surface=` metadata set by the generators (`neon_gen` `box`/`collider`/`floor_plane`/`surface_area`).
+  - `audio-python tools/gen_music.py --check` verifies loop lengths; `--patch-imports` sets the loop flags.
 - **Models are scripted Blender**: `blender -b --factory-startup --python tools/blender/build_<x>.py -- <out>`, then `godot --headless --path . --import`.
   - `build_angular_character.py --jitter 0` → `angular_clean.glb`
   - `build_gear.py`, `build_kit.py`, `build_props.py` (51 props plus `manifest.json`), `build_vehicles.py`, `build_pistol.py`
@@ -68,6 +70,8 @@ The main scene is `scenes/missions/prologue.tscn`. The game runs as a chain of s
 | `Surge` | Holds the meter, eases `Engine.time_scale`, exposes `blend` (0..1) and `player_time_scale()`, and provides `force(seconds)` for scripted slow motion. |
 | `WorldClock` | Publishes the `world_time` global shader uniform. |
 | `Sfx` | `play()` plays on the Player bus, which stays crisp. `play_at()` plays on the World bus, which pitches down and low-passes with `Surge.blend`. Playback is skipped in headless runs. |
+| `Music` | Music slots (`assets/audio/music/<slot>.ogg`): `play()`, `stop()`, and `play_layered(explore, combat)`, which crossfades the combat layer on `GameEvents.encounter_started`/`encounter_cleared`. `Main` exports `music_explore`/`music_combat`/`music_single`; story scripts use `StoryScript.music()`. |
+| `Ambience` | Crossfading looped beds (`amb_*`): a scene default (`Main.ambience_bed`, `StoryScript.ambience()`) plus `AreaZone.ambience` zones (the smallest zone wins; `"none"` = silence). |
 | `Story` | A CanvasLayer for subtitles, prompts, fades, title cards, the colour grade and crash cracks. Real time; persists across scenes. |
 
 ### The three clocks
