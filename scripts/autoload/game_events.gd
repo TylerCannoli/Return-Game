@@ -11,6 +11,9 @@ signal player_health_changed(health: float, max_health: float)
 signal player_died
 signal ammo_changed(in_mag: int, mag_size: int)
 signal wave_changed(wave: int, total: int)
+## A WaveSpawner began (deferred to the end of the frame, so listeners set up in
+## _ready, like Music.play_layered via Main, see autostart encounters too).
+signal encounter_started
 signal encounter_cleared
 signal area_entered(area_name: String, color: Color)
 signal objective_changed(text: String, has_waypoint: bool, waypoint: Vector3)

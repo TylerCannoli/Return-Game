@@ -149,6 +149,7 @@ prop("Alley", "street_sign", (AX - 4.5, 0, -19.5), rot=(0, FACE_E, 0), color=ac[
 # Landmark: tall vertical sign at the north mouth of the alley.
 box("Alley", "LandmarkSignFrame", (AX + 4.8, 4.0, -20.0), (0.3, 9.0, 1.4), P["alley"][2], collide=False)
 box("Alley", "LandmarkSignPanel", (AX + 4.62, 4.4, -20.0), (0.05, 8.2, 1.0), hexc("ff6fb5"), glow=True, collide=False)
+loop_emitter("Alley", "SignBuzz", (AX + 4.4, 2.4, -20.0), "buzz_neon", volume_db=-14.0, unit_size=1.5, max_distance=25.0)
 
 # --- Plaza (centre) -----------------------------------------------------------------
 group("Plaza")
@@ -248,6 +249,8 @@ for x in (-4.06, 0.0, 4.06):
     prop("Hotel", "reception_desk", (x, 0, -48.5), rot=(0, FACE_S, 0), color=hc[0])
 box("Hotel", "LogoDiamond", (0, 5.6, -51.42), (1.5, 1.5, 0.08), hc[2], rot=(0, 0, 45), glow=True, collide=False)
 box("Hotel", "LogoBar", (0, 3.9, -51.42), (6, 0.35, 0.05), hc[2], glow=True, collide=False)
+loop_emitter("Hotel", "LogoBuzz", (0, 3.9, -51.2), "buzz_neon", volume_db=-16.0, unit_size=1.5, max_distance=20.0)
+surface_area("HotelLobbySurface", -15, 15, -52, -34, "tile")
 # Pendant lamps hang from the ceiling (underside at 8.8 m), two rows over the lobby.
 for x in (-7, -2.5, 2.5, 7):
     for z in (-44, -40):
@@ -272,8 +275,9 @@ prop("Hotel", "armchair", (-7.9, 0, -36.4), rot=(0, FACE_E, 0), color=hc[1])
 # Steps are visual; an invisible ramp underneath makes them walkable (29 deg).
 for i in range(10):
     box("Hotel", "Step", (-10.5, 0, -37.5 - i * 0.8), (3.0, 0.45 * (i + 1), 0.8), hc[0], collide=False)
-collider("StairRamp", "Hotel", (-10.5, 2.25 - 0.1, -41.1), (3.0, 0.2, math.hypot(8, 4.5)), rot=(math.degrees(math.atan2(4.5, 8)), 0, 0))
-box("Hotel", "Mezzanine", (-10.5, 4.2, -48.5), (9.0, 0.3, 7.0), hc[0], panel=0.4)
+collider("StairRamp", "Hotel", (-10.5, 2.25 - 0.1, -41.1), (3.0, 0.2, math.hypot(8, 4.5)), rot=(math.degrees(math.atan2(4.5, 8)), 0, 0),
+         surface="tile")
+box("Hotel", "Mezzanine", (-10.5, 4.2, -48.5), (9.0, 0.3, 7.0), hc[0], panel=0.4, surface="tile")
 box("Hotel", "MezzRail", (-6.0, 5.4, -48.5), (0.06, 0.06, 7.0), hc[2], collide=False, thickness=0.01)
 box("Hotel", "MezzGlass", (-6.0, 4.5, -48.5), (0.05, 0.9, 7.0), hc[2], thickness=0.006)
 prop("Hotel", "sofa", (-13.6, 4.35, -49), rot=(0, FACE_E, 0), color=hc[1])
@@ -283,7 +287,7 @@ prop("Hotel", "potted_plant", (-14.3, 4.35, -51.5), color=hexc("9b7bff"))
 # --- Rail Yard (north-west) ---------------------------------------------------------
 group("RailYard")
 rc = P["rail"]
-box("RailYard", "TrackDeck", (-72, 5.5, -51), (76, 0.5, 4), rc[1], panel=0.4)
+box("RailYard", "TrackDeck", (-72, 5.5, -51), (76, 0.5, 4), rc[1], panel=0.4, surface="metal")
 box("RailYard", "TrackBuffer", (-34.5, 6.0, -51), (1.0, 1.2, 4), rc[2])
 for x in range(-70, -33, 9):
     box("RailYard", "Pillar", (x, 0, -51), (1.0, 5.5, 1.0), rc[1])
@@ -297,6 +301,9 @@ for i in range(3):
         collide=False, dynamic=True)
     box(path_of("RailYard", train), f"Windows{i}", (-12.2 * i, 1.6, 1.52), (9.5, 0.6, 0.04), rc[0], glow=True,
         collide=False, dynamic=True)
+# Rumble while the train moves (LoopEmitter.motion_gain; full volume at ~top speed).
+loop_emitter(path_of("RailYard", train), "Rumble", (-12.2, 1.0, 0), "train_rumble", volume_db=-2.0, unit_size=10.0,
+             max_distance=90.0, motion=True, full_speed=14.0)
 # Platform by the buffer stop.
 box("RailYard", "Platform", (-44, 0, -56.5), (16, 1.0, 4), rc[1], panel=0.4)
 # Signal gantry.
@@ -313,6 +320,7 @@ for zc in (-66, -61.5, -40.5, -36):
             for k in range(stack):
                 prop("RailYard", "shipping_container", (x + 3, k * 2.59, zc),
                      rot=(0, 90 + rng.choice([0, 0, 3, -3, 180]), 0), color=rng.choice(rc))
+                surface_last("metal")
         x += rng.uniform(7, 9.5)
 # Fence along the street sides with a gate.
 for a, b in [(-72, -40), (-36, -30)]:
@@ -329,6 +337,7 @@ shell("Nightclub", 34, 68, -66, -38, 10.0, hexc("6a1fb0"), door=("s", 49, 53),
 # Facade: vertical PRISM sign, triangle logo, queue rails, bouncer booth.
 box("Nightclub", "PrismSignFrame", (40, 0.5, -37.3), (2.2, 19, 0.4), cc[0], collide=False)
 box("Nightclub", "PrismSign", (40, 1.0, -37.05), (1.6, 18, 0.1), cc[1], glow=True, collide=False)
+loop_emitter("Nightclub", "SignBuzz", (40, 2.5, -36.8), "buzz_neon", volume_db=-14.0, unit_size=1.5, max_distance=25.0)
 for rz in (0, 60, -60):
     off = {0: (0, -0.9), 60: (-0.78, 0.45), -60: (0.78, 0.45)}[rz]
     box("Nightclub", "Logo", (51 + off[0], 6.4 + off[1], -37.1), (3.0, 0.12, 0.08), cc[2], rot=(0, 0, rz), glow=True, collide=False)
@@ -337,7 +346,7 @@ for x in range(42, 49, 2):
 box("Nightclub", "QueueRope", (45, 0.9, -34.5), (6, 0.05, 0.05), cc[1], collide=False, thickness=0.01)
 box("Nightclub", "BouncerBooth", (55.5, 0, -35.5), (1.6, 2.4, 1.6), cc[0], panel=0.4)
 # Interior: stage + DJ booth + speakers.
-box("Nightclub", "Stage", (51, 0, -63), (14, 0.9, 4.4), cc[0], panel=0.4)
+box("Nightclub", "Stage", (51, 0, -63), (14, 0.9, 4.4), cc[0], panel=0.4, surface="metal")
 prop("Nightclub", "dj_booth", (51, 0.9, -62.2), rot=(0, FACE_S, 0), color=cc[1], glow=cc[2], scale=1.3)
 # Club controller (music, beat, strobe, lasers, speaker pulse, mirror ball, haze).
 CX, CZ = 51.0, -52.0
@@ -390,12 +399,14 @@ for i in range(8):
     prop("Nightclub", "bottle_shelf", (67.25, 0, -52 + (i - 3.5) * 2.04), rot=(0, FACE_W, 0), color=cc[0],
          glow=cc[(i % 2) + 1])
 # VIP mezzanine along the west wall + stairs along the south wall.
-box("Nightclub", "VIPDeck", (37.3, 4.2, -52), (5.4, 0.3, 27.4), cc[0], panel=0.4)
+box("Nightclub", "VIPDeck", (37.3, 4.2, -52), (5.4, 0.3, 27.4), cc[0], panel=0.4, surface="metal")
 box("Nightclub", "VIPRail", (40.0, 5.4, -53.5), (0.06, 0.06, 24.0), cc[2], collide=False, thickness=0.01)
 box("Nightclub", "VIPGlass", (40.0, 4.5, -53.5), (0.05, 0.9, 24.0), cc[2], thickness=0.006)
 for i in range(10):
     box("Nightclub", "Step", (46.0 - i * 0.6, 0, -39.6), (0.6, 0.45 * (i + 1), 2.0), cc[0], collide=False)
-collider("StairRamp", "Nightclub", (43.3, 2.25 - 0.1, -39.6), (math.hypot(6, 4.5), 0.2, 2.0), rot=(0, 0, -math.degrees(math.atan2(4.5, 6))))
+collider("StairRamp", "Nightclub", (43.3, 2.25 - 0.1, -39.6), (math.hypot(6, 4.5), 0.2, 2.0), rot=(0, 0, -math.degrees(math.atan2(4.5, 6))),
+         surface="metal")
+surface_area("ClubBarSurface", 61, 68, -59, -44, "wood")
 for z in (-60, -52, -44):
     prop("Nightclub", "sofa", (35.4, 4.35, z), rot=(0, FACE_E, 0), color=cc[1])
     prop("Nightclub", "coffee_table", (36.9, 4.35, z), rot=(0, FACE_E, 0), color=cc[2])
@@ -427,6 +438,7 @@ for i, x in enumerate((-58, -30, -2, 26, 54)):
     prop("Docks", "street_bin", (x + 3.6, 0, 43.6), color=dc[2])
 for x, z in [(-68, 46), (68, 46), (-16, 46.2), (40, 46.2)]:
     prop("Docks", "shipping_container", (x, 0, z), rot=(0, 90 + rng.choice([0, 4, -4]), 0), color=rng.choice(dc[:2]))
+    surface_last("metal")
 for x in range(-66, 67, 22):
     if abs(x - CRANE_X) > 6:
         prop("Docks", "lamp_post", (x, 0, 56.0), rot=(0, FACE_S, 0), color=dc[2], glow=dc[1])
@@ -435,6 +447,8 @@ for x in range(-72, 73, 4):
     box("Docks", "RailPost", (x, 0, 57.6), (0.06, 1.0, 0.06), dc[2], collide=False, thickness=0.01)
 box("Docks", "QuayWall", (0, -1.2, 58.25), (144, 1.2, 0.5), dc[0], panel=0.5)
 collider("CanalBarrier", "Docks", (0, 1.5, 58.2), (150, 3, 0.4))
+for x in (-52, -18, 18, 52):  # water lapping against the quay wall
+    loop_emitter("Docks", "WaterLap", (x, -0.6, 59.2), "water_lap", volume_db=-8.0, unit_size=5.0, max_distance=40.0)
 # Gantry crane spanning the canal (model span 12 m between legs; x1.5 puts the legs on the
 # quay edge at z 57.5 and on the far shore at z 75.5).
 prop("Docks", "gantry_crane", (CRANE_X, 0, 66.5), rot=(0, 90, 0), color=dc[1], glow=dc[2], scale=1.5)
@@ -508,13 +522,16 @@ encounter("Docks", [3, 4], ENEMY["docks"], (0, 1.5, 50), (140, 3, 12),
           [(-45, 0, 52), (15, 0, 50), (45, 0, 52), (-15, 0, 53)], tiers={"grunt": 2, "armored": 2, "heavy": 1})
 
 group("Zones")
-zone("The Alley", P["alley"][0], -72, -30, -21, 21)
-zone("Plaza", P["plaza"][0], -21, 21, -21, 21)
-zone("Night Market", P["market"][0], 30, 72, -21, 21)
-zone("Zenith Hotel", P["hotel"][2], -21, 21, -72, -30)
-zone("Rail Yard", P["rail"][0], -72, -30, -72, -30)
-zone("PRISM", P["club"][1], 30, 72, -72, -30)
-zone("Docks", P["docks"][2], -72, 72, 30, 58)
+# Ambience beds per area (spec 18); the streets between blocks use Main's default (amb_city).
+zone("The Alley", P["alley"][0], -72, -30, -21, 21, ambience="amb_city")
+zone("Plaza", P["plaza"][0], -21, 21, -21, 21, ambience="amb_city")
+zone("Night Market", P["market"][0], 30, 72, -21, 21, ambience="amb_market")
+zone("Zenith Hotel", P["hotel"][2], -21, 21, -72, -30, ambience="amb_hotel")
+zone("Rail Yard", P["rail"][0], -72, -30, -72, -30, ambience="amb_railyard")
+zone("PRISM", P["club"][1], 30, 72, -72, -30, ambience="amb_club_ext")
+zone("Docks", P["docks"][2], -72, 72, 30, 58, ambience="amb_docks")
+# Inside the club the ClubController's music is the sound: no bed (smaller zone wins).
+zone("PRISM Interior", P["club"][1], 34, 68, -66, -38, ambience="none", banner=False, height=10.0)
 
 # --- Navigation + batching -------------------------------------------------------------
 S.node("NavRegion", parent=".", instance=NAV)

@@ -7,6 +7,15 @@ extends Node3D
 ## Scene loaded when the player presses Enter on the mission end card ("" = replay).
 @export_file("*.tscn") var next_scene: String = ""
 
+@export_group("Audio")
+## Scene ambience bed when no AreaZone applies ("" = silence). docs/specs/18.
+@export var ambience_bed: String = ""
+## Explore/combat music pair (crossfades on encounters). Ignored if music_single is set.
+@export var music_explore: String = ""
+@export var music_combat: String = ""
+## One track for the whole scene ("" = use the explore/combat pair).
+@export var music_single: String = ""
+
 var _restart_at_usec: int = -1
 var _mission_done: bool = false
 var _pause_at_usec: int = -1
@@ -18,6 +27,17 @@ func _ready() -> void:
 	Story.reset()
 	Story.fade_to(0.0, 1.2)  # scenes arrive from a fade-out
 	GameEvents.mission_complete.connect(_on_mission_complete)
+	_start_audio()
+
+
+func _start_audio() -> void:
+	Ambience.set_default(ambience_bed, 2.0)
+	if music_single != "":
+		Music.play(music_single, 2.5)
+	elif music_explore != "":
+		Music.play_layered(music_explore, music_combat, 2.5)
+	else:
+		Music.stop(1.5)
 
 
 func _process(_delta: float) -> void:

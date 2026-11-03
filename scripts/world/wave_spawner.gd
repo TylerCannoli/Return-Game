@@ -54,6 +54,7 @@ func start() -> void:
 		return
 	_started = true
 	_schedule(first_delay)
+	GameEvents.encounter_started.emit.call_deferred()
 
 
 func is_done() -> bool:

@@ -5,7 +5,9 @@ extends Node3D
 ## time, so Surge freezes the club; the music pitch follows Engine.time_scale
 ## and becomes a slow, muffled throb. See docs/specs/08-district.md.
 
-const MUSIC: AudioStream = preload("res://assets/audio/sfx/club_loop.wav")
+## The club track (music/prism_club.ogg: 124 BPM, beat 1 at t = 0); club_loop.wav if missing.
+const MUSIC_SLOT: String = "prism_club"
+const FALLBACK_SOUND: String = "club_loop"
 
 @export var bpm: float = 124.0
 @export var strobe_every_beats: int = 4
@@ -25,12 +27,8 @@ var _music: AudioStreamPlayer3D
 
 
 func _ready() -> void:
-	var stream: AudioStreamWAV = (MUSIC as AudioStreamWAV).duplicate()
-	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	stream.loop_begin = 0
-	stream.loop_end = int(stream.get_length() * stream.mix_rate)
 	_music = AudioStreamPlayer3D.new()
-	_music.stream = stream
+	_music.stream = club_stream()
 	_music.bus = &"World"
 	_music.volume_db = music_volume_db
 	_music.unit_size = 14.0
@@ -39,8 +37,15 @@ func _ready() -> void:
 	_music.position = Vector3(0, 3, -6)
 	# No audible output in headless runs; playing there only leaves the engine
 	# holding the playback at quit (a shutdown-only leak warning).
-	if DisplayServer.get_name() != "headless":
+	if DisplayServer.get_name() != "headless" and _music.stream != null:
 		_music.play()
+
+
+## The looping club track, or null if neither file exists.
+static func club_stream() -> AudioStream:
+	if Music.has_slot(MUSIC_SLOT):
+		return Sfx.make_loop_stream(load(Music.slot_path(MUSIC_SLOT)) as AudioStream)
+	return Sfx.loop_stream(FALLBACK_SOUND)
 
 
 func _process(delta: float) -> void:

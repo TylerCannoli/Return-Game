@@ -12,6 +12,9 @@ const VM_FACE: Material = preload("res://assets/materials/viewmodel_face.tres")
 const RAY_MASK: int = (1 << 0) | (1 << 3)  # world + hitboxes
 const MODEL_SCENE: String = "res://assets/models/pistol/pistol.glb"
 const INSPECT_ACTION: StringName = &"inspect"
+## Reload sounds at reload progress p, matching _reload_pose: the mag drops at
+## 0.12, the new one seats at 0.7 (the slap), the slide releases at 0.85 (empty reloads only).
+const RELOAD_CUES: Array = [[0.12, "mag_out", false], [0.7, "mag_in", false], [0.85, "slide", true]]
 ## Meshes that move together with the left wrist (PivotL in the model).
 const LEFT_RIG: Array[String] = ["HandL", "ArmL", "SleeveL", "GlowL"]
 ## Model-space point the viewmodel poses rotate around (the gripping hands).
@@ -68,6 +71,7 @@ var _model_rest: Transform3D
 var _slide_locked: bool = false
 var _since_shot: float = 99.0
 var _reload_empty: bool = false  ## this reload started with the slide locked
+var _reload_cue: int = 0  ## reload sound cues already played (index into RELOAD_CUES)
 var _inspect_left: float = 0.0
 var _draw_left: float = 0.0
 var _sprint: float = 0.0  ## 0..1 smoothed sprint pose
@@ -125,6 +129,7 @@ func tick(pdt: float) -> void:
 	_since_shot += pdt
 	if _reload_left > 0.0:
 		_reload_left -= pdt
+		_play_reload_cues(_reload_progress() if _reload_left > 0.0 else 1.0)
 		if _reload_empty and _reload_progress() >= 0.85:
 			_slide_locked = false
 		if _reload_left <= 0.0:
@@ -172,7 +177,17 @@ func _start_reload() -> void:
 	_reload_left = reload_time
 	_reload_empty = _slide_locked
 	_inspect_left = 0.0
-	Sfx.play("reload", -4.0)
+	_reload_cue = 0
+
+
+## Plays each reload cue once as progress [param p] passes it.
+func _play_reload_cues(p: float) -> void:
+	while _reload_cue < RELOAD_CUES.size() and p >= float(RELOAD_CUES[_reload_cue][0]):
+		var cue: Array = RELOAD_CUES[_reload_cue]
+		_reload_cue += 1
+		if bool(cue[2]) and not _reload_empty:
+			continue
+		Sfx.play(cue[1], -5.0, 0.04)
 
 
 func _fire() -> void:
@@ -203,8 +218,10 @@ func _fire() -> void:
 			var hb: Hitbox = collider
 			var killed: bool = hb.hit(damage, end_point, dir)
 			GameEvents.hit_confirmed.emit(killed, hb.is_head)
-			if not killed:
-				Sfx.play("hit", -8.0 if not hb.is_head else -4.0, 0.0)
+			if hb.is_head:
+				Sfx.play("headshot", -4.0, 0.03)
+			elif not killed:
+				Sfx.play("hit", -8.0, 0.0)
 		else:
 			var sparks: ImpactSparks = SPARKS_SCENE.instantiate()
 			_fx_parent().add_child(sparks)

@@ -15,6 +15,7 @@
 [ext_resource type="Material" path="res://assets/materials/neon_line.tres" id="13_r"]
 [ext_resource type="Script" path="res://scripts/props/vehicle_prop.gd" id="14_r"]
 [ext_resource type="PackedScene" path="res://scenes/props/neon_prop.tscn" id="15_r"]
+[ext_resource type="Script" path="res://scripts/audio/loop_emitter.gd" id="16_r"]
 
 [sub_resource type="ShaderMaterial" id="S1"]
 shader = ExtResource("2_r")
@@ -235,6 +236,9 @@ size = Vector3(42, 8, 42)
 
 [sub_resource type="BoxShape3D" id="S49"]
 size = Vector3(144, 8, 28)
+
+[sub_resource type="BoxShape3D" id="S50"]
+size = Vector3(34, 10, 28)
 
 [node name="District" type="Node3D" groups=["navigation_source"]]
 
@@ -1312,6 +1316,14 @@ size = Vector3(0.05, 8.2, 1)
 line_color = Color(1, 0.435294, 0.709804, 1)
 solid_glow = true
 collide = false
+
+[node name="SignBuzz" type="Node3D" parent="Alley"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.6, 2.4, -20)
+script = ExtResource("16_r")
+sound = "buzz_neon"
+volume_db = -14.0
+unit_size = 1.5
+max_distance = 25.0
 
 [node name="Plaza" type="Node3D" parent="."]
 
@@ -2423,6 +2435,19 @@ line_color = Color(0.909804, 0.894118, 1, 1)
 solid_glow = true
 collide = false
 
+[node name="LogoBuzz" type="Node3D" parent="Hotel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9, -51.2)
+script = ExtResource("16_r")
+sound = "buzz_neon"
+volume_db = -16.0
+unit_size = 1.5
+max_distance = 20.0
+
+[node name="HotelLobbySurface" type="Node3D" parent="Floors" groups=["floor_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -43)
+metadata/surface = "tile"
+metadata/surface_size = Vector2(30, 18)
+
 [node name="PendantLamp" parent="Hotel" instance=ExtResource("15_r")]
 transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, -7, 8.8, -44)
 prop = "pendant_lamp"
@@ -2636,6 +2661,7 @@ collide = false
 
 [node name="StairRamp" type="StaticBody3D" parent="Hotel"]
 transform = Transform3D(1, 0, 0, 0, 0.871576, -0.490261, 0, 0.490261, 0.871576, -10.5, 2.15, -41.1)
+metadata/surface = "tile"
 
 [node name="Shape" type="CollisionShape3D" parent="Hotel/StairRamp"]
 shape = SubResource("S27")
@@ -2645,6 +2671,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 4.2, -48.5)
 size = Vector3(9, 0.3, 7)
 line_color = Color(0.54902, 0.301961, 1, 1)
 panel_lines = 0.4
+metadata/surface = "tile"
 
 [node name="MezzRail" parent="Hotel" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 5.4, -48.5)
@@ -2682,6 +2709,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -72, 5.5, -51)
 size = Vector3(76, 0.5, 4)
 line_color = Color(0.0784314, 0.85098, 0.768627, 1)
 panel_lines = 0.4
+metadata/surface = "metal"
 
 [node name="TrackBuffer" parent="RailYard" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.5, 6, -51)
@@ -2778,6 +2806,16 @@ line_color = Color(0.223529, 1, 0.478431, 1)
 solid_glow = true
 collide = false
 
+[node name="Rumble" type="Node3D" parent="RailYard/Train"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.2, 1, 0)
+script = ExtResource("16_r")
+sound = "train_rumble"
+volume_db = -2.0
+unit_size = 10.0
+max_distance = 90.0
+motion_gain = true
+full_speed = 14.0
+
 [node name="Platform" parent="RailYard" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 0, -56.5)
 size = Vector3(16, 1, 4)
@@ -2810,106 +2848,127 @@ collide = false
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -59.1482, 0, -66)
 prop = "shipping_container"
 line_color = Color(0.784314, 1, 0.239216, 1)
+metadata/surface = "metal"
 
 [node name="ShippingContainer2" parent="RailYard" instance=ExtResource("15_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -59.1482, 2.59, -66)
 prop = "shipping_container"
 line_color = Color(0.784314, 1, 0.239216, 1)
+metadata/surface = "metal"
 
 [node name="ShippingContainer3" parent="RailYard" instance=ExtResource("15_r")]
 transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, -49.7029, 0, -66)
 prop = "shipping_container"
 line_color = Color(0.223529, 1, 0.478431, 1)
+metadata/surface = "metal"
 
 [node name="ShippingContainer4" parent="RailYard" instance=ExtResource("15_r")]
 transform = Transform3D(-0.052336, 0, 0.99863, 0, 1, 0, -0.99863, 0, -0.052336, -57.6225, 0, -61.5)
 prop = "shipping_container"
 line_color = Color(0.223529, 1, 0.478431, 1)
+metadata/surface = "metal"
 
 [node name="ShippingContainer5" parent="RailYard" instance=ExtResource("15_r")]
 transform = Transform3D(-0.052336, 0, 0.99863, 0, 1, 0, -0.99863, 0, -0.052336, -57.6225, 2.59, -61.5)
 prop = "shipping_container"
 line_color = Color(0.0784314, 0.85098, 0.768627, 1)
+metadata/surface = "metal"
 
 [node name="ShippingContainer6" parent="RailYard" instance=ExtResource("15_r")]
 transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, -49.4743, 0, -61.5)
 prop = "shipping_container"
 line_color = Color(0.0784314, 0.85098, 0.768627, 1)
+metadata/surface = "metal"
 
 [node name="ShippingContainer7" parent="RailYard" instance=ExtResource("15_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -49.4743, 2.59, -61.5)
 prop = "shipping_container"
 line_color = Color(0.223529, 1, 0.478431, 1)
+metadata/surface = "metal"
 
 [node name="ShippingContainer8" parent="RailYard" instance=ExtResource("15_r")]
 transform = Transform3D(-0.052336, 0, 0.99863, 0, 1, 0, -0.99863, 0, -0.052336, -40.9043, 0, -61.5)
 prop = "shipping_container"
 line_color = Color(0.784314, 1, 0.239216, 1)
+metadata/surface = "metal"
 
 [node name="ShippingContainer9" parent="RailYard" instance=ExtResource("15_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -67, 0, -40.5)
 prop = "shipping_container"
 line_color = Color(0.0784314, 0.85098, 0.768627, 1)
+metadata/surface = "metal"
 
 [node name="ShippingContainer10" parent="RailYard" instance=ExtResource("15_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -59.068, 0, -40.5)
 prop = "shipping_container"
 line_color = Color(0.223529, 1, 0.478431, 1)
+metadata/surface = "metal"
 
 [node name="ShippingContainer11" parent="RailYard" instance=ExtResource("15_r")]
 transform = Transform3D(0.052336, 0, 0.99863, 0, 1, 0, -0.99863, 0, 0.052336, -41.9955, 0, -40.5)
 prop = "shipping_container"
 line_color = Color(0.0784314, 0.85098, 0.768627, 1)
+metadata/surface = "metal"
 
 [node name="ShippingContainer12" parent="RailYard" instance=ExtResource("15_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -67, 0, -36)
 prop = "shipping_container"
 line_color = Color(0.223529, 1, 0.478431, 1)
+metadata/surface = "metal"
 
 [node name="ShippingContainer13" parent="RailYard" instance=ExtResource("15_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -67, 2.59, -36)
 prop = "shipping_container"
 line_color = Color(0.784314, 1, 0.239216, 1)
+metadata/surface = "metal"
 
 [node name="ShippingContainer14" parent="RailYard" instance=ExtResource("15_r")]
 transform = Transform3D(0.052336, 0, 0.99863, 0, 1, 0, -0.99863, 0, 0.052336, -67, 5.18, -36)
 prop = "shipping_container"
 line_color = Color(0.0784314, 0.85098, 0.768627, 1)
+metadata/surface = "metal"
 
 [node name="ShippingContainer15" parent="RailYard" instance=ExtResource("15_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -58.6313, 0, -36)
 prop = "shipping_container"
 line_color = Color(0.223529, 1, 0.478431, 1)
+metadata/surface = "metal"
 
 [node name="ShippingContainer16" parent="RailYard" instance=ExtResource("15_r")]
 transform = Transform3D(-0.052336, 0, 0.99863, 0, 1, 0, -0.99863, 0, -0.052336, -58.6313, 2.59, -36)
 prop = "shipping_container"
 line_color = Color(0.0784314, 0.85098, 0.768627, 1)
+metadata/surface = "metal"
 
 [node name="ShippingContainer17" parent="RailYard" instance=ExtResource("15_r")]
 transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, -58.6313, 5.18, -36)
 prop = "shipping_container"
 line_color = Color(0.0784314, 0.85098, 0.768627, 1)
+metadata/surface = "metal"
 
 [node name="ShippingContainer18" parent="RailYard" instance=ExtResource("15_r")]
 transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, -43.2665, 0, -36)
 prop = "shipping_container"
 line_color = Color(0.784314, 1, 0.239216, 1)
+metadata/surface = "metal"
 
 [node name="ShippingContainer19" parent="RailYard" instance=ExtResource("15_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -35.0664, 0, -36)
 prop = "shipping_container"
 line_color = Color(0.784314, 1, 0.239216, 1)
+metadata/surface = "metal"
 
 [node name="ShippingContainer20" parent="RailYard" instance=ExtResource("15_r")]
 transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, -35.0664, 2.59, -36)
 prop = "shipping_container"
 line_color = Color(0.223529, 1, 0.478431, 1)
+metadata/surface = "metal"
 
 [node name="ShippingContainer21" parent="RailYard" instance=ExtResource("15_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -35.0664, 5.18, -36)
 prop = "shipping_container"
 line_color = Color(0.0784314, 0.85098, 0.768627, 1)
+metadata/surface = "metal"
 
 [node name="Fence" parent="RailYard" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56, 0, -30.5)
@@ -3030,6 +3089,14 @@ line_color = Color(1, 0.180392, 0.603922, 1)
 solid_glow = true
 collide = false
 
+[node name="SignBuzz" type="Node3D" parent="Nightclub"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 2.5, -36.8)
+script = ExtResource("16_r")
+sound = "buzz_neon"
+volume_db = -14.0
+unit_size = 1.5
+max_distance = 25.0
+
 [node name="Logo" parent="Nightclub" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 5.5, -37.1)
 size = Vector3(3, 0.12, 0.08)
@@ -3093,6 +3160,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 0, -63)
 size = Vector3(14, 0.9, 4.4)
 line_color = Color(0.690196, 0.14902, 1, 1)
 panel_lines = 0.4
+metadata/surface = "metal"
 
 [node name="DjBooth" parent="Nightclub" instance=ExtResource("15_r")]
 transform = Transform3D(-1.3, 0, 1.59204e-16, 0, 1.3, 0, -1.59204e-16, 0, -1.3, 51, 0.9, -62.2)
@@ -3382,6 +3450,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.3, 4.2, -52)
 size = Vector3(5.4, 0.3, 27.4)
 line_color = Color(0.690196, 0.14902, 1, 1)
 panel_lines = 0.4
+metadata/surface = "metal"
 
 [node name="VIPRail" parent="Nightclub" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 5.4, -53.5)
@@ -3458,9 +3527,15 @@ collide = false
 
 [node name="StairRamp" type="StaticBody3D" parent="Nightclub"]
 transform = Transform3D(0.8, 0.6, 0, -0.6, 0.8, 0, 0, 0, 1, 43.3, 2.15, -39.6)
+metadata/surface = "metal"
 
 [node name="Shape" type="CollisionShape3D" parent="Nightclub/StairRamp"]
 shape = SubResource("S34")
+
+[node name="ClubBarSurface" type="Node3D" parent="Floors" groups=["floor_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.5, 0, -51.5)
+metadata/surface = "wood"
+metadata/surface_size = Vector2(7, 15)
 
 [node name="Sofa" parent="Nightclub" instance=ExtResource("15_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 35.4, 4.35, -60)
@@ -3856,21 +3931,25 @@ line_color = Color(0.498039, 0.913725, 1, 1)
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -68, 0, 46)
 prop = "shipping_container"
 line_color = Color(1, 0.541176, 0.117647, 1)
+metadata/surface = "metal"
 
 [node name="ShippingContainer2" parent="Docks" instance=ExtResource("15_r")]
 transform = Transform3D(-0.0697565, 0, 0.997564, 0, 1, 0, -0.997564, 0, -0.0697565, 68, 0, 46)
 prop = "shipping_container"
 line_color = Color(1, 0.541176, 0.117647, 1)
+metadata/surface = "metal"
 
 [node name="ShippingContainer3" parent="Docks" instance=ExtResource("15_r")]
 transform = Transform3D(0.0697565, 0, 0.997564, 0, 1, 0, -0.997564, 0, 0.0697565, -16, 0, 46.2)
 prop = "shipping_container"
 line_color = Color(0.117647, 0.356863, 1, 1)
+metadata/surface = "metal"
 
 [node name="ShippingContainer4" parent="Docks" instance=ExtResource("15_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 40, 0, 46.2)
 prop = "shipping_container"
 line_color = Color(1, 0.541176, 0.117647, 1)
+metadata/surface = "metal"
 
 [node name="LampPost" parent="Docks" instance=ExtResource("15_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -66, 0, 56)
@@ -4191,6 +4270,38 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 58.2)
 
 [node name="Shape" type="CollisionShape3D" parent="Docks/CanalBarrier"]
 shape = SubResource("S35")
+
+[node name="WaterLap" type="Node3D" parent="Docks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52, -0.6, 59.2)
+script = ExtResource("16_r")
+sound = "water_lap"
+volume_db = -8.0
+unit_size = 5.0
+max_distance = 40.0
+
+[node name="WaterLap2" type="Node3D" parent="Docks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, -0.6, 59.2)
+script = ExtResource("16_r")
+sound = "water_lap"
+volume_db = -8.0
+unit_size = 5.0
+max_distance = 40.0
+
+[node name="WaterLap3" type="Node3D" parent="Docks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, -0.6, 59.2)
+script = ExtResource("16_r")
+sound = "water_lap"
+volume_db = -8.0
+unit_size = 5.0
+max_distance = 40.0
+
+[node name="WaterLap4" type="Node3D" parent="Docks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, -0.6, 59.2)
+script = ExtResource("16_r")
+sound = "water_lap"
+volume_db = -8.0
+unit_size = 5.0
+max_distance = 40.0
 
 [node name="GantryCrane" parent="Docks" instance=ExtResource("15_r")]
 transform = Transform3D(9.18485e-17, 0, 1.5, 0, 1.5, 0, -1.5, 0, 9.18485e-17, 8, 0, 66.5)
@@ -4736,6 +4847,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, 53)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51, 4, 0)
 area_name = "The Alley"
 color = Color(1, 0.14902, 0.85098, 1)
+ambience = "amb_city"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/TheAlleyZone"]
 shape = SubResource("S43")
@@ -4744,6 +4856,7 @@ shape = SubResource("S43")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
 area_name = "Plaza"
 color = Color(1, 0.827451, 0.419608, 1)
+ambience = "amb_city"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/PlazaZone"]
 shape = SubResource("S44")
@@ -4752,6 +4865,7 @@ shape = SubResource("S44")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 4, 0)
 area_name = "Night Market"
 color = Color(1, 0.309804, 0.639216, 1)
+ambience = "amb_market"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/NightMarketZone"]
 shape = SubResource("S45")
@@ -4760,6 +4874,7 @@ shape = SubResource("S45")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -51)
 area_name = "Zenith Hotel"
 color = Color(0.909804, 0.894118, 1, 1)
+ambience = "amb_hotel"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/ZenithHotelZone"]
 shape = SubResource("S46")
@@ -4768,6 +4883,7 @@ shape = SubResource("S46")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51, 4, -51)
 area_name = "Rail Yard"
 color = Color(0.223529, 1, 0.478431, 1)
+ambience = "amb_railyard"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/RailYardZone"]
 shape = SubResource("S47")
@@ -4776,6 +4892,7 @@ shape = SubResource("S47")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 4, -51)
 area_name = "PRISM"
 color = Color(1, 0.180392, 0.603922, 1)
+ambience = "amb_club_ext"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/PRISMZone"]
 shape = SubResource("S48")
@@ -4784,9 +4901,20 @@ shape = SubResource("S48")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 44)
 area_name = "Docks"
 color = Color(0.498039, 0.913725, 1, 1)
+ambience = "amb_docks"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/DocksZone"]
 shape = SubResource("S49")
+
+[node name="PRISMInteriorZone" parent="Zones" instance=ExtResource("9_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 5, -52)
+area_name = "PRISM Interior"
+color = Color(1, 0.180392, 0.603922, 1)
+show_banner = false
+ambience = "none"
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/PRISMInteriorZone"]
+shape = SubResource("S50")
 
 [node name="NavRegion" parent="." instance=ExtResource("4_r")]
 

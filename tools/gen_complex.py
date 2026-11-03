@@ -121,7 +121,7 @@ kit(AP, "Facade", (0, 8, 30.25), (40, 6, 0.5), STEEL, "wall", faces=PZ, accent=W
 # --- B: lobby atrium ----------------------------------------------------------------
 B = group("Lobby", R)
 BP = f"{R}/{B}"
-floor_plane("LobbyFloor", -20, 20, 0, 30, WHITE, ICE, energy=0.6)
+floor_plane("LobbyFloor", -20, 20, 0, 30, WHITE, ICE, energy=0.6, surface="tile")
 shell(BP, -20, 20, 0, 30, 12.0, STEEL, door=[("s", -2, 2), ("n", -2, 2)])
 for x in (-7.5, -4.5, 4.5, 7.5):
     for dx in (-0.6, 0.6):
@@ -151,14 +151,15 @@ for x in (-8, 8):
         box(BP, "Column", (x, 0, z), (1.2, 12, 1.2), WHITE, panel=0.5)
 for sx in (-1, 1):
     x_mezz = sx * 16.0
-    box(BP, "Mezzanine", (x_mezz, 4.7, 15), (8, 0.3, 28.6), STEEL, panel=0.4)
+    box(BP, "Mezzanine", (x_mezz, 4.7, 15), (8, 0.3, 28.6), STEEL, panel=0.4, surface="metal")
     box(BP, "MezzGlass", (sx * 12.0, 5.0, 8.5), (0.05, 0.9, 13), ICE, thickness=0.006)
     box(BP, "MezzRail", (sx * 12.0, 5.9, 8.5), (0.06, 0.06, 13), ICE, collide=False, thickness=0.01)
     # Ramp from the floor (z=27) up to a landing at the mezzanine edge (z=19).
     L = math.hypot(8, 5)
     # Origin is the slab's base centre, so pivot at the ramp's midpoint (z=23, y=2.5).
-    box(BP, "Ramp", (sx * 10.25, 2.5 - 0.15, 23), (2.5, 0.3, L), WHITE, rot=(math.degrees(math.atan2(5, 8)), 0, 0))
-    box(BP, "Landing", (sx * 10.5, 4.7, 18), (3.0, 0.3, 2.2), STEEL)
+    box(BP, "Ramp", (sx * 10.25, 2.5 - 0.15, 23), (2.5, 0.3, L), WHITE, rot=(math.degrees(math.atan2(5, 8)), 0, 0),
+        surface="metal")
+    box(BP, "Landing", (sx * 10.5, 4.7, 18), (3.0, 0.3, 2.2), STEEL, surface="metal")
 for k in range(8):
     th = math.radians(k * 45)
     box(BP, "BigSeal", (3.2 * math.cos(th), 7.5 + 3.2 * math.sin(th), 0.6), (2.6, 0.18, 0.06), ICE,
@@ -170,7 +171,7 @@ for x in (-16, 16):
 # --- C: security corridor + guard office ------------------------------------------------
 C = group("Security", R)
 CP = f"{R}/{C}"
-floor_plane("SecurityFloor", -3, 10, -24, 0, WHITE, STEEL, energy=0.6, cell=1.0)
+floor_plane("SecurityFloor", -3, 10, -24, 0, WHITE, STEEL, energy=0.6, cell=1.0, surface="tile")
 shell(CP, -3, 3, -24, 0, 4.0, STEEL, door=[("s", -2, 2), ("n", -2, 2), ("e", -14, -10)])
 shell(CP, 3, 10, -16, -8, 4.0, STEEL, door=("w", -14, -10))
 for a, b in [(-2.5, -1.0), (1.0, 2.5)]:
@@ -193,7 +194,7 @@ for z in (-4, -20):
 # --- D: server hall --------------------------------------------------------------------
 D = group("ServerHall", R)
 DP = f"{R}/{D}"
-floor_plane("ServerFloor", -18, 18, -52, -24, ICE, STEEL, energy=0.7, cell=1.0)
+floor_plane("ServerFloor", -18, 18, -52, -24, ICE, STEEL, energy=0.7, cell=1.0, surface="tile")
 shell(DP, -18, 18, -52, -24, 5.0, STEEL, door=[("s", -2, 2), ("w", -46, -42)])
 # Rack rows (9 m) along z: two runs of 7 racks with a 0.6 m service gap. Fronts face the
 # cold aisles: the ±6 rows face the centre aisle, ±10 and ±14 face each other.
@@ -215,7 +216,7 @@ for z in (-28, -38, -48):
 # --- E: office floor -------------------------------------------------------------------
 E = group("Offices", R)
 EP = f"{R}/{E}"
-floor_plane("OfficeFloor", -52, -18, -52, -20, WHITE, ICE, energy=0.5)
+floor_plane("OfficeFloor", -52, -18, -52, -20, WHITE, ICE, energy=0.5, surface="tile")
 shell(EP, -52, -18, -52, -20, 4.5, STEEL, door=[("e", -46, -42), ("n", -36, -32)])
 
 
@@ -271,7 +272,7 @@ for x in (-46, -40, -30, -24):
 # --- F: executive corridor --------------------------------------------------------------
 F = group("Executive", R)
 FP = f"{R}/{F}"
-floor_plane("ExecFloor", -37, -31, -82, -52, GOLD, WHITE, energy=0.5, cell=1.0)
+floor_plane("ExecFloor", -37, -31, -82, -52, GOLD, WHITE, energy=0.5, cell=1.0, surface="wood")
 shell(FP, -37, -31, -82, -52, 5.0, STEEL, door=[("s", -36, -32), ("n", -36, -32)])
 box(FP, "Runner", (-34, 0, -67), (2.2, 0.02, 28), GOLD, collide=False)
 for z in range(-78, -55, 5):
@@ -287,7 +288,7 @@ for x in (-36.3, -31.7):
 # --- G: target office --------------------------------------------------------------------
 G = group("Office", R)
 GP = f"{R}/{G}"
-floor_plane("TargetFloor", -48, -20, -104, -82, GOLD, WHITE, energy=0.45)
+floor_plane("TargetFloor", -48, -20, -104, -82, GOLD, WHITE, energy=0.45, surface="wood")
 shell(GP, -48, -20, -104, -82, 6.0, STEEL, door=("s", -36, -32), glass_side="n")
 # The target's desk stays a custom executive desk (an office_desk prop, even scaled, reads as a
 # clerk's desk in this hall and its monitor would hide his head). He sits behind it, centred.
@@ -339,6 +340,13 @@ encounter("Offices", [4, 4], ENEMY_SEC, (-21, 1.5, -44), (3, 3, 4),
           [(-43, 0, -29), (-27, 0, -23), (-49, 0, -35), (-27, 0, -41), (-34, 0, -35), (-45, 0, -50.8)], tiers={"grunt": 2, "armored": 2})
 encounter("Executive", [2, 2], ENEMY_ELITE, (-34, 1.5, -56), (5, 3, 3),
           [(-34, 0, -78), (-35.5, 0, -74), (-32.5, 0, -70)], health=90.0, tiers={"armored": 1, "heavy": 1}, heavy_from=0, max_heavy=1)
+
+# --- Ambience zones (spec 18): silent, no banner; the scene default is amb_complex (Main). ---
+group("Zones")
+zone("Server Hall", ICE, -18, 18, -52, -24, ambience="amb_servers", banner=False, height=5.0)
+zone("Office Floor", WHITE, -52, -18, -52, -20, ambience="amb_office", banner=False, height=4.5)
+zone("Executive", GOLD, -37, -31, -82, -52, ambience="amb_office", banner=False, height=5.0)
+zone("Target Office", GOLD, -48, -20, -104, -82, ambience="amb_office", banner=False, height=6.0)
 
 # --- Mission -------------------------------------------------------------------------------
 waypoints = {

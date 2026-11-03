@@ -91,20 +91,33 @@ func _ready() -> void:
 	_kid.sit_on(_car.back_seat)
 	Surge.enabled = false
 	GameEvents.combat_hud_visible.emit.call_deferred(false)
+	Music.stop(1.0)
+	Ambience.set_default("", 1.0)  # no bed: the engine and the radio fill the car
 	_engine = _loop_player("engine_loop", -10.0)
-	_radio = _loop_player("radio_loop", -8.0)
+	_radio = _radio_player()
 	Story.set_black(1.0)
 	Story.fade_to(0.0, 1.6)
 
 
+## A looping in-car sound on the World bus (its pitch follows the time scale in _process).
+## Missing file: a silent player, so the rest of the director needn't check.
 func _loop_player(sound: String, db: float) -> AudioStreamPlayer:
+	var p: AudioStreamPlayer = Sfx.play_loop(sound, &"World", db, self)
+	if p == null:
+		p = AudioStreamPlayer.new()
+		add_child(p)
+	return p
+
+
+## The car radio: her song (music/radio_song.ogg) if it exists, else the radio_loop placeholder.
+func _radio_player() -> AudioStreamPlayer:
+	if not Music.has_slot("radio_song"):
+		return _loop_player("radio_loop", -8.0)
 	var p: AudioStreamPlayer = AudioStreamPlayer.new()
-	var stream: AudioStreamWAV = (load("res://assets/audio/sfx/%s.wav" % sound) as AudioStreamWAV).duplicate()
-	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	stream.loop_end = int(stream.get_length() * stream.mix_rate)
-	p.stream = stream
-	p.volume_db = db
+	p.stream = Sfx.make_loop_stream(load(Music.slot_path("radio_song")) as AudioStream)
+	p.volume_db = -10.0
 	p.bus = &"World"
+	p.tree_exiting.connect(p.stop)
 	add_child(p)
 	if DisplayServer.get_name() != "headless":
 		p.play()
@@ -141,7 +154,8 @@ func _once(key: String) -> bool:
 func _drive(delta: float) -> void:
 	if t >= T_FLOOR and _once("floor"):
 		_floored = true
-		_radio.stop()
+		_radio.stop()  # the radio cuts, the chase score slams in
+		Music.play("chase", 0.15)
 		Sfx.play("rev", -2.0, 0.0)
 		_cam.shake = 0.4
 	var target: float = FLAT_OUT if _floored else CRUISE
@@ -196,16 +210,7 @@ func _update_actors(delta: float) -> void:
 	if t >= T_HELI and _heli == null:
 		_heli = _build_heli()
 		add_child(_heli)
-		_heli_sound = AudioStreamPlayer3D.new()
-		var rs: AudioStreamWAV = (load("res://assets/audio/sfx/rotor_loop.wav") as AudioStreamWAV).duplicate()
-		rs.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		rs.loop_end = int(rs.get_length() * rs.mix_rate)
-		_heli_sound.stream = rs
-		_heli_sound.unit_size = 20.0
-		_heli_sound.bus = &"World"
-		_heli.add_child(_heli_sound)
-		if DisplayServer.get_name() != "headless":
-			_heli_sound.play()
+		_heli_sound = Sfx.play_loop_3d("rotor_loop", _heli, 0.0, 20.0)
 	if _heli != null:
 		var hk: float = t - T_HELI
 		var rel_h: Vector3
@@ -223,7 +228,8 @@ func _update_actors(delta: float) -> void:
 			_spot.look_at(car_pos + Vector3(0, 0.8, 0), Vector3.UP)
 		if hk > 7.0:
 			_heli.visible = false
-			_heli_sound.stop()
+			if _heli_sound != null:
+				_heli_sound.stop()
 	if t >= T_HELI + 1.6 and _once("surge_heli"):
 		Surge.force(1.6)
 		_cam.look_toward(car_pos + Vector3(1, 5, -30), 0.5)
@@ -250,6 +256,7 @@ func _begin_crash() -> void:
 	Story.set_grade(0.25, 0.1, 0.0, 0.0)
 	_cam.shake = 1.0
 	_engine.stop()
+	Music.stop(0.05)
 	if _suv != null:
 		_suv.visible = false
 

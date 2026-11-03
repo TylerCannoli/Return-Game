@@ -265,7 +265,12 @@ func _update_facing(delta: float, horizontal: Vector3) -> void:
 
 func _animate(delta: float, speed: float) -> void:
 	var stride: float = clampf(speed / move_speed, 0.0, 1.0)
+	var prev_phase: float = _walk_phase
 	_walk_phase += speed * delta * 2.4
+	if speed > 0.6 and is_on_floor() and Footsteps.phase_steps(prev_phase, _walk_phase) > 0:
+		var surface: String = Footsteps.resolve(Footsteps.floor_collider(self), global_position,
+				Footsteps.rects_for(get_tree()))
+		Sfx.play_at(Footsteps.step_sound(surface), global_position, -14.0 + 4.0 * stride, 0.08, 4.0)
 	var swing: float = sin(_walk_phase) * deg_to_rad(32.0) * stride
 	_pivots["HipL"].rotation.x = swing
 	_pivots["HipR"].rotation.x = -swing

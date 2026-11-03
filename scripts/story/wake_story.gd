@@ -21,6 +21,8 @@ func run() -> void:
 	Story.set_black(1.0)
 	Story.set_grade(0.92, 0.7, 0.02, 3.0)
 	_build_site()
+	stop_music(0.5)
+	ambience("amb_wreck", 4.0)
 	Sfx.play("ringing", -8.0, 0.0)
 	await wait(2.5)
 	# Eyes opening... and closing... and opening.
@@ -31,6 +33,7 @@ func run() -> void:
 	await interact(player.global_position, 6.0, "Get up")
 	var rise: Tween = create_tween().set_ignore_time_scale(true)
 	rise.tween_property(player, "lie", 0.0, 2.0)
+	music("aftermath", 4.0)
 	Story.fade_to(0.12, 2.0)
 	Story.set_grade(0.86, 0.45, 0.012, 1.6)
 	await rise.finished
@@ -61,8 +64,9 @@ func run() -> void:
 	clear_objective()
 	await fade_out(2.5)
 	Story.set_grade(0.0, 0.0, 0.0, 0.0)
-	if _siren != null:
-		_siren.stop()
+	Sfx.stop_loop(_siren, 1.0)
+	_siren = null
+	ambience("", 2.0)
 	Story.title("RHETT TURN HER", "", 6.5)
 	await wait(7.0)
 	await go_to(NEXT_SCENE, 0.1)
@@ -105,15 +109,7 @@ func _build_site() -> void:
 		s.rotation.y = deg_to_rad(-38.0)
 		add_child(s)
 	# Sirens, far away.
-	_siren = AudioStreamPlayer3D.new()
-	var st: AudioStreamWAV = (load("res://assets/audio/sfx/siren_loop.wav") as AudioStreamWAV).duplicate()
-	st.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	st.loop_end = int(st.get_length() * st.mix_rate)
-	_siren.stream = st
-	_siren.unit_size = 30.0
-	_siren.volume_db = -6.0
-	_siren.bus = &"World"
-	add_child(_siren)
-	_siren.global_position = start + Vector3(90, 3, -60)
-	if DisplayServer.get_name() != "headless":
-		_siren.play()
+	var siren_at: Node3D = Node3D.new()
+	add_child(siren_at)
+	siren_at.global_position = start + Vector3(90, 3, -60)
+	_siren = Sfx.play_loop_3d("siren_loop", siren_at, -6.0, 30.0)

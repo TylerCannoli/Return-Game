@@ -14,6 +14,8 @@ func run() -> void:
 	player.armed = false
 	Surge.enabled = false
 	Story.set_black(1.0)
+	ambience("amb_park", 3.0)
+	music("park", 4.0)
 	Story.title("SIX MONTHS LATER", "", 3.4)
 	await wait(3.6)
 	fade_in(2.5)
@@ -53,4 +55,6 @@ func run() -> void:
 	objective("Head back to the car", door + Vector3.UP * 1.0)
 	await interact(door, 2.2, "Get in")
 	clear_objective()
+	stop_music(1.2)
+	ambience("", 1.2)
 	await go_to(NEXT_SCENE, 1.2)

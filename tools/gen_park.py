@@ -28,21 +28,23 @@ LAVENDER = hexc("c9b8ff")
 S.node("Park", "Node3D", parent=None, groups=["navigation_source"])
 group("Floors")
 group("Ground")
-collider("Ground", "Ground", (0, -0.5, 0), (240, 1, 240))
+collider("Ground", "Ground", (0, -0.5, 0), (240, 1, 240), surface="grass")
 floor_plane("Grass", -110, 110, -110, 110, MINT, GOLD, y=0.0, energy=0.35, cell=3.0)
 
 # Paths: a loop plus a spur to the car park.
 for name, x0, x1, z0, z1 in [("PathN", -23, 23, -24, -20), ("PathS", -23, 23, 20, 24), ("PathW", -24, -20, -23, 23),
                               ("PathE", 20, 24, -23, 23), ("PathLot", -2, 2, 24, 33)]:
-    floor_plane(name, x0, x1, z0, z1, GOLD, CREAM, y=0.006, energy=0.6, cell=1.0)
-floor_plane("CarPark", -16, 16, 33, 48, CREAM, SKY, y=0.006, energy=0.45, cell=2.5)
+    floor_plane(name, x0, x1, z0, z1, GOLD, CREAM, y=0.006, energy=0.6, cell=1.0, surface="concrete")
+floor_plane("CarPark", -16, 16, 33, 48, CREAM, SKY, y=0.006, energy=0.45, cell=2.5, surface="concrete")
 
 group("Props")
 # Playground.
 S.node("Swing", parent="Props", instance=SWING, props={"transform": xf((-12, 0, -10))})
 # Slide: ladder at the north end, chute running south (model forward turned to +Z).
 prop("Props", "slide", (-5, 0, -13.5), rot=(0, 180, 0), color=PEACH)
+surface_last("metal")
 prop("Props", "sandbox", (-18, 0, -3), rot=(0, 15, 0), color=PEACH)
+surface_last("wood")
 # Pond with a border.
 water_mat = S.sub_res("ShaderMaterial", {"shader": f'ExtResource("{WATER_SHADER}")',
                                          "shader_parameter/ripple_color": f"Color({fmt(SKY)}, 1)",
@@ -50,7 +52,8 @@ water_mat = S.sub_res("ShaderMaterial", {"shader": f'ExtResource("{WATER_SHADER}
 water_mesh = S.sub_res("PlaneMesh", {"material": f'SubResource("{water_mat}")', "size": "Vector2(16, 10)"})
 S.node("Pond", "MeshInstance3D", parent="Floors", props={"transform": xf((12, -0.12, -8)), "mesh": f'SubResource("{water_mesh}")', "cast_shadow": 0})
 for dx, dz, sx, sz in [(0, -5.1, 16.4, 0.3), (0, 5.1, 16.4, 0.3), (-8.1, 0, 0.3, 10), (8.1, 0, 0.3, 10)]:
-    box("Props", "PondEdge", (12 + dx, 0, -8 + dz), (sx, 0.5, sz), SKY)
+    box("Props", "PondEdge", (12 + dx, 0, -8 + dz), (sx, 0.5, sz), SKY, surface="concrete")
+loop_emitter("Props", "PondLap", (12, 0.0, -8), "water_lap", volume_db=-14.0, unit_size=3.0, max_distance=25.0)
 box("Props", "DuckA", (10, -0.05, -9), (0.35, 0.25, 0.5), CREAM, rot=(0, 30, 0), collide=False)
 box("Props", "DuckB", (14, -0.05, -6.5), (0.35, 0.25, 0.5), CREAM, rot=(0, -50, 0), collide=False)
 # Ice-cream cart on the north path.
