@@ -36,7 +36,11 @@ timeout 250 godot --headless --path . -s -d --remote-debug tcp://127.0.0.1:0 \
   - `gen_park.py` → `scenes/story/park_level.tscn`
   - `gen_chase.py` → `scenes/story/chase_level.tscn`
   - `gen_test_room.py` → `scenes/world/test_room.tscn`
-  - `gen_sfx.py` → placeholder WAVs in `assets/audio/sfx/` (seeded, deterministic; replace a WAV with a real one of the same name).
+- **All audio, music included, is generated in code** (user's decision, spec 18):
+  - Run the generators with `audio-python` (a wrapper for `~/.local/opt/audio-venv`, which has numpy, scipy and soundfile; the system python has no pip): `audio-python tools/gen_sfx.py [--only a,b]` → `assets/audio/sfx/*.wav`, and `audio-python tools/gen_music.py [--only slot]` → `assets/audio/music/<slot>.ogg`.
+  - Shared DSP is in `tools/audio_dsp.py`.
+  - Nobody can listen headless, so check with `audio-python tools/analyze_audio.py [dir]` (peak/RMS/brightness/loop-seam table; flags CLIP, QUIET, SEAM?), then ask the user to listen.
+  - Numbered variants `name_1..N.wav` are picked at random by `Sfx.play(name)`.
 - **Models are scripted Blender**: `blender -b --factory-startup --python tools/blender/build_<x>.py -- <out>`, then `godot --headless --path . --import`.
   - `build_angular_character.py --jitter 0` → `angular_clean.glb`
   - `build_gear.py`, `build_kit.py`, `build_props.py` (51 props plus `manifest.json`), `build_vehicles.py`, `build_pistol.py`
