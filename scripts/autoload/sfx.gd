@@ -15,13 +15,7 @@ const AMBIENCE_BUS: StringName = &"Ambience"
 const BUSES: Array[StringName] = [WORLD_BUS, PLAYER_BUS, MUSIC_BUS, AMBIENCE_BUS]
 ## A sound that isn't on disk yet plays this older one instead (placeholder era).
 ## Remove entries once the real files exist.
-const FALLBACKS: Dictionary = {
-	"mag_out": "reload",
-	"headshot": "hit",
-	"dash": "surge_out",
-	"door": "reload",
-	"swing_creak": "hit",
-}
+const FALLBACKS: Dictionary = {}  # all contract sounds exist (audio/sfx merged)
 ## Beds are big: loaded on first use, never preloaded.
 const LAZY_PREFIXES: Array[String] = ["amb_"]
 const SURGE_LOOP_DB: float = -6.0
