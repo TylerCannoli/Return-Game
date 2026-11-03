@@ -63,22 +63,28 @@ def motorbike(parent, pos, yaw, color):
 S.node("District", "Node3D", parent=None, groups=["navigation_source"])
 group("Floors")
 
+# Floor scheme (docs/rendering.md): wet asphalt for the streets and every open block, grid
+# sidewalks along the block edges (see "Street furniture"), grid variants inside the hotel and club.
 # Street floor (also the ground collider) + far shore; the canal is a gap between them.
-floor_plane("Streets", -82, 82, -82, 58, STREET, STREET, y=0.0, energy=0.35, cell=3.0)
-floor_plane("FarShore", -82, 82, 75, 95, P["docks"][0], P["docks"][2], y=0.0, energy=0.3, cell=3.0)
+floor_plane("Streets", -82, 82, -82, 58, STREET, STREET, y=0.0, energy=0.35, cell=3.0, paving=1)
+floor_plane("FarShore", -82, 82, 75, 95, P["docks"][0], P["docks"][2], y=0.0, energy=0.3, cell=3.0, paving=1)
 group("Ground")
 collider("MainGround", "Ground", (0, -0.5, -12), (164, 1, 140))
 collider("FarShoreGround", "Ground", (0, -0.5, 85), (164, 1, 20))
 collider("CanalBed", "Ground", (0, -1.7, 66.5), (164, 1, 17))
 
 # Area floors (visual only, slightly above the street floor).
-floor_plane("AlleyFloor", -72, -30, -21, 21, P["alley"][0], P["alley"][2])
-floor_plane("PlazaFloor", -21, 21, -21, 21, P["plaza"][0], P["plaza"][2])
+floor_plane("AlleyFloor", -72, -30, -21, 21, P["alley"][0], P["alley"][2], paving=1)
+floor_plane("PlazaFloor", -21, 21, -21, 21, P["plaza"][0], P["plaza"][2], paving=1)
 floor_plane("MarketFloor", 30, 72, -21, 21, P["market"][0], P["market"][1], paving=1)
-floor_plane("HotelFloor", -21, 21, -72, -30, P["hotel"][0], P["hotel"][1])
-floor_plane("RailFloor", -72, -30, -72, -30, P["rail"][0], P["rail"][1])
-floor_plane("ClubFloor", 30, 72, -72, -30, P["club"][0], P["club"][1], energy=0.45)
-floor_plane("DocksFloor", -72, 72, 30, 58, P["docks"][0], P["docks"][1], energy=0.5)
+floor_plane("HotelFloor", -21, 21, -72, -30, P["hotel"][0], P["hotel"][1], paving=1)
+floor_plane("RailFloor", -72, -30, -72, -30, P["rail"][0], P["rail"][1], paving=1)
+floor_plane("ClubFloor", 30, 72, -72, -30, P["club"][0], P["club"][1], paving=1)
+floor_plane("DocksFloor", -72, 72, 30, 58, P["docks"][0], P["docks"][1], paving=1)
+# Interiors (above the block floors).
+interior_floor("HotelLobbyFloor", -15, 15, -52, -34, P["hotel"][0], P["hotel"][1], kind="lobby", y=0.01, surface=None)
+interior_floor("ClubInteriorFloor", 34, 68, -66, -38, P["club"][0], P["club"][1], kind="major", y=0.01, energy=0.4,
+               surface=None)
 
 # Canal water.
 water_mat = S.sub_res("ShaderMaterial", {"shader": f'ExtResource("{WATER_SHADER}")'})
@@ -474,10 +480,32 @@ def area_at(x, z):
     return min(BLOCKS, key=lambda k: dist(BLOCKS[k]))
 
 
+# Sidewalks: a 2 m grid strip outside every block edge that faces a street, kerb on the road side.
+SIDES = {"alley": "esn", "plaza": "nsew", "market": "wns", "hotel": "swe", "rail": "es", "club": "ws", "docks": "n"}
+for key, sides in SIDES.items():
+    bx0, bx1, bz0, bz1 = BLOCKS[key]
+    c = P[key]
+    for side in sides:
+        if side == "n":
+            sidewalk(f"Walk_{key}_n", bx0, bx1, bz0 - 2, bz0, c[0], c[-1], kerb="n", energy=0.45)
+        elif side == "s":
+            sidewalk(f"Walk_{key}_s", bx0, bx1, bz1, bz1 + 2, c[0], c[-1], kerb="s", energy=0.45)
+        elif side == "w":
+            sidewalk(f"Walk_{key}_w", bx0 - 2, bx0, bz0, bz1, c[0], c[0], kerb="w", energy=0.45)
+        else:
+            sidewalk(f"Walk_{key}_e", bx1, bx1 + 2, bz0, bz1, c[0], c[0], kerb="e", energy=0.45)
+
+
 def street_spot(x, z, face_yaw, along_x, i):
     key = area_at(x, z)
     c = P[key]
     prop("Street", "lamp_post", (x, 0, z), rot=(0, face_yaw, 0), color=c[1], glow=ACCENT[key])
+    # Key light under every other lamp head (lamps alternate sides, so one light per ~28 m of street;
+    # docs/rendering.md rules 1 and 5).
+    if i % 2 == 0:
+        S.node("LampLight", "OmniLight3D", parent="Street", props={
+            "transform": xf((x, 4.2, z)), "light_color": f"Color({fmt(ACCENT[key])}, 1)", "light_energy": 1.5,
+            "omni_range": 12.0, "omni_attenuation": 1.2, "shadow_enabled": "false"})
     kind = ["street_bin", "hydrant", "bike_rack", "street_sign", "street_bin", "bike_rack"][i % 6]
     px, pz = (x + 2.2, z) if along_x else (x, z + 2.2)
     prop("Street", kind, (px, 0, pz), rot=(0, face_yaw + (90 if kind == "bike_rack" and not along_x else 0), 0),

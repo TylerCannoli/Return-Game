@@ -165,7 +165,8 @@ def her_trail(points):
 
 
 # =======================================================================================
-# GROUND + FLOORS (wet asphalt, DECISIONS #27)
+# GROUND + FLOORS (floor scheme, docs/rendering.md): wet asphalt outdoors (DECISIONS #27),
+# grid sidewalks along the street (added with the street below), a grid variant in the tunnel.
 # =======================================================================================
 collider("Ground", "Ground", (35, -0.5, -90), (260, 1, 260), surface="concrete")
 floor_plane("AlleyFloor", -3, 3, -40, 20, MAG, CYAN, paving=1, surface="concrete")
@@ -173,7 +174,7 @@ floor_plane("PassageFloor", 3, 12, -40, -33, VIO, MAG, paving=1, surface="concre
 floor_plane("CourtyardFloor", 12, 34, -52, -24, FIRE_ORANGE, VIO, paving=1, surface="concrete")
 floor_plane("FireEscapeFloor", 28, 34, -86, -52, CYAN, MAG, paving=1, surface="concrete")
 floor_plane("StreetFloor", -60, 130, -111, -86, SODIUM, WHITE, paving=1, surface="concrete")
-floor_plane("TunnelFloor", 62, 70, -166, -111, TEAL, TEAL, paving=1, surface="concrete")
+interior_floor("TunnelFloor", 62, 70, -166, -111, TEAL, kind="service", energy=0.45, surface="concrete")
 floor_plane("MarketFloor", 40, 92, -205, -166, GOLD, MK_PINK, paving=1, surface="concrete")
 
 # =======================================================================================
@@ -260,7 +261,7 @@ prop("Dressing", "van", (29.5, 0, -30.0), rot=(0, 8, 0), color=hexc("7a6aa0"))
 # Kitchen back door: a lit doorway with steam.
 box("Dressing", "KitchenDoor", (21.0, 0, -24.15), (1.6, 2.4, 0.2), hexc("ffc27a"), panel=0.4)
 box("Dressing", "KitchenGlow", (21.0, 2.55, -24.2), (1.8, 0.08, 0.1), hexc("ffc27a"), glow=True, collide=False)
-spot("Lights", (21.0, 3.2, -24.6), (-60, 0, 0), hexc("ffc27a"), 2.5, 9, 50)
+spot("Lights", (21.0, 3.2, -24.6), (-60, 0, 0), hexc("ffc27a"), 1.6, 9, 50)
 prop("Dressing", "steam_vent", (24.0, 0.01, -25.0), color=DIM_WALL)
 steam("Dressing", (24.0, 0.05, -25.0), 0.25)
 prop("Dressing", "ac_unit", (26.0, 3.5, -24.0), rot=(0, FACE_N, 0), color=DIM_WALL)
@@ -356,10 +357,9 @@ for x in (X_W - 4.0, X_E + 4.0):
 collider("RoadStopW", "Street", (X_W + 6.0, 2.0, -98.5), (0.5, 4.0, 25))
 collider("RoadStopE", "Street", (X_E - 6.0, 2.0, -98.5), (0.5, 4.0, 25))
 
-# Kerbs, lane markings, the median (visual only; lines dim so the wet asphalt reads).
-for z in (ROAD_Z0, ROAD_Z1):
-    box("Street", "Kerb", ((X_W + X_E) / 2, 0.0, z), (X_E - X_W, 0.14, 0.25), hexc("6a6a80"), collide=False,
-        thickness=0.008)
+# Sidewalks (grid, with kerbs on the road side), lane markings, the median (visual only).
+sidewalk("SidewalkS", X_W, X_E, ROAD_Z0, -86.0, SODIUM, WHITE, kerb="n", kerb_color=hexc("6a6a80"))
+sidewalk("SidewalkN", X_W, X_E, -111.0, ROAD_Z1, SODIUM, WHITE, kerb="s", kerb_color=hexc("6a6a80"))
 for z in ((LANES_EB[0] + LANES_EB[1]) / 2, (LANES_WB[0] + LANES_WB[1]) / 2):
     x = X_W + 2.0
     while x < X_E - 2:

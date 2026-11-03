@@ -19,7 +19,8 @@
 [ext_resource type="Script" path="res://scripts/audio/loop_emitter.gd" id="17_r"]
 
 [sub_resource type="ShaderMaterial" id="S1"]
-shader = ExtResource("2_r")
+shader = ExtResource("15_r")
+shader_parameter/pattern = 1
 shader_parameter/line_color_a = Color(0.45, 0.4, 0.6, 1)
 shader_parameter/line_color_b = Color(0.45, 0.4, 0.6, 1)
 shader_parameter/gradient_start_x = -82
@@ -32,7 +33,8 @@ material = SubResource("S1")
 size = Vector2(164, 140)
 
 [sub_resource type="ShaderMaterial" id="S3"]
-shader = ExtResource("2_r")
+shader = ExtResource("15_r")
+shader_parameter/pattern = 1
 shader_parameter/line_color_a = Color(0.117647, 0.356863, 1, 1)
 shader_parameter/line_color_b = Color(0.498039, 0.913725, 1, 1)
 shader_parameter/gradient_start_x = -82
@@ -54,7 +56,8 @@ size = Vector3(164, 1, 20)
 size = Vector3(164, 1, 17)
 
 [sub_resource type="ShaderMaterial" id="S8"]
-shader = ExtResource("2_r")
+shader = ExtResource("15_r")
+shader_parameter/pattern = 1
 shader_parameter/line_color_a = Color(1, 0.14902, 0.85098, 1)
 shader_parameter/line_color_b = Color(0.101961, 0.8, 1, 1)
 shader_parameter/gradient_start_x = -72
@@ -67,7 +70,8 @@ material = SubResource("S8")
 size = Vector2(42, 42)
 
 [sub_resource type="ShaderMaterial" id="S10"]
-shader = ExtResource("2_r")
+shader = ExtResource("15_r")
+shader_parameter/pattern = 1
 shader_parameter/line_color_a = Color(1, 0.827451, 0.419608, 1)
 shader_parameter/line_color_b = Color(0.180392, 0.901961, 1, 1)
 shader_parameter/gradient_start_x = -21
@@ -94,7 +98,8 @@ material = SubResource("S12")
 size = Vector2(42, 42)
 
 [sub_resource type="ShaderMaterial" id="S14"]
-shader = ExtResource("2_r")
+shader = ExtResource("15_r")
+shader_parameter/pattern = 1
 shader_parameter/line_color_a = Color(0.54902, 0.301961, 1, 1)
 shader_parameter/line_color_b = Color(0.239216, 0.482353, 1, 1)
 shader_parameter/gradient_start_x = -21
@@ -107,7 +112,8 @@ material = SubResource("S14")
 size = Vector2(42, 42)
 
 [sub_resource type="ShaderMaterial" id="S16"]
-shader = ExtResource("2_r")
+shader = ExtResource("15_r")
+shader_parameter/pattern = 1
 shader_parameter/line_color_a = Color(0.223529, 1, 0.478431, 1)
 shader_parameter/line_color_b = Color(0.0784314, 0.85098, 0.768627, 1)
 shader_parameter/gradient_start_x = -72
@@ -120,12 +126,13 @@ material = SubResource("S16")
 size = Vector2(42, 42)
 
 [sub_resource type="ShaderMaterial" id="S18"]
-shader = ExtResource("2_r")
+shader = ExtResource("15_r")
+shader_parameter/pattern = 1
 shader_parameter/line_color_a = Color(0.690196, 0.14902, 1, 1)
 shader_parameter/line_color_b = Color(1, 0.180392, 0.603922, 1)
 shader_parameter/gradient_start_x = 30
 shader_parameter/gradient_end_x = 72
-shader_parameter/line_energy = 0.45
+shader_parameter/line_energy = 0.7
 shader_parameter/cell_size = 2.0
 
 [sub_resource type="PlaneMesh" id="S19"]
@@ -133,12 +140,13 @@ material = SubResource("S18")
 size = Vector2(42, 42)
 
 [sub_resource type="ShaderMaterial" id="S20"]
-shader = ExtResource("2_r")
+shader = ExtResource("15_r")
+shader_parameter/pattern = 1
 shader_parameter/line_color_a = Color(0.117647, 0.356863, 1, 1)
 shader_parameter/line_color_b = Color(1, 0.541176, 0.117647, 1)
 shader_parameter/gradient_start_x = -72
 shader_parameter/gradient_end_x = 72
-shader_parameter/line_energy = 0.5
+shader_parameter/line_energy = 0.7
 shader_parameter/cell_size = 2.0
 
 [sub_resource type="PlaneMesh" id="S21"]
@@ -146,100 +154,418 @@ material = SubResource("S20")
 size = Vector2(144, 28)
 
 [sub_resource type="ShaderMaterial" id="S22"]
-shader = ExtResource("3_r")
+shader = ExtResource("2_r")
+shader_parameter/variant = 2
+shader_parameter/line_width = 0.03
+shader_parameter/inset = 0.1
+shader_parameter/line_color_a = Color(0.54902, 0.301961, 1, 1)
+shader_parameter/line_color_b = Color(0.239216, 0.482353, 1, 1)
+shader_parameter/gradient_start_x = -15
+shader_parameter/gradient_end_x = 15
+shader_parameter/line_energy = 0.55
+shader_parameter/cell_size = 3.0
 
 [sub_resource type="PlaneMesh" id="S23"]
 material = SubResource("S22")
+size = Vector2(30, 18)
+
+[sub_resource type="ShaderMaterial" id="S24"]
+shader = ExtResource("2_r")
+shader_parameter/variant = 4
+shader_parameter/line_color_a = Color(0.690196, 0.14902, 1, 1)
+shader_parameter/line_color_b = Color(1, 0.180392, 0.603922, 1)
+shader_parameter/gradient_start_x = 34
+shader_parameter/gradient_end_x = 68
+shader_parameter/line_energy = 0.4
+shader_parameter/cell_size = 2.0
+
+[sub_resource type="PlaneMesh" id="S25"]
+material = SubResource("S24")
+size = Vector2(34, 28)
+
+[sub_resource type="ShaderMaterial" id="S26"]
+shader = ExtResource("3_r")
+
+[sub_resource type="PlaneMesh" id="S27"]
+material = SubResource("S26")
 size = Vector2(164, 17)
 
-[sub_resource type="BoxShape3D" id="S24"]
+[sub_resource type="BoxShape3D" id="S28"]
 size = Vector3(0.5, 1.1, 2)
 
-[sub_resource type="BoxShape3D" id="S25"]
+[sub_resource type="BoxShape3D" id="S29"]
 size = Vector3(0.5, 1.1, 2)
 
-[sub_resource type="BoxShape3D" id="S26"]
+[sub_resource type="BoxShape3D" id="S30"]
 size = Vector3(0.1, 9, 17)
 
-[sub_resource type="BoxShape3D" id="S27"]
+[sub_resource type="BoxShape3D" id="S31"]
 size = Vector3(3, 0.2, 9.17878)
 
-[sub_resource type="BoxMesh" id="S28"]
+[sub_resource type="BoxMesh" id="S32"]
 size = Vector3(0.03, 0.03, 18)
 
-[sub_resource type="BoxMesh" id="S29"]
+[sub_resource type="BoxMesh" id="S33"]
 size = Vector3(0.03, 0.03, 18)
 
-[sub_resource type="SphereMesh" id="S30"]
+[sub_resource type="SphereMesh" id="S34"]
 radius = 0.45
 height = 0.9
 radial_segments = 10
 rings = 6
 
-[sub_resource type="ShaderMaterial" id="S31"]
+[sub_resource type="ShaderMaterial" id="S35"]
 shader = ExtResource("12_r")
 shader_parameter/color_a = Color(0.690196, 0.14902, 1, 1)
 shader_parameter/color_b = Color(1, 0.180392, 0.603922, 1)
 shader_parameter/color_c = Color(0.301961, 1, 0.415686, 1)
 
-[sub_resource type="PlaneMesh" id="S32"]
-material = SubResource("S31")
+[sub_resource type="PlaneMesh" id="S36"]
+material = SubResource("S35")
 size = Vector2(12, 12)
 
-[sub_resource type="FogMaterial" id="S33"]
+[sub_resource type="FogMaterial" id="S37"]
 density = 0.05
 albedo = Color(0.75, 0.45, 1, 1)
 height_falloff = 0.15
 
-[sub_resource type="BoxShape3D" id="S34"]
+[sub_resource type="BoxShape3D" id="S38"]
 size = Vector3(7.5, 0.2, 2)
 
-[sub_resource type="BoxShape3D" id="S35"]
+[sub_resource type="BoxShape3D" id="S39"]
 size = Vector3(150, 3, 0.4)
 
-[sub_resource type="BoxShape3D" id="S36"]
+[sub_resource type="ShaderMaterial" id="S40"]
+shader = ExtResource("2_r")
+shader_parameter/line_width = 0.03
+shader_parameter/tile_variation = 0.35
+shader_parameter/surface_roughness = 0.07
+shader_parameter/line_color_a = Color(1, 0.14902, 0.85098, 1)
+shader_parameter/line_color_b = Color(1, 0.14902, 0.85098, 1)
+shader_parameter/gradient_start_x = -30
+shader_parameter/gradient_end_x = -28
+shader_parameter/line_energy = 0.45
+shader_parameter/cell_size = 1.5
+
+[sub_resource type="PlaneMesh" id="S41"]
+material = SubResource("S40")
+size = Vector2(2, 42)
+
+[sub_resource type="ShaderMaterial" id="S42"]
+shader = ExtResource("2_r")
+shader_parameter/line_width = 0.03
+shader_parameter/tile_variation = 0.35
+shader_parameter/surface_roughness = 0.07
+shader_parameter/line_color_a = Color(1, 0.14902, 0.85098, 1)
+shader_parameter/line_color_b = Color(0.101961, 0.8, 1, 1)
+shader_parameter/gradient_start_x = -72
+shader_parameter/gradient_end_x = -30
+shader_parameter/line_energy = 0.45
+shader_parameter/cell_size = 1.5
+
+[sub_resource type="PlaneMesh" id="S43"]
+material = SubResource("S42")
+size = Vector2(42, 2)
+
+[sub_resource type="ShaderMaterial" id="S44"]
+shader = ExtResource("2_r")
+shader_parameter/line_width = 0.03
+shader_parameter/tile_variation = 0.35
+shader_parameter/surface_roughness = 0.07
+shader_parameter/line_color_a = Color(1, 0.14902, 0.85098, 1)
+shader_parameter/line_color_b = Color(0.101961, 0.8, 1, 1)
+shader_parameter/gradient_start_x = -72
+shader_parameter/gradient_end_x = -30
+shader_parameter/line_energy = 0.45
+shader_parameter/cell_size = 1.5
+
+[sub_resource type="PlaneMesh" id="S45"]
+material = SubResource("S44")
+size = Vector2(42, 2)
+
+[sub_resource type="ShaderMaterial" id="S46"]
+shader = ExtResource("2_r")
+shader_parameter/line_width = 0.03
+shader_parameter/tile_variation = 0.35
+shader_parameter/surface_roughness = 0.07
+shader_parameter/line_color_a = Color(1, 0.827451, 0.419608, 1)
+shader_parameter/line_color_b = Color(0.180392, 0.901961, 1, 1)
+shader_parameter/gradient_start_x = -21
+shader_parameter/gradient_end_x = 21
+shader_parameter/line_energy = 0.45
+shader_parameter/cell_size = 1.5
+
+[sub_resource type="PlaneMesh" id="S47"]
+material = SubResource("S46")
+size = Vector2(42, 2)
+
+[sub_resource type="ShaderMaterial" id="S48"]
+shader = ExtResource("2_r")
+shader_parameter/line_width = 0.03
+shader_parameter/tile_variation = 0.35
+shader_parameter/surface_roughness = 0.07
+shader_parameter/line_color_a = Color(1, 0.827451, 0.419608, 1)
+shader_parameter/line_color_b = Color(0.180392, 0.901961, 1, 1)
+shader_parameter/gradient_start_x = -21
+shader_parameter/gradient_end_x = 21
+shader_parameter/line_energy = 0.45
+shader_parameter/cell_size = 1.5
+
+[sub_resource type="PlaneMesh" id="S49"]
+material = SubResource("S48")
+size = Vector2(42, 2)
+
+[sub_resource type="ShaderMaterial" id="S50"]
+shader = ExtResource("2_r")
+shader_parameter/line_width = 0.03
+shader_parameter/tile_variation = 0.35
+shader_parameter/surface_roughness = 0.07
+shader_parameter/line_color_a = Color(1, 0.827451, 0.419608, 1)
+shader_parameter/line_color_b = Color(1, 0.827451, 0.419608, 1)
+shader_parameter/gradient_start_x = 21
+shader_parameter/gradient_end_x = 23
+shader_parameter/line_energy = 0.45
+shader_parameter/cell_size = 1.5
+
+[sub_resource type="PlaneMesh" id="S51"]
+material = SubResource("S50")
+size = Vector2(2, 42)
+
+[sub_resource type="ShaderMaterial" id="S52"]
+shader = ExtResource("2_r")
+shader_parameter/line_width = 0.03
+shader_parameter/tile_variation = 0.35
+shader_parameter/surface_roughness = 0.07
+shader_parameter/line_color_a = Color(1, 0.827451, 0.419608, 1)
+shader_parameter/line_color_b = Color(1, 0.827451, 0.419608, 1)
+shader_parameter/gradient_start_x = -23
+shader_parameter/gradient_end_x = -21
+shader_parameter/line_energy = 0.45
+shader_parameter/cell_size = 1.5
+
+[sub_resource type="PlaneMesh" id="S53"]
+material = SubResource("S52")
+size = Vector2(2, 42)
+
+[sub_resource type="ShaderMaterial" id="S54"]
+shader = ExtResource("2_r")
+shader_parameter/line_width = 0.03
+shader_parameter/tile_variation = 0.35
+shader_parameter/surface_roughness = 0.07
+shader_parameter/line_color_a = Color(1, 0.309804, 0.639216, 1)
+shader_parameter/line_color_b = Color(1, 0.309804, 0.639216, 1)
+shader_parameter/gradient_start_x = 28
+shader_parameter/gradient_end_x = 30
+shader_parameter/line_energy = 0.45
+shader_parameter/cell_size = 1.5
+
+[sub_resource type="PlaneMesh" id="S55"]
+material = SubResource("S54")
+size = Vector2(2, 42)
+
+[sub_resource type="ShaderMaterial" id="S56"]
+shader = ExtResource("2_r")
+shader_parameter/line_width = 0.03
+shader_parameter/tile_variation = 0.35
+shader_parameter/surface_roughness = 0.07
+shader_parameter/line_color_a = Color(1, 0.309804, 0.639216, 1)
+shader_parameter/line_color_b = Color(1, 0.478431, 0.239216, 1)
+shader_parameter/gradient_start_x = 30
+shader_parameter/gradient_end_x = 72
+shader_parameter/line_energy = 0.45
+shader_parameter/cell_size = 1.5
+
+[sub_resource type="PlaneMesh" id="S57"]
+material = SubResource("S56")
+size = Vector2(42, 2)
+
+[sub_resource type="ShaderMaterial" id="S58"]
+shader = ExtResource("2_r")
+shader_parameter/line_width = 0.03
+shader_parameter/tile_variation = 0.35
+shader_parameter/surface_roughness = 0.07
+shader_parameter/line_color_a = Color(1, 0.309804, 0.639216, 1)
+shader_parameter/line_color_b = Color(1, 0.478431, 0.239216, 1)
+shader_parameter/gradient_start_x = 30
+shader_parameter/gradient_end_x = 72
+shader_parameter/line_energy = 0.45
+shader_parameter/cell_size = 1.5
+
+[sub_resource type="PlaneMesh" id="S59"]
+material = SubResource("S58")
+size = Vector2(42, 2)
+
+[sub_resource type="ShaderMaterial" id="S60"]
+shader = ExtResource("2_r")
+shader_parameter/line_width = 0.03
+shader_parameter/tile_variation = 0.35
+shader_parameter/surface_roughness = 0.07
+shader_parameter/line_color_a = Color(0.54902, 0.301961, 1, 1)
+shader_parameter/line_color_b = Color(0.909804, 0.894118, 1, 1)
+shader_parameter/gradient_start_x = -21
+shader_parameter/gradient_end_x = 21
+shader_parameter/line_energy = 0.45
+shader_parameter/cell_size = 1.5
+
+[sub_resource type="PlaneMesh" id="S61"]
+material = SubResource("S60")
+size = Vector2(42, 2)
+
+[sub_resource type="ShaderMaterial" id="S62"]
+shader = ExtResource("2_r")
+shader_parameter/line_width = 0.03
+shader_parameter/tile_variation = 0.35
+shader_parameter/surface_roughness = 0.07
+shader_parameter/line_color_a = Color(0.54902, 0.301961, 1, 1)
+shader_parameter/line_color_b = Color(0.54902, 0.301961, 1, 1)
+shader_parameter/gradient_start_x = -23
+shader_parameter/gradient_end_x = -21
+shader_parameter/line_energy = 0.45
+shader_parameter/cell_size = 1.5
+
+[sub_resource type="PlaneMesh" id="S63"]
+material = SubResource("S62")
+size = Vector2(2, 42)
+
+[sub_resource type="ShaderMaterial" id="S64"]
+shader = ExtResource("2_r")
+shader_parameter/line_width = 0.03
+shader_parameter/tile_variation = 0.35
+shader_parameter/surface_roughness = 0.07
+shader_parameter/line_color_a = Color(0.54902, 0.301961, 1, 1)
+shader_parameter/line_color_b = Color(0.54902, 0.301961, 1, 1)
+shader_parameter/gradient_start_x = 21
+shader_parameter/gradient_end_x = 23
+shader_parameter/line_energy = 0.45
+shader_parameter/cell_size = 1.5
+
+[sub_resource type="PlaneMesh" id="S65"]
+material = SubResource("S64")
+size = Vector2(2, 42)
+
+[sub_resource type="ShaderMaterial" id="S66"]
+shader = ExtResource("2_r")
+shader_parameter/line_width = 0.03
+shader_parameter/tile_variation = 0.35
+shader_parameter/surface_roughness = 0.07
+shader_parameter/line_color_a = Color(0.223529, 1, 0.478431, 1)
+shader_parameter/line_color_b = Color(0.223529, 1, 0.478431, 1)
+shader_parameter/gradient_start_x = -30
+shader_parameter/gradient_end_x = -28
+shader_parameter/line_energy = 0.45
+shader_parameter/cell_size = 1.5
+
+[sub_resource type="PlaneMesh" id="S67"]
+material = SubResource("S66")
+size = Vector2(2, 42)
+
+[sub_resource type="ShaderMaterial" id="S68"]
+shader = ExtResource("2_r")
+shader_parameter/line_width = 0.03
+shader_parameter/tile_variation = 0.35
+shader_parameter/surface_roughness = 0.07
+shader_parameter/line_color_a = Color(0.223529, 1, 0.478431, 1)
+shader_parameter/line_color_b = Color(0.784314, 1, 0.239216, 1)
+shader_parameter/gradient_start_x = -72
+shader_parameter/gradient_end_x = -30
+shader_parameter/line_energy = 0.45
+shader_parameter/cell_size = 1.5
+
+[sub_resource type="PlaneMesh" id="S69"]
+material = SubResource("S68")
+size = Vector2(42, 2)
+
+[sub_resource type="ShaderMaterial" id="S70"]
+shader = ExtResource("2_r")
+shader_parameter/line_width = 0.03
+shader_parameter/tile_variation = 0.35
+shader_parameter/surface_roughness = 0.07
+shader_parameter/line_color_a = Color(0.690196, 0.14902, 1, 1)
+shader_parameter/line_color_b = Color(0.690196, 0.14902, 1, 1)
+shader_parameter/gradient_start_x = 28
+shader_parameter/gradient_end_x = 30
+shader_parameter/line_energy = 0.45
+shader_parameter/cell_size = 1.5
+
+[sub_resource type="PlaneMesh" id="S71"]
+material = SubResource("S70")
+size = Vector2(2, 42)
+
+[sub_resource type="ShaderMaterial" id="S72"]
+shader = ExtResource("2_r")
+shader_parameter/line_width = 0.03
+shader_parameter/tile_variation = 0.35
+shader_parameter/surface_roughness = 0.07
+shader_parameter/line_color_a = Color(0.690196, 0.14902, 1, 1)
+shader_parameter/line_color_b = Color(0.301961, 1, 0.415686, 1)
+shader_parameter/gradient_start_x = 30
+shader_parameter/gradient_end_x = 72
+shader_parameter/line_energy = 0.45
+shader_parameter/cell_size = 1.5
+
+[sub_resource type="PlaneMesh" id="S73"]
+material = SubResource("S72")
+size = Vector2(42, 2)
+
+[sub_resource type="ShaderMaterial" id="S74"]
+shader = ExtResource("2_r")
+shader_parameter/line_width = 0.03
+shader_parameter/tile_variation = 0.35
+shader_parameter/surface_roughness = 0.07
+shader_parameter/line_color_a = Color(0.117647, 0.356863, 1, 1)
+shader_parameter/line_color_b = Color(0.498039, 0.913725, 1, 1)
+shader_parameter/gradient_start_x = -72
+shader_parameter/gradient_end_x = 72
+shader_parameter/line_energy = 0.45
+shader_parameter/cell_size = 1.5
+
+[sub_resource type="PlaneMesh" id="S75"]
+material = SubResource("S74")
+size = Vector2(144, 2)
+
+[sub_resource type="BoxShape3D" id="S76"]
 size = Vector3(9, 3, 4)
 
-[sub_resource type="BoxShape3D" id="S37"]
+[sub_resource type="BoxShape3D" id="S77"]
 size = Vector3(4, 3, 8)
 
-[sub_resource type="BoxShape3D" id="S38"]
+[sub_resource type="BoxShape3D" id="S78"]
 size = Vector3(18, 3, 18)
 
-[sub_resource type="BoxShape3D" id="S39"]
+[sub_resource type="BoxShape3D" id="S79"]
 size = Vector3(10, 3, 4)
 
-[sub_resource type="BoxShape3D" id="S40"]
+[sub_resource type="BoxShape3D" id="S80"]
 size = Vector3(34, 3, 7)
 
-[sub_resource type="BoxShape3D" id="S41"]
+[sub_resource type="BoxShape3D" id="S81"]
 size = Vector3(6, 3, 4)
 
-[sub_resource type="BoxShape3D" id="S42"]
+[sub_resource type="BoxShape3D" id="S82"]
 size = Vector3(140, 3, 12)
 
-[sub_resource type="BoxShape3D" id="S43"]
+[sub_resource type="BoxShape3D" id="S83"]
 size = Vector3(42, 8, 42)
 
-[sub_resource type="BoxShape3D" id="S44"]
+[sub_resource type="BoxShape3D" id="S84"]
 size = Vector3(42, 8, 42)
 
-[sub_resource type="BoxShape3D" id="S45"]
+[sub_resource type="BoxShape3D" id="S85"]
 size = Vector3(42, 8, 42)
 
-[sub_resource type="BoxShape3D" id="S46"]
+[sub_resource type="BoxShape3D" id="S86"]
 size = Vector3(42, 8, 42)
 
-[sub_resource type="BoxShape3D" id="S47"]
+[sub_resource type="BoxShape3D" id="S87"]
 size = Vector3(42, 8, 42)
 
-[sub_resource type="BoxShape3D" id="S48"]
+[sub_resource type="BoxShape3D" id="S88"]
 size = Vector3(42, 8, 42)
 
-[sub_resource type="BoxShape3D" id="S49"]
+[sub_resource type="BoxShape3D" id="S89"]
 size = Vector3(144, 8, 28)
 
-[sub_resource type="BoxShape3D" id="S50"]
+[sub_resource type="BoxShape3D" id="S90"]
 size = Vector3(34, 10, 28)
 
 [node name="District" type="Node3D" groups=["navigation_source"]]
@@ -311,9 +637,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 44)
 mesh = SubResource("S21")
 cast_shadow = 0
 
+[node name="HotelLobbyFloor" type="MeshInstance3D" parent="Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -43)
+mesh = SubResource("S23")
+cast_shadow = 0
+
+[node name="ClubInteriorFloor" type="MeshInstance3D" parent="Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 0.01, -52)
+mesh = SubResource("S25")
+cast_shadow = 0
+
 [node name="Water" type="MeshInstance3D" parent="Floors"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.2, 66.5)
-mesh = SubResource("S23")
+mesh = SubResource("S27")
 cast_shadow = 0
 
 [node name="Perimeter" type="Node3D" parent="."]
@@ -2251,7 +2587,7 @@ line_color = Color(1, 0.309804, 0.639216, 1)
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 48, 0.55, 13.6)
 
 [node name="Shape" type="CollisionShape3D" parent="Market/MotorbikeCol"]
-shape = SubResource("S24")
+shape = SubResource("S28")
 
 [node name="Motorbike2" type="Node3D" parent="Market"]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 55, 0, -13.6)
@@ -2263,7 +2599,7 @@ line_color = Color(1, 0.694118, 0.231373, 1)
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 55, 0.55, -13.6)
 
 [node name="Shape" type="CollisionShape3D" parent="Market/MotorbikeCol2"]
-shape = SubResource("S25")
+shape = SubResource("S29")
 
 [node name="Hotel" type="Node3D" parent="."]
 
@@ -2381,7 +2717,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.75, 0, -43)
 
 [node name="Shape" type="CollisionShape3D" parent="Hotel/Glass"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0)
-shape = SubResource("S26")
+shape = SubResource("S30")
 
 [node name="Ceiling" parent="Hotel" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, -43)
@@ -2666,7 +3002,7 @@ transform = Transform3D(1, 0, 0, 0, 0.871576, -0.490261, 0, 0.490261, 0.871576, 
 metadata/surface = "tile"
 
 [node name="Shape" type="CollisionShape3D" parent="Hotel/StairRamp"]
-shape = SubResource("S27")
+shape = SubResource("S31")
 
 [node name="Mezzanine" parent="Hotel" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 4.2, -48.5)
@@ -3190,42 +3526,42 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 9.4, -6)
 
 [node name="Beam0" type="MeshInstance3D" parent="Nightclub/ClubController/Lasers/Fan0"]
 transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -4.5, 0, 7.79423)
-mesh = SubResource("S28")
+mesh = SubResource("S32")
 material_override = ExtResource("13_r")
 cast_shadow = 0
 instance_shader_parameters/line_color = Color(0.664314, 2.2, 0.91451, 1)
 
 [node name="Beam1" type="MeshInstance3D" parent="Nightclub/ClubController/Lasers/Fan0"]
 transform = Transform3D(0.951057, 0, -0.309017, 0, 1, 0, 0.309017, 0, 0.951057, -2.78115, 0, 8.55951)
-mesh = SubResource("S28")
+mesh = SubResource("S32")
 material_override = ExtResource("13_r")
 cast_shadow = 0
 instance_shader_parameters/line_color = Color(0.664314, 2.2, 0.91451, 1)
 
 [node name="Beam2" type="MeshInstance3D" parent="Nightclub/ClubController/Lasers/Fan0"]
 transform = Transform3D(0.994522, 0, -0.104528, 0, 1, 0, 0.104528, 0, 0.994522, -0.940756, 0, 8.9507)
-mesh = SubResource("S28")
+mesh = SubResource("S32")
 material_override = ExtResource("13_r")
 cast_shadow = 0
 instance_shader_parameters/line_color = Color(0.664314, 2.2, 0.91451, 1)
 
 [node name="Beam3" type="MeshInstance3D" parent="Nightclub/ClubController/Lasers/Fan0"]
 transform = Transform3D(0.994522, 0, 0.104528, 0, 1, 0, -0.104528, 0, 0.994522, 0.940756, 0, 8.9507)
-mesh = SubResource("S28")
+mesh = SubResource("S32")
 material_override = ExtResource("13_r")
 cast_shadow = 0
 instance_shader_parameters/line_color = Color(0.664314, 2.2, 0.91451, 1)
 
 [node name="Beam4" type="MeshInstance3D" parent="Nightclub/ClubController/Lasers/Fan0"]
 transform = Transform3D(0.951057, 0, 0.309017, 0, 1, 0, -0.309017, 0, 0.951057, 2.78115, 0, 8.55951)
-mesh = SubResource("S28")
+mesh = SubResource("S32")
 material_override = ExtResource("13_r")
 cast_shadow = 0
 instance_shader_parameters/line_color = Color(0.664314, 2.2, 0.91451, 1)
 
 [node name="Beam5" type="MeshInstance3D" parent="Nightclub/ClubController/Lasers/Fan0"]
 transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 4.5, 0, 7.79423)
-mesh = SubResource("S28")
+mesh = SubResource("S32")
 material_override = ExtResource("13_r")
 cast_shadow = 0
 instance_shader_parameters/line_color = Color(0.664314, 2.2, 0.91451, 1)
@@ -3235,49 +3571,49 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 9.4, -6)
 
 [node name="Beam0" type="MeshInstance3D" parent="Nightclub/ClubController/Lasers/Fan1"]
 transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -4.5, 0, 7.79423)
-mesh = SubResource("S29")
+mesh = SubResource("S33")
 material_override = ExtResource("13_r")
 cast_shadow = 0
 instance_shader_parameters/line_color = Color(2.2, 0.396863, 1.32863, 1)
 
 [node name="Beam1" type="MeshInstance3D" parent="Nightclub/ClubController/Lasers/Fan1"]
 transform = Transform3D(0.951057, 0, -0.309017, 0, 1, 0, 0.309017, 0, 0.951057, -2.78115, 0, 8.55951)
-mesh = SubResource("S29")
+mesh = SubResource("S33")
 material_override = ExtResource("13_r")
 cast_shadow = 0
 instance_shader_parameters/line_color = Color(2.2, 0.396863, 1.32863, 1)
 
 [node name="Beam2" type="MeshInstance3D" parent="Nightclub/ClubController/Lasers/Fan1"]
 transform = Transform3D(0.994522, 0, -0.104528, 0, 1, 0, 0.104528, 0, 0.994522, -0.940756, 0, 8.9507)
-mesh = SubResource("S29")
+mesh = SubResource("S33")
 material_override = ExtResource("13_r")
 cast_shadow = 0
 instance_shader_parameters/line_color = Color(2.2, 0.396863, 1.32863, 1)
 
 [node name="Beam3" type="MeshInstance3D" parent="Nightclub/ClubController/Lasers/Fan1"]
 transform = Transform3D(0.994522, 0, 0.104528, 0, 1, 0, -0.104528, 0, 0.994522, 0.940756, 0, 8.9507)
-mesh = SubResource("S29")
+mesh = SubResource("S33")
 material_override = ExtResource("13_r")
 cast_shadow = 0
 instance_shader_parameters/line_color = Color(2.2, 0.396863, 1.32863, 1)
 
 [node name="Beam4" type="MeshInstance3D" parent="Nightclub/ClubController/Lasers/Fan1"]
 transform = Transform3D(0.951057, 0, 0.309017, 0, 1, 0, -0.309017, 0, 0.951057, 2.78115, 0, 8.55951)
-mesh = SubResource("S29")
+mesh = SubResource("S33")
 material_override = ExtResource("13_r")
 cast_shadow = 0
 instance_shader_parameters/line_color = Color(2.2, 0.396863, 1.32863, 1)
 
 [node name="Beam5" type="MeshInstance3D" parent="Nightclub/ClubController/Lasers/Fan1"]
 transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 4.5, 0, 7.79423)
-mesh = SubResource("S29")
+mesh = SubResource("S33")
 material_override = ExtResource("13_r")
 cast_shadow = 0
 instance_shader_parameters/line_color = Color(2.2, 0.396863, 1.32863, 1)
 
 [node name="MirrorBall" type="MeshInstance3D" parent="Nightclub/ClubController"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.4, 0)
-mesh = SubResource("S30")
+mesh = SubResource("S34")
 material_override = ExtResource("13_r")
 cast_shadow = 0
 instance_shader_parameters/line_color = Color(0.9, 0.85, 1, 1)
@@ -3291,13 +3627,13 @@ line_thickness = 0.006
 
 [node name="DanceFloor" type="MeshInstance3D" parent="Nightclub/ClubController"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
-mesh = SubResource("S32")
+mesh = SubResource("S36")
 cast_shadow = 0
 
 [node name="Haze" type="FogVolume" parent="Nightclub/ClubController"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
 size = Vector3(33, 10, 27)
-material = SubResource("S33")
+material = SubResource("S37")
 
 [node name="SpeakerStack" parent="Nightclub" instance=ExtResource("16_r")]
 transform = Transform3D(-1.5, 0, 1.83697e-16, 0, 1.5, 0, -1.83697e-16, 0, -1.5, 44.8, 0.9, -63.2)
@@ -3532,7 +3868,7 @@ transform = Transform3D(0.8, 0.6, 0, -0.6, 0.8, 0, 0, 0, 1, 43.3, 2.15, -39.6)
 metadata/surface = "metal"
 
 [node name="Shape" type="CollisionShape3D" parent="Nightclub/StairRamp"]
-shape = SubResource("S34")
+shape = SubResource("S38")
 
 [node name="ClubBarSurface" type="Node3D" parent="Floors" groups=["floor_surface"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.5, 0, -51.5)
@@ -4271,7 +4607,7 @@ panel_lines = 0.5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 58.2)
 
 [node name="Shape" type="CollisionShape3D" parent="Docks/CanalBarrier"]
-shape = SubResource("S35")
+shape = SubResource("S39")
 
 [node name="WaterLap" type="Node3D" parent="Docks"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52, -0.6, 59.2)
@@ -4341,11 +4677,253 @@ collide = false
 
 [node name="Street" type="Node3D" parent="."]
 
+[node name="Walk_alley_e" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 0.012, 0)
+mesh = SubResource("S41")
+cast_shadow = 0
+metadata/surface = "concrete"
+
+[node name="Kerb" parent="Floors" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0, 0)
+size = Vector3(0.25, 0.14, 42)
+line_color = Color(0.7, 0.104314, 0.595686, 1)
+collide = false
+line_thickness = 0.008
+
+[node name="Walk_alley_s" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51, 0.012, 22)
+mesh = SubResource("S43")
+cast_shadow = 0
+metadata/surface = "concrete"
+
+[node name="Kerb2" parent="Floors" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51, 0, 23)
+size = Vector3(42, 0.14, 0.25)
+line_color = Color(0.7, 0.104314, 0.595686, 1)
+collide = false
+line_thickness = 0.008
+
+[node name="Walk_alley_n" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51, 0.012, -22)
+mesh = SubResource("S45")
+cast_shadow = 0
+metadata/surface = "concrete"
+
+[node name="Kerb3" parent="Floors" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51, 0, -23)
+size = Vector3(42, 0.14, 0.25)
+line_color = Color(0.7, 0.104314, 0.595686, 1)
+collide = false
+line_thickness = 0.008
+
+[node name="Walk_plaza_n" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, -22)
+mesh = SubResource("S47")
+cast_shadow = 0
+metadata/surface = "concrete"
+
+[node name="Kerb4" parent="Floors" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -23)
+size = Vector3(42, 0.14, 0.25)
+line_color = Color(0.7, 0.579216, 0.293725, 1)
+collide = false
+line_thickness = 0.008
+
+[node name="Walk_plaza_s" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, 22)
+mesh = SubResource("S49")
+cast_shadow = 0
+metadata/surface = "concrete"
+
+[node name="Kerb5" parent="Floors" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 23)
+size = Vector3(42, 0.14, 0.25)
+line_color = Color(0.7, 0.579216, 0.293725, 1)
+collide = false
+line_thickness = 0.008
+
+[node name="Walk_plaza_e" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0.012, 0)
+mesh = SubResource("S51")
+cast_shadow = 0
+metadata/surface = "concrete"
+
+[node name="Kerb6" parent="Floors" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 0, 0)
+size = Vector3(0.25, 0.14, 42)
+line_color = Color(0.7, 0.579216, 0.293725, 1)
+collide = false
+line_thickness = 0.008
+
+[node name="Walk_plaza_w" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0.012, 0)
+mesh = SubResource("S53")
+cast_shadow = 0
+metadata/surface = "concrete"
+
+[node name="Kerb7" parent="Floors" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, 0, 0)
+size = Vector3(0.25, 0.14, 42)
+line_color = Color(0.7, 0.579216, 0.293725, 1)
+collide = false
+line_thickness = 0.008
+
+[node name="Walk_market_w" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29, 0.012, 0)
+mesh = SubResource("S55")
+cast_shadow = 0
+metadata/surface = "concrete"
+
+[node name="Kerb8" parent="Floors" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, 0)
+size = Vector3(0.25, 0.14, 42)
+line_color = Color(0.7, 0.216863, 0.447451, 1)
+collide = false
+line_thickness = 0.008
+
+[node name="Walk_market_n" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 0.012, -22)
+mesh = SubResource("S57")
+cast_shadow = 0
+metadata/surface = "concrete"
+
+[node name="Kerb9" parent="Floors" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 0, -23)
+size = Vector3(42, 0.14, 0.25)
+line_color = Color(0.7, 0.216863, 0.447451, 1)
+collide = false
+line_thickness = 0.008
+
+[node name="Walk_market_s" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 0.012, 22)
+mesh = SubResource("S59")
+cast_shadow = 0
+metadata/surface = "concrete"
+
+[node name="Kerb10" parent="Floors" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 0, 23)
+size = Vector3(42, 0.14, 0.25)
+line_color = Color(0.7, 0.216863, 0.447451, 1)
+collide = false
+line_thickness = 0.008
+
+[node name="Walk_hotel_s" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, -29)
+mesh = SubResource("S61")
+cast_shadow = 0
+metadata/surface = "concrete"
+
+[node name="Kerb11" parent="Floors" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -28)
+size = Vector3(42, 0.14, 0.25)
+line_color = Color(0.384314, 0.211373, 0.7, 1)
+collide = false
+line_thickness = 0.008
+
+[node name="Walk_hotel_w" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0.012, -51)
+mesh = SubResource("S63")
+cast_shadow = 0
+metadata/surface = "concrete"
+
+[node name="Kerb12" parent="Floors" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, 0, -51)
+size = Vector3(0.25, 0.14, 42)
+line_color = Color(0.384314, 0.211373, 0.7, 1)
+collide = false
+line_thickness = 0.008
+
+[node name="Walk_hotel_e" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0.012, -51)
+mesh = SubResource("S65")
+cast_shadow = 0
+metadata/surface = "concrete"
+
+[node name="Kerb13" parent="Floors" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 0, -51)
+size = Vector3(0.25, 0.14, 42)
+line_color = Color(0.384314, 0.211373, 0.7, 1)
+collide = false
+line_thickness = 0.008
+
+[node name="Walk_rail_e" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 0.012, -51)
+mesh = SubResource("S67")
+cast_shadow = 0
+metadata/surface = "concrete"
+
+[node name="Kerb14" parent="Floors" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0, -51)
+size = Vector3(0.25, 0.14, 42)
+line_color = Color(0.156471, 0.7, 0.334902, 1)
+collide = false
+line_thickness = 0.008
+
+[node name="Walk_rail_s" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51, 0.012, -29)
+mesh = SubResource("S69")
+cast_shadow = 0
+metadata/surface = "concrete"
+
+[node name="Kerb15" parent="Floors" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51, 0, -28)
+size = Vector3(42, 0.14, 0.25)
+line_color = Color(0.156471, 0.7, 0.334902, 1)
+collide = false
+line_thickness = 0.008
+
+[node name="Walk_club_w" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29, 0.012, -51)
+mesh = SubResource("S71")
+cast_shadow = 0
+metadata/surface = "concrete"
+
+[node name="Kerb16" parent="Floors" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, -51)
+size = Vector3(0.25, 0.14, 42)
+line_color = Color(0.483137, 0.104314, 0.7, 1)
+collide = false
+line_thickness = 0.008
+
+[node name="Walk_club_s" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 0.012, -29)
+mesh = SubResource("S73")
+cast_shadow = 0
+metadata/surface = "concrete"
+
+[node name="Kerb17" parent="Floors" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 0, -28)
+size = Vector3(42, 0.14, 0.25)
+line_color = Color(0.483137, 0.104314, 0.7, 1)
+collide = false
+line_thickness = 0.008
+
+[node name="Walk_docks_n" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, 29)
+mesh = SubResource("S75")
+cast_shadow = 0
+metadata/surface = "concrete"
+
+[node name="Kerb18" parent="Floors" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 28)
+size = Vector3(144, 0.14, 0.25)
+line_color = Color(0.0823529, 0.249804, 0.7, 1)
+collide = false
+line_thickness = 0.008
+
 [node name="LampPost" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -66, 0, -22.4)
 prop = "lamp_post"
 line_color = Color(0.6, 0.2, 1, 1)
 glow_color = Color(1, 0.435294, 0.709804, 1)
+
+[node name="LampLight" type="OmniLight3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -66, 4.2, -22.4)
+light_color = Color(1, 0.435294, 0.709804, 1)
+light_energy = 1.5
+omni_range = 12.0
+omni_attenuation = 1.2
+shadow_enabled = false
 
 [node name="StreetBin" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63.8, 0, -22.4)
@@ -4369,6 +4947,14 @@ prop = "lamp_post"
 line_color = Color(0.6, 0.2, 1, 1)
 glow_color = Color(1, 0.435294, 0.709804, 1)
 
+[node name="LampLight2" type="OmniLight3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 4.2, -22.4)
+light_color = Color(1, 0.435294, 0.709804, 1)
+light_energy = 1.5
+omni_range = 12.0
+omni_attenuation = 1.2
+shadow_enabled = false
+
 [node name="BikeRack" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.8, 0, -22.4)
 prop = "bike_rack"
@@ -4390,6 +4976,14 @@ transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 4, 0, 
 prop = "lamp_post"
 line_color = Color(0.239216, 0.482353, 1, 1)
 glow_color = Color(0.784314, 0.721569, 1, 1)
+
+[node name="LampLight3" type="OmniLight3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 4.2, -28.6)
+light_color = Color(0.784314, 0.721569, 1, 1)
+light_energy = 1.5
+omni_range = 12.0
+omni_attenuation = 1.2
+shadow_enabled = false
 
 [node name="StreetBin2" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 6.2, 0, -28.6)
@@ -4413,6 +5007,14 @@ prop = "lamp_post"
 line_color = Color(1, 0.180392, 0.603922, 1)
 glow_color = Color(0.301961, 1, 0.415686, 1)
 
+[node name="LampLight4" type="OmniLight3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 4.2, -28.6)
+light_color = Color(0.301961, 1, 0.415686, 1)
+light_energy = 1.5
+omni_range = 12.0
+omni_attenuation = 1.2
+shadow_enabled = false
+
 [node name="StreetBin3" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 34.2, 0, -28.6)
 prop = "street_bin"
@@ -4434,6 +5036,14 @@ transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 60, 0,
 prop = "lamp_post"
 line_color = Color(1, 0.180392, 0.603922, 1)
 glow_color = Color(0.301961, 1, 0.415686, 1)
+
+[node name="LampLight5" type="OmniLight3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 4.2, -28.6)
+light_color = Color(0.301961, 1, 0.415686, 1)
+light_energy = 1.5
+omni_range = 12.0
+omni_attenuation = 1.2
+shadow_enabled = false
 
 [node name="BikeRack3" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 62.2, 0, -28.6)
@@ -4457,6 +5067,14 @@ prop = "lamp_post"
 line_color = Color(0.6, 0.2, 1, 1)
 glow_color = Color(1, 0.435294, 0.709804, 1)
 
+[node name="LampLight6" type="OmniLight3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52, 4.2, 22.4)
+light_color = Color(1, 0.435294, 0.709804, 1)
+light_energy = 1.5
+omni_range = 12.0
+omni_attenuation = 1.2
+shadow_enabled = false
+
 [node name="StreetBin4" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -49.8, 0, 22.4)
 prop = "street_bin"
@@ -4478,6 +5096,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 28.6)
 prop = "lamp_post"
 line_color = Color(1, 0.541176, 0.117647, 1)
 glow_color = Color(1, 0.541176, 0.117647, 1)
+
+[node name="LampLight7" type="OmniLight3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 4.2, 28.6)
+light_color = Color(1, 0.541176, 0.117647, 1)
+light_energy = 1.5
+omni_range = 12.0
+omni_attenuation = 1.2
+shadow_enabled = false
 
 [node name="StreetBin5" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8, 0, 28.6)
@@ -4501,6 +5127,14 @@ prop = "lamp_post"
 line_color = Color(1, 0.541176, 0.117647, 1)
 glow_color = Color(1, 0.541176, 0.117647, 1)
 
+[node name="LampLight8" type="OmniLight3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 4.2, 28.6)
+light_color = Color(1, 0.541176, 0.117647, 1)
+light_energy = 1.5
+omni_range = 12.0
+omni_attenuation = 1.2
+shadow_enabled = false
+
 [node name="BikeRack5" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.2, 0, 28.6)
 prop = "bike_rack"
@@ -4522,6 +5156,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 0, 28.6)
 prop = "lamp_post"
 line_color = Color(1, 0.541176, 0.117647, 1)
 glow_color = Color(1, 0.541176, 0.117647, 1)
+
+[node name="LampLight9" type="OmniLight3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 4.2, 28.6)
+light_color = Color(1, 0.541176, 0.117647, 1)
+light_energy = 1.5
+omni_range = 12.0
+omni_attenuation = 1.2
+shadow_enabled = false
 
 [node name="StreetBin6" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.2, 0, 28.6)
@@ -4545,6 +5187,14 @@ prop = "lamp_post"
 line_color = Color(0.239216, 0.482353, 1, 1)
 glow_color = Color(0.784314, 0.721569, 1, 1)
 
+[node name="LampLight10" type="OmniLight3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.4, 4.2, -66)
+light_color = Color(0.784314, 0.721569, 1, 1)
+light_energy = 1.5
+omni_range = 12.0
+omni_attenuation = 1.2
+shadow_enabled = false
+
 [node name="StreetBin7" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -22.4, 0, -63.8)
 prop = "street_bin"
@@ -4566,6 +5216,14 @@ transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -22.4, 0
 prop = "lamp_post"
 line_color = Color(0.239216, 0.482353, 1, 1)
 glow_color = Color(0.784314, 0.721569, 1, 1)
+
+[node name="LampLight11" type="OmniLight3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.4, 4.2, -38)
+light_color = Color(0.784314, 0.721569, 1, 1)
+light_energy = 1.5
+omni_range = 12.0
+omni_attenuation = 1.2
+shadow_enabled = false
 
 [node name="BikeRack7" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -22.4, 0, -35.8)
@@ -4589,6 +5247,14 @@ prop = "lamp_post"
 line_color = Color(0.6, 0.2, 1, 1)
 glow_color = Color(1, 0.435294, 0.709804, 1)
 
+[node name="LampLight12" type="OmniLight3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.6, 4.2, 4)
+light_color = Color(1, 0.435294, 0.709804, 1)
+light_energy = 1.5
+omni_range = 12.0
+omni_attenuation = 1.2
+shadow_enabled = false
+
 [node name="StreetBin8" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -28.6, 0, 6.2)
 prop = "street_bin"
@@ -4610,6 +5276,14 @@ transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 28.6, 0,
 prop = "lamp_post"
 line_color = Color(1, 0.180392, 0.603922, 1)
 glow_color = Color(0.301961, 1, 0.415686, 1)
+
+[node name="LampLight13" type="OmniLight3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.6, 4.2, -66)
+light_color = Color(0.301961, 1, 0.415686, 1)
+light_energy = 1.5
+omni_range = 12.0
+omni_attenuation = 1.2
+shadow_enabled = false
 
 [node name="StreetBin9" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 28.6, 0, -63.8)
@@ -4633,6 +5307,14 @@ prop = "lamp_post"
 line_color = Color(1, 0.180392, 0.603922, 1)
 glow_color = Color(0.301961, 1, 0.415686, 1)
 
+[node name="LampLight14" type="OmniLight3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.6, 4.2, -38)
+light_color = Color(0.301961, 1, 0.415686, 1)
+light_energy = 1.5
+omni_range = 12.0
+omni_attenuation = 1.2
+shadow_enabled = false
+
 [node name="BikeRack9" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 28.6, 0, -35.8)
 prop = "bike_rack"
@@ -4654,6 +5336,14 @@ transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 22.4, 0,
 prop = "lamp_post"
 line_color = Color(1, 0.956863, 0.839216, 1)
 glow_color = Color(1, 0.956863, 0.839216, 1)
+
+[node name="LampLight15" type="OmniLight3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.4, 4.2, 4)
+light_color = Color(1, 0.956863, 0.839216, 1)
+light_energy = 1.5
+omni_range = 12.0
+omni_attenuation = 1.2
+shadow_enabled = false
 
 [node name="StreetBin10" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 22.4, 0, 6.2)
@@ -4683,7 +5373,7 @@ variant_weights = Dictionary[String, float]({"grunt": 1.0})
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51, 1.5, -3)
 
 [node name="Shape" type="CollisionShape3D" parent="Encounters/AlleyEncounter/Trigger"]
-shape = SubResource("S36")
+shape = SubResource("S76")
 
 [node name="Spawn1" type="Marker3D" parent="Encounters/AlleyEncounter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51, 0, -16)
@@ -4704,7 +5394,7 @@ variant_weights = Dictionary[String, float]({"grunt": 4.0, "armored": 1.0})
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.5, 1.5, 0)
 
 [node name="Shape" type="CollisionShape3D" parent="Encounters/MarketEncounter/Trigger"]
-shape = SubResource("S37")
+shape = SubResource("S77")
 
 [node name="Spawn1" type="Marker3D" parent="Encounters/MarketEncounter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63, 0, -5)
@@ -4730,7 +5420,7 @@ max_heavy_per_wave = 2
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 
 [node name="Shape" type="CollisionShape3D" parent="Encounters/PlazaEncounter/Trigger"]
-shape = SubResource("S38")
+shape = SubResource("S78")
 
 [node name="Spawn1" type="Marker3D" parent="Encounters/PlazaEncounter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.5, 0, -25.5)
@@ -4757,7 +5447,7 @@ variant_weights = Dictionary[String, float]({"grunt": 2.0, "armored": 1.0})
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -37.5)
 
 [node name="Shape" type="CollisionShape3D" parent="Encounters/HotelEncounter/Trigger"]
-shape = SubResource("S39")
+shape = SubResource("S79")
 
 [node name="Spawn1" type="Marker3D" parent="Encounters/HotelEncounter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 4.5, -50)
@@ -4781,7 +5471,7 @@ variant_weights = Dictionary[String, float]({"grunt": 2.0, "armored": 2.0, "heav
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 1.5, -51)
 
 [node name="Shape" type="CollisionShape3D" parent="Encounters/RailYardEncounter/Trigger"]
-shape = SubResource("S40")
+shape = SubResource("S80")
 
 [node name="Spawn1" type="Marker3D" parent="Encounters/RailYardEncounter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -66, 0, -48.5)
@@ -4805,7 +5495,7 @@ variant_weights = Dictionary[String, float]({"grunt": 2.0, "armored": 1.0})
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 1.5, -41)
 
 [node name="Shape" type="CollisionShape3D" parent="Encounters/NightclubEncounter/Trigger"]
-shape = SubResource("S41")
+shape = SubResource("S81")
 
 [node name="Spawn1" type="Marker3D" parent="Encounters/NightclubEncounter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 0, -55)
@@ -4829,7 +5519,7 @@ variant_weights = Dictionary[String, float]({"grunt": 2.0, "armored": 2.0, "heav
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 50)
 
 [node name="Shape" type="CollisionShape3D" parent="Encounters/DocksEncounter/Trigger"]
-shape = SubResource("S42")
+shape = SubResource("S82")
 
 [node name="Spawn1" type="Marker3D" parent="Encounters/DocksEncounter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45, 0, 52)
@@ -4852,7 +5542,7 @@ color = Color(1, 0.14902, 0.85098, 1)
 ambience = "amb_city"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/TheAlleyZone"]
-shape = SubResource("S43")
+shape = SubResource("S83")
 
 [node name="PlazaZone" parent="Zones" instance=ExtResource("9_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
@@ -4861,7 +5551,7 @@ color = Color(1, 0.827451, 0.419608, 1)
 ambience = "amb_city"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/PlazaZone"]
-shape = SubResource("S44")
+shape = SubResource("S84")
 
 [node name="NightMarketZone" parent="Zones" instance=ExtResource("9_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 4, 0)
@@ -4870,7 +5560,7 @@ color = Color(1, 0.309804, 0.639216, 1)
 ambience = "amb_market"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/NightMarketZone"]
-shape = SubResource("S45")
+shape = SubResource("S85")
 
 [node name="ZenithHotelZone" parent="Zones" instance=ExtResource("9_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -51)
@@ -4879,7 +5569,7 @@ color = Color(0.909804, 0.894118, 1, 1)
 ambience = "amb_hotel"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/ZenithHotelZone"]
-shape = SubResource("S46")
+shape = SubResource("S86")
 
 [node name="RailYardZone" parent="Zones" instance=ExtResource("9_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51, 4, -51)
@@ -4888,7 +5578,7 @@ color = Color(0.223529, 1, 0.478431, 1)
 ambience = "amb_railyard"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/RailYardZone"]
-shape = SubResource("S47")
+shape = SubResource("S87")
 
 [node name="PRISMZone" parent="Zones" instance=ExtResource("9_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 4, -51)
@@ -4897,7 +5587,7 @@ color = Color(1, 0.180392, 0.603922, 1)
 ambience = "amb_club_ext"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/PRISMZone"]
-shape = SubResource("S48")
+shape = SubResource("S88")
 
 [node name="DocksZone" parent="Zones" instance=ExtResource("9_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 44)
@@ -4906,7 +5596,7 @@ color = Color(0.498039, 0.913725, 1, 1)
 ambience = "amb_docks"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/DocksZone"]
-shape = SubResource("S49")
+shape = SubResource("S89")
 
 [node name="PRISMInteriorZone" parent="Zones" instance=ExtResource("9_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 5, -52)
@@ -4916,7 +5606,7 @@ show_banner = false
 ambience = "none"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/PRISMInteriorZone"]
-shape = SubResource("S50")
+shape = SubResource("S90")
 
 [node name="NavRegion" parent="." instance=ExtResource("4_r")]
 
