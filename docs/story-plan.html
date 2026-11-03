@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rhett Turn Her Story Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Single-theme by choice: the game's black neon world. */
+  /* Layout: story spine first, then a numbered route of areas (each a card), then systems, then open questions. */
+  --bg: #07060b; --panel: #100e18; --line: #2a2540; --text: #ece9f7; --muted: #9a94b5; --accent: #ff4fd8;
+  --display: "Oxanium", "Segoe UI", system-ui, sans-serif; --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); line-height: 1.55; }
+main { max-width: 900px; margin: 0 auto; padding: 22px 16px 60px; display: grid; gap: 22px; }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; letter-spacing: 0.02em; }
+h1 { font-size: clamp(1.6rem, 5vw, 2.4rem); }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); font-family: var(--body); font-weight: 600; }
+p { margin: 0; max-width: 65ch; }
+.lede { color: var(--muted); }
+.status { display: inline-block; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--bg); background: var(--accent); padding: 2px 8px; border-radius: 3px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 10px; }
+ul, ol { margin: 0; padding-left: 20px; display: grid; gap: 5px; }
+li { max-width: 65ch; }
+.route { display: grid; gap: 12px; }
+.stop { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 8px; padding: 14px 16px; display: grid; gap: 8px; }
+.stop .head { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
+.num { font-family: var(--display); color: var(--c); font-size: 1.1rem; }
+.chip { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; border: 1px solid var(--c); color: var(--c); padding: 1px 7px; border-radius: 3px; }
+.grid2 { display: grid; gap: 4px 14px; grid-template-columns: max-content 1fr; font-size: 0.95rem; }
+.grid2 dt { color: var(--muted); }
+.grid2 dd { margin: 0; }
+.qs li strong { color: var(--accent); font-weight: 600; }
+footer { color: var(--muted); font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<main>
+  <header style="display:grid;gap:10px">
+    <span class="status">Draft · for approval</span>
+    <h1>Rhett Turn Her: story, bosses and the route</h1>
+    <p class="lede">Built from what you said while driving. The villain is Garett Silva, the daughter is Rena, the area order is yours, and the ending is: get her back, burn the syndicate down, leave. Proposals are marked as such. Nothing here is built yet.</p>
+  </header>
+
+  <section class="panel">
+    <h2>The spine</h2>
+    <ol>
+      <li><strong>The Last Job (prologue, built).</strong> Rhett at full power tears through a government tower. Guards panic on the radio and some run. The man behind the desk recognises him. <em>Proposal:</em> the hit was ordered by Garett Silva, which Rhett learns later.</li>
+      <li><strong>Six months later (built).</strong> The park with Rena, the drive home, the chase, the crash.</li>
+      <li><strong>The crash damages his cyberware.</strong> He wakes with Surge limited to about 2 seconds and his other implants offline. That's why the legend starts the game weak, and why every upgrade feels like getting himself back.</li>
+      <li><strong>Garett's message.</strong> <em>Proposal:</em> on the wake scene or in the Alley, a call or a hologram. Garett, the old boss's son, who had his own father killed, tells Rhett he's coming back to work, permanently, and Rena is the guarantee.</li>
+      <li><strong>The hunt.</strong> Seven areas, each run by one of Garett's lieutenants. Each lieutenant uses a stolen copy of one of Rhett's own abilities. Beat them, take the module, and the ability is yours.</li>
+      <li><strong>The Docks.</strong> Garett with every ability, against Rhett with all of his back. Rena freed. They leave by boat as the Silva family burns.</li>
+    </ol>
+  </section>
+
+  <section style="display:grid;gap:12px">
+    <h2>The route (your order)</h2>
+    <div class="route">
+      <article class="stop" style="--c:#ff26d9">
+        <div class="head"><span class="num">1 · The Alley</span><span class="chip">Tutorial</span></div>
+        <dl class="grid2"><dt>Boss</dt><dd>None. Rough street fights while Surge is broken.</dd><dt>You learn</dt><dd>Short Surge bursts, the pistol, the blade, cover.</dd><dt>Lead</dt><dd>A Silva runner points you to the Rail Yard.</dd></dl>
+      </article>
+      <article class="stop" style="--c:#39ff7a">
+        <div class="head"><span class="num">2 · Rail Yard</span><span class="chip">Unlock: full Surge</span></div>
+        <dl class="grid2"><dt>Boss</dt><dd><strong>The Blur.</strong> He has full Surge: he moves in fast bursts you can barely track, so you have to read his tells.</dd><dt>Arena</dt><dd>Container maze, the elevated track, the train passing mid-fight.</dd><dt>Reward</dt><dd>Surge restored from about 2 s to the full ~4 s meter.</dd></dl>
+      </article>
+      <article class="stop" style="--c:#ff4fa3">
+        <div class="head"><span class="num">3 · Night Market</span><span class="chip">Unlock: dash</span></div>
+        <dl class="grid2"><dt>Boss</dt><dd><strong>The Dancer.</strong> He dashes constantly between the stalls and is very hard to hit.</dd><dt>Arena</dt><dd>Stall rows, lanterns, crowds scattering.</dd><dt>Reward</dt><dd>Dash (keeps full speed in Surge).</dd></dl>
+      </article>
+      <article class="stop" style="--c:#b026ff">
+        <div class="head"><span class="num">4 · PRISM</span><span class="chip">Unlock: double jump</span></div>
+        <dl class="grid2"><dt>Boss</dt><dd><strong>The Acrobat.</strong> Double-jumps over the dance floor and up to the VIP balcony, vanishing in the strobes.</dd><dt>Arena</dt><dd>Two floors, lasers, strobe blackouts on the beat.</dd><dt>Reward</dt><dd>Double jump.</dd></dl>
+      </article>
+      <article class="stop" style="--c:#ffd36b">
+        <div class="head"><span class="num">5 · Plaza</span><span class="chip">Unlock: grenades</span></div>
+        <dl class="grid2"><dt>Boss</dt><dd><strong>The Demolitionist.</strong> Grenades, mines and explosive barricades in the open square.</dd><dt>Arena</dt><dd>The sign tower, fountain ring, wide sightlines.</dd><dt>Reward</dt><dd>Grenades (the colour-cycling neon blasts).</dd></dl>
+      </article>
+      <article class="stop" style="--c:#8c4dff">
+        <div class="head"><span class="num">6 · Zenith Hotel</span><span class="chip">Unlock: teleport</span></div>
+        <dl class="grid2"><dt>Boss</dt><dd><strong>The Ghost.</strong> Teleports between the lobby, the balconies and the tower floors.</dd><dt>Arena</dt><dd>A vertical climb through the hotel to the roof.</dd><dt>Reward</dt><dd>Teleport-dash, the last ability.</dd></dl>
+      </article>
+      <article class="stop" style="--c:#1e5bff">
+        <div class="head"><span class="num">7 · Docks</span><span class="chip">Finale</span></div>
+        <dl class="grid2"><dt>Boss</dt><dd><strong>Garett Silva.</strong> Every ability at once, in phases across the quay, the crane and a burning ship.</dd><dt>Ending</dt><dd>Rena freed. Rhett and Rena leave by boat; the syndicate is finished.</dd></dl>
+      </article>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Turning the grid into a route</h2>
+    <ul>
+      <li><strong>Each area becomes its own level</strong>, a full mission space like the government tower: the hotel as a multi-floor building, the club as a full venue, and so on. Each loads as its own scene, which keeps performance high and lets each look unique.</li>
+      <li><strong>Streets connect them</strong>: short connector levels with a few fights, collectibles and story moments between areas, through a fixed path in your order.</li>
+      <li><strong>The existing district becomes the source</strong>: its areas get reused and expanded into those levels, not thrown away.</li>
+      <li><strong>Weapons:</strong> the prologue has everything. After the crash you're down to the pistol and blade. The rifle and shotgun are found or taken from enemies along the route; grenades come from the Plaza boss.</li>
+    </ul>
+  </section>
+
+  <section class="panel">
+    <h2>Systems this needs</h2>
+    <ul>
+      <li><strong>Progression:</strong> a saved list of unlocked abilities, a Surge capacity upgrade, and an end-of-boss "module acquired" moment.</li>
+      <li><strong>Abilities:</strong> double jump, teleport-dash, ability gating on the player (dash and grenades exist already).</li>
+      <li><strong>Boss framework:</strong> health bar, phases, scripted ability use with tells, an intro moment, a dedicated boss music track per boss.</li>
+      <li><strong>Scene flow:</strong> an area → street → area chain with save points between levels.</li>
+      <li><strong>The villain on screen:</strong> Garett's look (the suited character with a sculpted face from the visual sprint fits) and his call or hologram scene.</li>
+    </ul>
+  </section>
+
+  <section class="panel">
+    <h2>Decide before building</h2>
+    <ol class="qs">
+      <li><strong>The hit:</strong> was the prologue target ordered by Garett, so Rhett unknowingly helped him to power?</li>
+      <li><strong>The lieutenants:</strong> killed when beaten, or do some survive and return for the Docks?</li>
+      <li><strong>Garett's first contact:</strong> a phone call at the crash site, a hologram in the Alley, or does he stay unseen until the Plaza?</li>
+      <li><strong>Collectibles:</strong> anything to find on the route, e.g. Rena's drawings or Silva intel, or keep it lean?</li>
+      <li><strong>The first build step:</strong> I'd start with progression + ability gating, then turn the Rail Yard into the first full level with the Blur boss as the template for the rest.</li>
+    </ol>
+  </section>
+
+  <footer>Source: <code>docs/story-plan.html</code> in the project. Decisions so far: DECISIONS.md #24–25.</footer>
+</main>
+</body>
+</html>
