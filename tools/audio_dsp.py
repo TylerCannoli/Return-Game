@@ -325,4 +325,8 @@ def write_wav(path: str | Path, x: np.ndarray, peak_db: float | None = -1.0) -> 
 def write_ogg(path: str | Path, x: np.ndarray, peak_db: float | None = -1.0) -> None:
     y = normalize(x, peak_db) if peak_db is not None else np.clip(x, -1, 1)
     Path(path).parent.mkdir(parents=True, exist_ok=True)
-    sf.write(str(path), y.astype(np.float32), SR, format="OGG", subtype="VORBIS")
+    # Written in 1 s chunks: libsndfile's Vorbis encoder segfaults on a single multi-minute write.
+    y = y.astype(np.float32)
+    with sf.SoundFile(str(path), "w", SR, 1 if y.ndim == 1 else y.shape[1], format="OGG", subtype="VORBIS") as f:
+        for i in range(0, len(y), SR):
+            f.write(y[i:i + SR])
