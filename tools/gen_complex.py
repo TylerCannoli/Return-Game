@@ -1000,7 +1000,7 @@ room(GP, -52, -16, -124, -100, 6.0, STEEL, door=("s", -36, -32), glass="nwe", gl
      accent=GOLD, spacing=4.5)
 DZ = -117.0
 prop(GP, "exec_desk", (SX, TOP, DZ), rot=(0, 180, 0), color=WHITE, glow=GOLD)
-prop(GP, "exec_chair", (SX, TOP, DZ - 1.45), rot=(0, 180, 0), color=STEEL)
+prop(GP, "exec_chair", (SX, TOP, DZ - 1.45), rot=(0, 180, 0), color=STEEL, collide=False)  # he sits in it: shots must reach him
 for x in (SX - 4.5, SX + 4.5):
     box(GP, "FlagPole", (x, TOP, DZ - 3.0), (0.1, 3.2, 0.1), GOLD)
     box(GP, "Flag", (x + 0.45, TOP + 2.1, DZ - 3.0), (0.8, 1.0, 0.03), WHITE if x < SX else ICE, panel=0.6,
