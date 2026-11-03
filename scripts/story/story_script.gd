@@ -85,6 +85,20 @@ func go_to(scene_path: String, fade_seconds: float = 1.0) -> void:
 	get_tree().change_scene_to_file(scene_path)
 
 
+## Plays a music slot (assets/audio/music/<slot>.ogg; missing = silence), crossfading.
+func music(slot: String, fade: float = 2.0) -> void:
+	Music.play(slot, fade)
+
+
+func stop_music(fade: float = 1.5) -> void:
+	Music.stop(fade)
+
+
+## Sets the scene's ambience bed ("" = silence).
+func ambience(bed: String, fade: float = 2.0) -> void:
+	Ambience.set_default(bed, fade)
+
+
 func player_node() -> Node3D:
 	return get_tree().get_first_node_in_group("player") as Node3D
 

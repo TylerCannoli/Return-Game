@@ -123,7 +123,8 @@ def init(seed=2026):
 
 
 def box(parent, name, pos, size, color, rot=(0, 0, 0), panel=0.0, glow=False, collide=True,
-        thickness=None, dynamic=False):
+        thickness=None, dynamic=False, surface=None):
+    """surface: footstep surface metadata on the box's StaticBody (metal, tile, grass, wood; spec 18)."""
     props = {"transform": xf(pos, rot), "size": f"Vector3({fmt(size)})", "line_color": f"Color({fmt(color)}, 1)"}
     if panel:
         props["panel_lines"] = panel
@@ -133,6 +134,8 @@ def box(parent, name, pos, size, color, rot=(0, 0, 0), panel=0.0, glow=False, co
         props["collide"] = "false"
     if thickness:
         props["line_thickness"] = thickness
+    if surface:
+        props["metadata/surface"] = f'"{surface}"'
     COUNT["boxes"] += 1
     return S.node(name, parent=parent, instance=BOX, props=props, groups=["dynamic"] if dynamic else None)
 
@@ -339,7 +342,9 @@ def shell(parent, x0, x1, z0, z1, height, color, door=None, glass_side=None, thi
         box(parent, "Ceiling", ((x0 + x1) / 2, height, (z0 + z1) / 2), (x1 - x0, 0.4, z1 - z0), color, panel=0.5)
 
 
-def floor_plane(name, x0, x1, z0, z1, col_a, col_b, y=0.004, energy=0.7, cell=2.0):
+def floor_plane(name, x0, x1, z0, z1, col_a, col_b, y=0.004, energy=0.7, cell=2.0, surface=None):
+    """Visual floor. surface: footstep surface for this rect (group floor_surface; spec 18).
+    Floor rects win over the ground collider's own surface when the feet are at their height."""
     mat = S.sub_res("ShaderMaterial", {
         "shader": f'ExtResource("{FLOOR_SHADER}")',
         "shader_parameter/line_color_a": f"Color({fmt(col_a)}, 1)",
@@ -350,14 +355,55 @@ def floor_plane(name, x0, x1, z0, z1, col_a, col_b, y=0.004, energy=0.7, cell=2.
         "shader_parameter/cell_size": cell,
     })
     mesh = S.sub_res("PlaneMesh", {"material": f'SubResource("{mat}")', "size": f"Vector2({x1 - x0:g}, {z1 - z0:g})"})
-    S.node(name, "MeshInstance3D", parent="Floors",
-           props={"transform": xf(((x0 + x1) / 2, y, (z0 + z1) / 2)), "mesh": f'SubResource("{mesh}")', "cast_shadow": 0})
+    props = {"transform": xf(((x0 + x1) / 2, y, (z0 + z1) / 2)), "mesh": f'SubResource("{mesh}")', "cast_shadow": 0}
+    if surface:
+        props["metadata/surface"] = f'"{surface}"'
+    S.node(name, "MeshInstance3D", parent="Floors", props=props, groups=["floor_surface"] if surface else None)
 
 
-def collider(name, parent, pos, size, rot=(0, 0, 0)):
-    """Invisible box collider centred on pos (ramps, barriers, ground)."""
+def surface_area(name, x0, x1, z0, z1, surface, y=0.0, parent="Floors"):
+    """An invisible footstep-surface rect (no floor plane): e.g. a tiled lobby inside a block."""
+    S.node(name, "Node3D", parent=parent, groups=["floor_surface"], props={
+        "transform": xf(((x0 + x1) / 2, y, (z0 + z1) / 2)),
+        "metadata/surface": f'"{surface}"', "metadata/surface_size": f"Vector2({x1 - x0:g}, {z1 - z0:g})"})
+
+
+def meta_last(key, value):
+    """Adds `metadata/<key> = value` (a Godot literal) to the node written last (e.g. a prop)."""
+    S.nodes[-1] += f"\nmetadata/{key} = {value}"
+
+
+def surface_last(surface):
+    """Footstep surface on the node written last (props are StaticBodies)."""
+    meta_last("surface", f'"{surface}"')
+
+
+_LOOP = {}
+
+
+def loop_emitter(parent, name, pos, sound, volume_db=-12.0, unit_size=2.0, max_distance=0.0, motion=False,
+                 full_speed=10.0):
+    """A positional looping sound (LoopEmitter: buzz_neon, water_lap, train_rumble; spec 18)."""
+    if S not in _LOOP:
+        _LOOP.clear()
+        _LOOP[S] = S.ext_res("Script", "res://scripts/audio/loop_emitter.gd")
+    props = {"transform": xf(pos), "script": f'ExtResource("{_LOOP[S]}")', "sound": f'"{sound}"',
+             "volume_db": volume_db, "unit_size": unit_size}
+    if max_distance:
+        props["max_distance"] = max_distance
+    if motion:
+        props["motion_gain"] = "true"
+        props["full_speed"] = full_speed
+    return S.node(name, "Node3D", parent=parent, props=props)
+
+
+def collider(name, parent, pos, size, rot=(0, 0, 0), surface=None):
+    """Invisible box collider centred on pos (ramps, barriers, ground). surface: footstep metadata."""
     shape = S.sub_res("BoxShape3D", {"size": f"Vector3({fmt(size)})"})
-    n = S.node(name, "StaticBody3D", parent=parent, props={"transform": xf(pos, rot)})
+    props = {"transform": xf(pos, rot)}
+    if surface:
+        props["metadata/surface"] = f'"{surface}"'
+    n = S.node(name, "StaticBody3D", parent=parent, props=props)
     S.node("Shape", "CollisionShape3D", parent=path_of(parent, n), props={"shape": f'SubResource("{shape}")'})
 
 
@@ -387,9 +433,15 @@ def encounter(area, waves, color, trigger_pos, trigger_size, spawns, health=0.0,
         S.node(f"Spawn{i + 1}", "Marker3D", parent=path, props={"transform": xf(sp)})
 
 
-def zone(label, color, x0, x1, z0, z1):
-    n = S.node(label.replace(" ", "").replace('"', "") + "Zone", parent="Zones", instance=ZONE, props={
-        "transform": xf(((x0 + x1) / 2, 4, (z0 + z1) / 2)),
-        "area_name": f'"{label}"', "color": f"Color({fmt(color)}, 1)"})
-    shape = S.sub_res("BoxShape3D", {"size": f"Vector3({x1 - x0:g}, 8, {z1 - z0:g})"})
+def zone(label, color, x0, x1, z0, z1, ambience=None, banner=True, y0=0.0, height=8.0):
+    """AreaZone: a HUD banner on entry and/or an ambience bed while inside (spec 18).
+    banner=False makes a silent ambience-only zone; ambience "none" = no bed."""
+    props = {"transform": xf(((x0 + x1) / 2, y0 + height / 2, (z0 + z1) / 2)),
+             "area_name": f'"{label}"', "color": f"Color({fmt(color)}, 1)"}
+    if not banner:
+        props["show_banner"] = "false"
+    if ambience:
+        props["ambience"] = f'"{ambience}"'
+    n = S.node(label.replace(" ", "").replace('"', "") + "Zone", parent="Zones", instance=ZONE, props=props)
+    shape = S.sub_res("BoxShape3D", {"size": f"Vector3({x1 - x0:g}, {height:g}, {z1 - z0:g})"})
     S.node("Shape", "CollisionShape3D", parent=f"Zones/{n}", props={"shape": f'SubResource("{shape}")'})

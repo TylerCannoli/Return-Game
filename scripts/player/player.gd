@@ -73,6 +73,8 @@ var _dash_left: float = 0.0
 var _dash_cd: float = 0.0
 var _dash_dir: Vector3 = Vector3.ZERO
 var _air_dash_used: bool = false
+var _stride: Footsteps.Stride = Footsteps.Stride.new()
+var _was_on_floor: bool = true
 
 @onready var _head: Node3D = %Head
 @onready var _camera: Camera3D = %Camera
@@ -141,7 +143,7 @@ func _physics_process(delta: float) -> void:
 		_dash_cd = dash_cooldown
 		if not on_floor:
 			_air_dash_used = true
-		Sfx.play("surge_out", -6.0, 0.08)
+		Sfx.play("dash", -6.0, 0.08)
 	if _dash_left > 0.0:
 		_dash_left -= pdt
 		var v: Vector3 = _dash_dir * (dash_distance / dash_time)
@@ -151,6 +153,7 @@ func _physics_process(delta: float) -> void:
 		velocity = _velocity_p * time_factor
 		move_and_slide()
 		_velocity_p = velocity / time_factor
+		_was_on_floor = is_on_floor()
 		_update_fov(delta / maxf(Engine.time_scale, 0.001))
 		return
 
@@ -178,15 +181,18 @@ func _physics_process(delta: float) -> void:
 		_jump_buffer_timer = maxf(_jump_buffer_timer - pdt, 0.0)
 	if _jump_buffer_timer > 0.0 and _coyote_timer > 0.0 and not _is_crouching:
 		_velocity_p.y = jump_velocity
+		Sfx.play("jump", -10.0, 0.06)
 		_jump_buffer_timer = 0.0
 		_coyote_timer = 0.0
 	if Input.is_action_just_released("jump") and _velocity_p.y > 0.0:
 		_velocity_p.y *= jump_cut_factor
 
 	# Convert player-time velocity to engine velocity for the scaled step, then back.
+	var fall_speed: float = -_velocity_p.y  # player-time m/s, before the floor stops it
 	velocity = _velocity_p * time_factor
 	move_and_slide()
 	_velocity_p = velocity / time_factor
+	_update_footsteps(delta, fall_speed)
 
 	var real_delta: float = delta / maxf(Engine.time_scale, 0.001)
 	_update_fov(real_delta)
@@ -255,14 +261,39 @@ func _current_speed() -> float:
 
 func _update_crouch(delta: float) -> void:
 	var wants_crouch: bool = Input.is_action_pressed("crouch")
+	var was_crouching: bool = _is_crouching
 	if wants_crouch:
 		_is_crouching = true
 	elif _is_crouching and _can_stand():
 		_is_crouching = false
+	if _is_crouching != was_crouching:
+		Sfx.play("cloth", -14.0 if _is_crouching else -16.0, 0.08)
 	var target_height: float = crouch_height if _is_crouching else stand_height
 	if not is_equal_approx(_height, target_height):
 		_height = move_toward(_height, target_height, crouch_transition_speed * delta)
 		_apply_height()
+
+
+## Landing thud and distance-based footsteps (docs/specs/18-sound-design.md).
+## [param delta] is the engine step; velocity × delta is the real distance moved.
+func _update_footsteps(delta: float, fall_speed: float) -> void:
+	var on_floor_now: bool = is_on_floor()
+	if on_floor_now and not _was_on_floor:
+		var db: float = Footsteps.land_volume_db(fall_speed)
+		if db > -INF:
+			Sfx.play("land", db, 0.06)
+		_stride.reset(Footsteps.stride_length(_is_sprinting, _is_crouching) * 0.5)
+	elif on_floor_now:
+		var travelled: float = Vector2(velocity.x, velocity.z).length() * delta
+		if _stride.advance(travelled, Footsteps.stride_length(_is_sprinting, _is_crouching)):
+			Sfx.play(Footsteps.step_sound(floor_surface()),
+					Footsteps.step_volume_db(_is_sprinting, _is_crouching), 0.06)
+	_was_on_floor = on_floor_now
+
+
+## Surface under the feet right now (concrete by default).
+func floor_surface() -> String:
+	return Footsteps.resolve(Footsteps.floor_collider(self), global_position, Footsteps.rects_for(get_tree()))
 
 
 func _can_stand() -> bool:

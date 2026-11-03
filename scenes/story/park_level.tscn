@@ -9,11 +9,13 @@
 [ext_resource type="Script" path="res://scripts/world/color_cycler.gd" id="7_r"]
 [ext_resource type="PackedScene" path="res://scenes/world/wave_spawner.tscn" id="8_r"]
 [ext_resource type="PackedScene" path="res://scenes/world/area_zone.tscn" id="9_r"]
-[ext_resource type="PackedScene" path="res://scenes/props/swing.tscn" id="10_r"]
-[ext_resource type="PackedScene" path="res://scenes/props/car.tscn" id="11_r"]
-[ext_resource type="PackedScene" path="res://scenes/story/npc.tscn" id="12_r"]
-[ext_resource type="PackedScene" path="res://scenes/props/neon_prop.tscn" id="13_r"]
-[ext_resource type="PackedScene" path="res://scenes/props/tree.tscn" id="14_r"]
+[ext_resource type="Script" path="res://scripts/world/kit_building.gd" id="10_r"]
+[ext_resource type="PackedScene" path="res://scenes/props/swing.tscn" id="11_r"]
+[ext_resource type="PackedScene" path="res://scenes/props/car.tscn" id="12_r"]
+[ext_resource type="PackedScene" path="res://scenes/story/npc.tscn" id="13_r"]
+[ext_resource type="PackedScene" path="res://scenes/props/neon_prop.tscn" id="14_r"]
+[ext_resource type="Script" path="res://scripts/audio/loop_emitter.gd" id="15_r"]
+[ext_resource type="PackedScene" path="res://scenes/props/tree.tscn" id="16_r"]
 
 [sub_resource type="BoxShape3D" id="S1"]
 size = Vector3(240, 1, 240)
@@ -126,6 +128,7 @@ size = Vector2(16, 10)
 
 [node name="Ground" type="StaticBody3D" parent="Ground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+metadata/surface = "grass"
 
 [node name="Shape" type="CollisionShape3D" parent="Ground/Ground"]
 shape = SubResource("S1")
@@ -135,50 +138,58 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("S3")
 cast_shadow = 0
 
-[node name="PathN" type="MeshInstance3D" parent="Floors"]
+[node name="PathN" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, -22)
 mesh = SubResource("S5")
 cast_shadow = 0
+metadata/surface = "concrete"
 
-[node name="PathS" type="MeshInstance3D" parent="Floors"]
+[node name="PathS" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 22)
 mesh = SubResource("S7")
 cast_shadow = 0
+metadata/surface = "concrete"
 
-[node name="PathW" type="MeshInstance3D" parent="Floors"]
+[node name="PathW" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0.006, 0)
 mesh = SubResource("S9")
 cast_shadow = 0
+metadata/surface = "concrete"
 
-[node name="PathE" type="MeshInstance3D" parent="Floors"]
+[node name="PathE" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0.006, 0)
 mesh = SubResource("S11")
 cast_shadow = 0
+metadata/surface = "concrete"
 
-[node name="PathLot" type="MeshInstance3D" parent="Floors"]
+[node name="PathLot" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 28.5)
 mesh = SubResource("S13")
 cast_shadow = 0
+metadata/surface = "concrete"
 
-[node name="CarPark" type="MeshInstance3D" parent="Floors"]
+[node name="CarPark" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 40.5)
 mesh = SubResource("S15")
 cast_shadow = 0
+metadata/surface = "concrete"
 
 [node name="Props" type="Node3D" parent="."]
 
-[node name="Swing" parent="Props" instance=ExtResource("10_r")]
+[node name="Swing" parent="Props" instance=ExtResource("11_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -10)
 
-[node name="Slide" parent="Props" instance=ExtResource("13_r")]
+[node name="Slide" parent="Props" instance=ExtResource("14_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -5, 0, -13.5)
 prop = "slide"
 line_color = Color(1, 0.623529, 0.419608, 1)
+metadata/surface = "metal"
 
-[node name="Sandbox" parent="Props" instance=ExtResource("13_r")]
+[node name="Sandbox" parent="Props" instance=ExtResource("14_r")]
 transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -18, 0, -3)
 prop = "sandbox"
 line_color = Color(1, 0.623529, 0.419608, 1)
+metadata/surface = "wood"
 
 [node name="Pond" type="MeshInstance3D" parent="Floors"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -0.12, -8)
@@ -189,21 +200,33 @@ cast_shadow = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -13.1)
 size = Vector3(16.4, 0.5, 0.3)
 line_color = Color(0.498039, 0.784314, 1, 1)
+metadata/surface = "concrete"
 
 [node name="PondEdge2" parent="Props" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -2.9)
 size = Vector3(16.4, 0.5, 0.3)
 line_color = Color(0.498039, 0.784314, 1, 1)
+metadata/surface = "concrete"
 
 [node name="PondEdge3" parent="Props" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 0, -8)
 size = Vector3(0.3, 0.5, 10)
 line_color = Color(0.498039, 0.784314, 1, 1)
+metadata/surface = "concrete"
 
 [node name="PondEdge4" parent="Props" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.1, 0, -8)
 size = Vector3(0.3, 0.5, 10)
 line_color = Color(0.498039, 0.784314, 1, 1)
+metadata/surface = "concrete"
+
+[node name="PondLap" type="Node3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -8)
+script = ExtResource("15_r")
+sound = "water_lap"
+volume_db = -14.0
+unit_size = 3.0
+max_distance = 25.0
 
 [node name="DuckA" parent="Props" instance=ExtResource("1_r")]
 transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 10, -0.05, -9)
@@ -217,223 +240,223 @@ size = Vector3(0.35, 0.25, 0.5)
 line_color = Color(1, 0.956863, 0.839216, 1)
 collide = false
 
-[node name="IcecreamCart" parent="Props" instance=ExtResource("13_r")]
+[node name="IcecreamCart" parent="Props" instance=ExtResource("14_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 4, 0, -18)
 prop = "icecream_cart"
 line_color = Color(1, 0.956863, 0.839216, 1)
 glow_color = Color(1, 0.560784, 0.721569, 1)
 
-[node name="ParkBin" parent="Props" instance=ExtResource("13_r")]
+[node name="ParkBin" parent="Props" instance=ExtResource("14_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0, -17.6)
 prop = "park_bin"
 line_color = Color(1, 0.784314, 0.380392, 1)
 
-[node name="Vendor" parent="Props" instance=ExtResource("12_r")]
+[node name="Vendor" parent="Props" instance=ExtResource("13_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -19)
 color = Color(0.788235, 0.721569, 1, 1)
 
-[node name="Bench" parent="Props" instance=ExtResource("13_r")]
+[node name="Bench" parent="Props" instance=ExtResource("14_r")]
 transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, -26, 0, -8)
 prop = "bench"
 line_color = Color(1, 0.784314, 0.380392, 1)
 
-[node name="ParkBin2" parent="Props" instance=ExtResource("13_r")]
+[node name="ParkBin2" parent="Props" instance=ExtResource("14_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0, -9.5)
 prop = "park_bin"
 line_color = Color(0.498039, 0.890196, 0.768627, 1)
 visible_range = 70
 
-[node name="Parent" parent="Props" instance=ExtResource("12_r")]
+[node name="Parent" parent="Props" instance=ExtResource("13_r")]
 transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, -26, 0, -7.6)
 color = Color(1, 0.623529, 0.419608, 1)
 sitting = true
 
-[node name="Parent2" parent="Props" instance=ExtResource("12_r")]
+[node name="Parent2" parent="Props" instance=ExtResource("13_r")]
 transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, -26, 0, -8.4)
 color = Color(0.498039, 0.890196, 0.768627, 1)
 sitting = true
 
-[node name="Bench2" parent="Props" instance=ExtResource("13_r")]
+[node name="Bench2" parent="Props" instance=ExtResource("14_r")]
 transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, -26, 0, 8)
 prop = "bench"
 line_color = Color(1, 0.784314, 0.380392, 1)
 
-[node name="ParkBin3" parent="Props" instance=ExtResource("13_r")]
+[node name="ParkBin3" parent="Props" instance=ExtResource("14_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0, 6.5)
 prop = "park_bin"
 line_color = Color(0.498039, 0.890196, 0.768627, 1)
 visible_range = 70
 
-[node name="Parent3" parent="Props" instance=ExtResource("12_r")]
+[node name="Parent3" parent="Props" instance=ExtResource("13_r")]
 transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, -26, 0, 8)
 color = Color(0.788235, 0.721569, 1, 1)
 sitting = true
 
-[node name="Bench3" parent="Props" instance=ExtResource("13_r")]
+[node name="Bench3" parent="Props" instance=ExtResource("14_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 26, 0, 4)
 prop = "bench"
 line_color = Color(1, 0.784314, 0.380392, 1)
 
-[node name="ParkBin4" parent="Props" instance=ExtResource("13_r")]
+[node name="ParkBin4" parent="Props" instance=ExtResource("14_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, 5.5)
 prop = "park_bin"
 line_color = Color(0.498039, 0.890196, 0.768627, 1)
 visible_range = 70
 
-[node name="Parent4" parent="Props" instance=ExtResource("12_r")]
+[node name="Parent4" parent="Props" instance=ExtResource("13_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 26, 0, 3.6)
 color = Color(1, 0.784314, 0.380392, 1)
 sitting = true
 
-[node name="Parent5" parent="Props" instance=ExtResource("12_r")]
+[node name="Parent5" parent="Props" instance=ExtResource("13_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 26, 0, 4.4)
 color = Color(0.498039, 0.784314, 1, 1)
 sitting = true
 
-[node name="Bench4" parent="Props" instance=ExtResource("13_r")]
+[node name="Bench4" parent="Props" instance=ExtResource("14_r")]
 transform = Transform3D(1, 0, -2.44929e-16, 0, 1, 0, 2.44929e-16, 0, 1, 8, 0, 26)
 prop = "bench"
 line_color = Color(1, 0.784314, 0.380392, 1)
 
-[node name="ParkBin5" parent="Props" instance=ExtResource("13_r")]
+[node name="ParkBin5" parent="Props" instance=ExtResource("14_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 26)
 prop = "park_bin"
 line_color = Color(0.498039, 0.890196, 0.768627, 1)
 visible_range = 70
 
-[node name="Parent6" parent="Props" instance=ExtResource("12_r")]
+[node name="Parent6" parent="Props" instance=ExtResource("13_r")]
 transform = Transform3D(1, 0, -2.44929e-16, 0, 1, 0, 2.44929e-16, 0, 1, 8.4, 0, 26)
 color = Color(0.498039, 0.890196, 0.768627, 1)
 sitting = true
 
-[node name="Parent7" parent="Props" instance=ExtResource("12_r")]
+[node name="Parent7" parent="Props" instance=ExtResource("13_r")]
 transform = Transform3D(1, 0, -2.44929e-16, 0, 1, 0, 2.44929e-16, 0, 1, 7.6, 0, 26)
 color = Color(1, 0.623529, 0.419608, 1)
 sitting = true
 
-[node name="Bench5" parent="Props" instance=ExtResource("13_r")]
+[node name="Bench5" parent="Props" instance=ExtResource("14_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -10, 0, -26)
 prop = "bench"
 line_color = Color(1, 0.784314, 0.380392, 1)
 
-[node name="ParkBin6" parent="Props" instance=ExtResource("13_r")]
+[node name="ParkBin6" parent="Props" instance=ExtResource("14_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, -26)
 prop = "park_bin"
 line_color = Color(0.498039, 0.890196, 0.768627, 1)
 visible_range = 70
 
-[node name="Parent8" parent="Props" instance=ExtResource("12_r")]
+[node name="Parent8" parent="Props" instance=ExtResource("13_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -10, 0, -26)
 color = Color(0.498039, 0.784314, 1, 1)
 sitting = true
 
-[node name="Kid" parent="Props" instance=ExtResource("12_r")]
+[node name="Kid" parent="Props" instance=ExtResource("13_r")]
 transform = Transform3D(-0.476208, 0, -0.879333, 0, 1, 0, 0.879333, 0, -0.476208, -20, 0, 12)
 color = Color(1, 0.623529, 0.419608, 1)
 child = true
 
-[node name="Kid2" parent="Props" instance=ExtResource("12_r")]
+[node name="Kid2" parent="Props" instance=ExtResource("13_r")]
 transform = Transform3D(0.620591, 0, -0.784135, 0, 1, 0, 0.784135, 0, 0.620591, 18, 0, -18)
 color = Color(0.498039, 0.890196, 0.768627, 1)
 child = true
 
-[node name="Kid3" parent="Props" instance=ExtResource("12_r")]
+[node name="Kid3" parent="Props" instance=ExtResource("13_r")]
 transform = Transform3D(0.0189663, 0, 0.99982, 0, 1, 0, -0.99982, 0, 0.0189663, 24, 0, 14)
 color = Color(0.788235, 0.721569, 1, 1)
 child = true
 
-[node name="Kid4" parent="Props" instance=ExtResource("12_r")]
+[node name="Kid4" parent="Props" instance=ExtResource("13_r")]
 transform = Transform3D(0.86652, 0, 0.499143, 0, 1, 0, -0.499143, 0, 0.86652, -6, 0, 27)
 color = Color(0.498039, 0.784314, 1, 1)
 child = true
 
-[node name="LampPost" parent="Props" instance=ExtResource("13_r")]
+[node name="LampPost" parent="Props" instance=ExtResource("14_r")]
 transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -19.6, 0, -19.6)
 prop = "lamp_post"
 line_color = Color(1, 0.956863, 0.839216, 1)
 glow_color = Color(1, 0.784314, 0.380392, 1)
 collide = false
 
-[node name="LampPost2" parent="Props" instance=ExtResource("13_r")]
+[node name="LampPost2" parent="Props" instance=ExtResource("14_r")]
 transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 24.4, 0, -19.6)
 prop = "lamp_post"
 line_color = Color(1, 0.956863, 0.839216, 1)
 glow_color = Color(1, 0.784314, 0.380392, 1)
 collide = false
 
-[node name="LampPost3" parent="Props" instance=ExtResource("13_r")]
+[node name="LampPost3" parent="Props" instance=ExtResource("14_r")]
 transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -19.6, 0, 24.4)
 prop = "lamp_post"
 line_color = Color(1, 0.956863, 0.839216, 1)
 glow_color = Color(1, 0.784314, 0.380392, 1)
 collide = false
 
-[node name="LampPost4" parent="Props" instance=ExtResource("13_r")]
+[node name="LampPost4" parent="Props" instance=ExtResource("14_r")]
 transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 24.4, 0, 24.4)
 prop = "lamp_post"
 line_color = Color(1, 0.956863, 0.839216, 1)
 glow_color = Color(1, 0.784314, 0.380392, 1)
 collide = false
 
-[node name="LampPost5" parent="Props" instance=ExtResource("13_r")]
+[node name="LampPost5" parent="Props" instance=ExtResource("14_r")]
 transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 2.4, 0, -19.6)
 prop = "lamp_post"
 line_color = Color(1, 0.956863, 0.839216, 1)
 glow_color = Color(1, 0.784314, 0.380392, 1)
 collide = false
 
-[node name="LampPost6" parent="Props" instance=ExtResource("13_r")]
+[node name="LampPost6" parent="Props" instance=ExtResource("14_r")]
 transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 2.4, 0, 24.4)
 prop = "lamp_post"
 line_color = Color(1, 0.956863, 0.839216, 1)
 glow_color = Color(1, 0.784314, 0.380392, 1)
 collide = false
 
-[node name="LampPost7" parent="Props" instance=ExtResource("13_r")]
+[node name="LampPost7" parent="Props" instance=ExtResource("14_r")]
 transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -19.6, 0, 2.4)
 prop = "lamp_post"
 line_color = Color(1, 0.956863, 0.839216, 1)
 glow_color = Color(1, 0.784314, 0.380392, 1)
 collide = false
 
-[node name="LampPost8" parent="Props" instance=ExtResource("13_r")]
+[node name="LampPost8" parent="Props" instance=ExtResource("14_r")]
 transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 24.4, 0, 2.4)
 prop = "lamp_post"
 line_color = Color(1, 0.956863, 0.839216, 1)
 glow_color = Color(1, 0.784314, 0.380392, 1)
 collide = false
 
-[node name="PicnicTable" parent="Props" instance=ExtResource("13_r")]
+[node name="PicnicTable" parent="Props" instance=ExtResource("14_r")]
 transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, 11, 0, 9)
 prop = "picnic_table"
 line_color = Color(1, 0.623529, 0.419608, 1)
 
-[node name="PicnicTable2" parent="Props" instance=ExtResource("13_r")]
+[node name="PicnicTable2" parent="Props" instance=ExtResource("14_r")]
 transform = Transform3D(0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.939693, 15.5, 0, 13)
 prop = "picnic_table"
 line_color = Color(1, 0.623529, 0.419608, 1)
 
-[node name="PicnicTable3" parent="Props" instance=ExtResource("13_r")]
+[node name="PicnicTable3" parent="Props" instance=ExtResource("14_r")]
 transform = Transform3D(0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, 0.819152, 10, 0, 15)
 prop = "picnic_table"
 line_color = Color(1, 0.623529, 0.419608, 1)
 
-[node name="BikeRack" parent="Props" instance=ExtResource("13_r")]
+[node name="BikeRack" parent="Props" instance=ExtResource("14_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 4.2, 0, 29)
 prop = "bike_rack"
 line_color = Color(0.498039, 0.784314, 1, 1)
 
-[node name="StreetSign" parent="Props" instance=ExtResource("13_r")]
+[node name="StreetSign" parent="Props" instance=ExtResource("14_r")]
 transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, -2.6, 0, 32.4)
 prop = "street_sign"
 line_color = Color(1, 0.956863, 0.839216, 1)
 
-[node name="Hydrant" parent="Props" instance=ExtResource("13_r")]
+[node name="Hydrant" parent="Props" instance=ExtResource("14_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, 32.5)
 prop = "hydrant"
 line_color = Color(1, 0.623529, 0.419608, 1)
 
-[node name="StreetBin" parent="Props" instance=ExtResource("13_r")]
+[node name="StreetBin" parent="Props" instance=ExtResource("14_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -3.2, 0, 26)
 prop = "street_bin"
 line_color = Color(0.498039, 0.784314, 1, 1)
@@ -470,297 +493,297 @@ panel_lines = 0.4
 
 [node name="Trees" type="Node3D" parent="."]
 
-[node name="Tree" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(-0.122205, 0, -0.992505, 0, 1, 0, 0.992505, 0, -0.122205, -5.91763, 0, -29.8809)
 species = "poplar"
 height = 6.27
 canopy_color = Color(0.615686, 0.94902, 0.658824, 1)
 
-[node name="Tree2" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree2" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(-0.993174, 0, -0.116642, 0, 1, 0, 0.116642, 0, -0.993174, 44.7015, 0, 7.9507)
 species = "round"
 height = 5.28
 canopy_color = Color(0.498039, 0.890196, 0.768627, 1)
 
-[node name="Tree3" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree3" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(-0.0994439, 0, -0.995043, 0, 1, 0, 0.995043, 0, -0.0994439, -31.6561, 0, 1.49112)
 species = "round"
 height = 6.5
 canopy_color = Color(0.498039, 0.890196, 0.768627, 1)
 
-[node name="Tree4" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree4" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(0.922389, 0, 0.386262, 0, 1, 0, -0.386262, 0, 0.922389, 43.7593, 0, -35.1459)
 species = "round"
 height = 6.42
 canopy_color = Color(0.498039, 0.890196, 0.768627, 1)
 
-[node name="Tree5" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree5" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(-0.290822, 0, 0.956777, 0, 1, 0, -0.956777, 0, -0.290822, -40.2601, 0, 34.9448)
 species = "round"
 height = 6.27
 canopy_color = Color(0.498039, 0.890196, 0.768627, 1)
 
-[node name="Tree6" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree6" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(0.987692, 0, 0.156412, 0, 1, 0, -0.156412, 0, 0.987692, -11.4378, 0, -38.0772)
 species = "round"
 height = 5.96
 canopy_color = Color(0.498039, 0.890196, 0.768627, 1)
 
-[node name="Tree7" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree7" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(0.950647, 0, 0.310274, 0, 1, 0, -0.310274, 0, 0.950647, -10.466, 0, 2.96589)
 species = "pine"
 height = 7.08
 canopy_color = Color(1, 0.827451, 0.541176, 1)
 
-[node name="Tree8" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree8" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 4.59793e-05, 0, 1, 0, -4.59793e-05, 0, 1, 32.9785, 0, 36.4459)
 species = "pine"
 height = 6.82
 canopy_color = Color(0.498039, 0.890196, 0.768627, 1)
 
-[node name="Tree9" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree9" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(0.358498, 0, -0.93353, 0, 1, 0, 0.93353, 0, 0.358498, 10.7393, 0, 3.32312)
 species = "round"
 height = 5.91
 canopy_color = Color(0.615686, 0.94902, 0.658824, 1)
 
-[node name="Tree10" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree10" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(-0.941734, 0, 0.336359, 0, 1, 0, -0.336359, 0, -0.941734, 39.2454, 0, -15.7712)
 species = "round"
 height = 5.03
 canopy_color = Color(1, 0.827451, 0.541176, 1)
 
-[node name="Tree11" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree11" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(0.62944, 0, 0.777049, 0, 1, 0, -0.777049, 0, 0.62944, -29.7112, 0, -23.0073)
 species = "poplar"
 height = 8.07
 canopy_color = Color(0.498039, 0.890196, 0.768627, 1)
 
-[node name="Tree12" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree12" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(-0.453793, 0, -0.891107, 0, 1, 0, 0.891107, 0, -0.453793, -36.6523, 0, 44.0835)
 species = "poplar"
 height = 6.76
 canopy_color = Color(1, 0.827451, 0.541176, 1)
 
-[node name="Tree13" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree13" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(0.617673, 0, -0.786435, 0, 1, 0, 0.786435, 0, 0.617673, -10.6472, 0, -32.7006)
 species = "poplar"
 height = 6.03
 canopy_color = Color(1, 0.827451, 0.541176, 1)
 
-[node name="Tree14" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree14" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(0.261552, 0, -0.96519, 0, 1, 0, 0.96519, 0, 0.261552, 8.8183, 0, -0.801936)
 species = "pine"
 height = 5.11
 canopy_color = Color(1, 0.827451, 0.541176, 1)
 
-[node name="Tree15" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree15" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(-0.566048, 0, -0.824372, 0, 1, 0, 0.824372, 0, -0.566048, -37.7415, 0, 41.5473)
 species = "poplar"
 height = 7.15
 canopy_color = Color(1, 0.827451, 0.541176, 1)
 
-[node name="Tree16" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree16" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(-0.997643, 0, 0.0686198, 0, 1, 0, -0.0686198, 0, -0.997643, 36.422, 0, -8.12384)
 species = "round"
 height = 6.46
 canopy_color = Color(0.498039, 0.890196, 0.768627, 1)
 
-[node name="Tree17" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree17" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(0.823417, 0, 0.567436, 0, 1, 0, -0.567436, 0, 0.823417, 27.4521, 0, 20.8734)
 species = "poplar"
 height = 8.41
 canopy_color = Color(0.498039, 0.890196, 0.768627, 1)
 
-[node name="Tree18" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree18" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(0.163587, 0, -0.986529, 0, 1, 0, 0.986529, 0, 0.163587, 16.6106, 0, -37.8287)
 species = "pine"
 height = 7.1
 canopy_color = Color(0.615686, 0.94902, 0.658824, 1)
 
-[node name="Tree19" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree19" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(-0.860411, 0, 0.509601, 0, 1, 0, -0.509601, 0, -0.860411, -28.0138, 0, 26.0252)
 species = "round"
 height = 4.52
 canopy_color = Color(0.615686, 0.94902, 0.658824, 1)
 
-[node name="Tree20" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree20" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(-0.449941, 0, -0.893058, 0, 1, 0, 0.893058, 0, -0.449941, 1.48497, 0, -8.7598)
 species = "round"
 height = 6.25
 canopy_color = Color(0.498039, 0.890196, 0.768627, 1)
 
-[node name="Tree21" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree21" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(-0.0674739, 0, -0.997721, 0, 1, 0, 0.997721, 0, -0.0674739, -39.3789, 0, 36.1656)
 species = "poplar"
 height = 8.04
 canopy_color = Color(1, 0.827451, 0.541176, 1)
 
-[node name="Tree22" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree22" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(-0.906218, 0, -0.422811, 0, 1, 0, 0.422811, 0, -0.906218, 42.5783, 0, -24.6016)
 species = "round"
 height = 4.88
 canopy_color = Color(1, 0.827451, 0.541176, 1)
 
-[node name="Tree23" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree23" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(0.377635, 0, -0.925955, 0, 1, 0, 0.925955, 0, 0.377635, 41.1832, 0, -35.6723)
 species = "round"
 height = 5.11
 canopy_color = Color(0.498039, 0.890196, 0.768627, 1)
 
-[node name="Tree24" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree24" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(-0.537137, 0, -0.843495, 0, 1, 0, 0.843495, 0, -0.537137, 35.3399, 0, 30.5993)
 species = "poplar"
 height = 6.74
 canopy_color = Color(0.615686, 0.94902, 0.658824, 1)
 
-[node name="Tree25" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree25" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(-0.347347, 0, -0.937737, 0, 1, 0, 0.937737, 0, -0.347347, 4.21069, 0, 10.4049)
 species = "pine"
 height = 6.14
 canopy_color = Color(0.615686, 0.94902, 0.658824, 1)
 
-[node name="Tree26" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree26" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(-0.482064, 0, 0.876136, 0, 1, 0, -0.876136, 0, -0.482064, -40.2791, 0, -15.2797)
 species = "poplar"
 height = 7.68
 canopy_color = Color(1, 0.827451, 0.541176, 1)
 
-[node name="Tree27" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree27" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(0.862818, 0, -0.505514, 0, 1, 0, 0.505514, 0, 0.862818, 30.0456, 0, -18.6672)
 species = "round"
 height = 6.18
 canopy_color = Color(0.615686, 0.94902, 0.658824, 1)
 
-[node name="Tree28" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree28" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(-0.963434, 0, -0.267945, 0, 1, 0, 0.267945, 0, -0.963434, -13.2482, 0, -18.0698)
 species = "pine"
 height = 6.52
 canopy_color = Color(0.498039, 0.890196, 0.768627, 1)
 
-[node name="Tree29" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree29" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(0.970332, 0, 0.241776, 0, 1, 0, -0.241776, 0, 0.970332, -27.8001, 0, -33.9402)
 species = "round"
 height = 5.93
 canopy_color = Color(1, 0.827451, 0.541176, 1)
 
-[node name="Tree30" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree30" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(0.169153, 0, -0.98559, 0, 1, 0, 0.98559, 0, 0.169153, 34.8624, 0, 23.4208)
 species = "poplar"
 height = 8.42
 canopy_color = Color(0.498039, 0.890196, 0.768627, 1)
 
-[node name="Tree31" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree31" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(-0.596954, 0, 0.802276, 0, 1, 0, -0.802276, 0, -0.596954, 44.4394, 0, -38.6973)
 species = "pine"
 height = 5.75
 canopy_color = Color(0.498039, 0.890196, 0.768627, 1)
 
-[node name="Tree32" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree32" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(-0.398153, 0, -0.917319, 0, 1, 0, 0.917319, 0, -0.398153, -44.6702, 0, 44.0335)
 species = "round"
 height = 5.59
 canopy_color = Color(1, 0.827451, 0.541176, 1)
 
-[node name="Tree33" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree33" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(-0.613149, 0, 0.789967, 0, 1, 0, -0.789967, 0, -0.613149, 36.1577, 0, 29.0615)
 species = "round"
 height = 6.15
 canopy_color = Color(0.498039, 0.890196, 0.768627, 1)
 
-[node name="Tree34" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree34" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(0.213973, 0, 0.97684, 0, 1, 0, -0.97684, 0, 0.213973, 41.8314, 0, -43.9276)
 species = "poplar"
 height = 8.31
 canopy_color = Color(0.615686, 0.94902, 0.658824, 1)
 
-[node name="Tree35" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree35" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(-0.401242, 0, 0.915972, 0, 1, 0, -0.915972, 0, -0.401242, -30.6761, 0, -29.8587)
 species = "round"
 height = 6.11
 canopy_color = Color(0.498039, 0.890196, 0.768627, 1)
 
-[node name="Tree36" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree36" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(-0.3114, 0, 0.950279, 0, 1, 0, -0.950279, 0, -0.3114, -26.6477, 0, 16.1319)
 species = "round"
 height = 5.25
 canopy_color = Color(0.498039, 0.890196, 0.768627, 1)
 
-[node name="Tree37" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree37" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(0.687978, 0, 0.725732, 0, 1, 0, -0.725732, 0, 0.687978, 27.3878, 0, 0.936649)
 species = "pine"
 height = 6.5
 canopy_color = Color(1, 0.827451, 0.541176, 1)
 
-[node name="Tree38" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree38" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(-0.8506, 0, 0.525814, 0, 1, 0, -0.525814, 0, -0.8506, -31.5715, 0, 3.92197)
 species = "round"
 height = 5.62
 canopy_color = Color(0.498039, 0.890196, 0.768627, 1)
 
-[node name="Tree39" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree39" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(-0.745018, 0, 0.667044, 0, 1, 0, -0.667044, 0, -0.745018, 29.2859, 0, -26.048)
 species = "round"
 height = 4.89
 canopy_color = Color(0.498039, 0.890196, 0.768627, 1)
 
-[node name="Tree40" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree40" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(-0.309709, 0, -0.950832, 0, 1, 0, 0.950832, 0, -0.309709, -20.68, 0, -30.3075)
 species = "pine"
 height = 5.71
 canopy_color = Color(1, 0.827451, 0.541176, 1)
 
-[node name="Tree41" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree41" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(0.5002, 0, -0.86591, 0, 1, 0, 0.86591, 0, 0.5002, 33.7325, 0, -27.2326)
 species = "round"
 height = 5.71
 canopy_color = Color(0.498039, 0.890196, 0.768627, 1)
 
-[node name="Tree42" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree42" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(-0.961629, 0, 0.274353, 0, 1, 0, -0.274353, 0, -0.961629, 29.7608, 0, -15.9562)
 species = "round"
 height = 5.15
 canopy_color = Color(1, 0.827451, 0.541176, 1)
 
-[node name="Tree43" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree43" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(0.174477, 0, 0.984661, 0, 1, 0, -0.984661, 0, 0.174477, 0.488228, 0, -5.29314)
 species = "poplar"
 height = 6.07
 canopy_color = Color(0.615686, 0.94902, 0.658824, 1)
 
-[node name="Tree44" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree44" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(-0.915061, 0, -0.403316, 0, 1, 0, 0.403316, 0, -0.915061, 7.54894, 0, -32.1903)
 species = "poplar"
 height = 7.05
 canopy_color = Color(1, 0.827451, 0.541176, 1)
 
-[node name="Tree45" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree45" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(-0.0586478, 0, -0.998279, 0, 1, 0, 0.998279, 0, -0.0586478, 39.8777, 0, -20.8709)
 species = "round"
 height = 6.16
 canopy_color = Color(0.498039, 0.890196, 0.768627, 1)
 
-[node name="Tree46" parent="Trees" instance=ExtResource("14_r")]
+[node name="Tree46" parent="Trees" instance=ExtResource("16_r")]
 transform = Transform3D(-0.971491, 0, 0.237078, 0, 1, 0, -0.237078, 0, -0.971491, -41.7889, 0, 25.1392)
 species = "round"
 height = 5.15
 canopy_color = Color(0.498039, 0.890196, 0.768627, 1)
 
-[node name="FamilyCar" parent="Props" instance=ExtResource("11_r")]
+[node name="FamilyCar" parent="Props" instance=ExtResource("12_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 40)
 body_color = Color(0.498039, 0.890196, 0.768627, 1)
 
-[node name="ParkedCar" parent="Props" instance=ExtResource("11_r")]
+[node name="ParkedCar" parent="Props" instance=ExtResource("12_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 40)
 body_color = Color(1, 0.623529, 0.419608, 1)
 lights_on = false
 
-[node name="ParkedCar2" parent="Props" instance=ExtResource("11_r")]
+[node name="ParkedCar2" parent="Props" instance=ExtResource("12_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 40)
 body_color = Color(0.788235, 0.721569, 1, 1)
 lights_on = false
 
-[node name="ParkedCar3" parent="Props" instance=ExtResource("11_r")]
+[node name="ParkedCar3" parent="Props" instance=ExtResource("12_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 40)
 body_color = Color(0.498039, 0.784314, 1, 1)
 lights_on = false

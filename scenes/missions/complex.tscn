@@ -144,6 +144,18 @@ size = Vector3(3, 3, 4)
 [sub_resource type="BoxShape3D" id="S24"]
 size = Vector3(5, 3, 3)
 
+[sub_resource type="BoxShape3D" id="S25"]
+size = Vector3(36, 5, 28)
+
+[sub_resource type="BoxShape3D" id="S26"]
+size = Vector3(34, 4.5, 32)
+
+[sub_resource type="BoxShape3D" id="S27"]
+size = Vector3(6, 5, 30)
+
+[sub_resource type="BoxShape3D" id="S28"]
+size = Vector3(28, 6, 22)
+
 [node name="Complex" type="Node3D" groups=["navigation_source"]]
 
 [node name="Floors" type="Node3D" parent="."]
@@ -1037,10 +1049,11 @@ kit_clear = Vector3(-4.6, 4.6, 2)
 
 [node name="Lobby" type="Node3D" parent="Rooms"]
 
-[node name="LobbyFloor" type="MeshInstance3D" parent="Floors"]
+[node name="LobbyFloor" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 15)
 mesh = SubResource("S7")
 cast_shadow = 0
+metadata/surface = "tile"
 
 [node name="Lintel" parent="Rooms/Lobby" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0.25)
@@ -1392,6 +1405,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 4.7, 15)
 size = Vector3(8, 0.3, 28.6)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
 panel_lines = 0.4
+metadata/surface = "metal"
 
 [node name="MezzGlass" parent="Rooms/Lobby" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 5, 8.5)
@@ -1410,17 +1424,20 @@ line_thickness = 0.01
 transform = Transform3D(1, 0, 0, 0, 0.847998, -0.529999, 0, 0.529999, 0.847998, -10.25, 2.35, 23)
 size = Vector3(2.5, 0.3, 9.43398)
 line_color = Color(0.901961, 0.94902, 1, 1)
+metadata/surface = "metal"
 
 [node name="Landing" parent="Rooms/Lobby" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 4.7, 18)
 size = Vector3(3, 0.3, 2.2)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
+metadata/surface = "metal"
 
 [node name="Mezzanine2" parent="Rooms/Lobby" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 4.7, 15)
 size = Vector3(8, 0.3, 28.6)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
 panel_lines = 0.4
+metadata/surface = "metal"
 
 [node name="MezzGlass2" parent="Rooms/Lobby" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 5, 8.5)
@@ -1439,11 +1456,13 @@ line_thickness = 0.01
 transform = Transform3D(1, 0, 0, 0, 0.847998, -0.529999, 0, 0.529999, 0.847998, 10.25, 2.35, 23)
 size = Vector3(2.5, 0.3, 9.43398)
 line_color = Color(0.901961, 0.94902, 1, 1)
+metadata/surface = "metal"
 
 [node name="Landing2" parent="Rooms/Lobby" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 4.7, 18)
 size = Vector3(3, 0.3, 2.2)
 line_color = Color(0.25098, 0.45098, 0.901961, 1)
+metadata/surface = "metal"
 
 [node name="BigSeal" parent="Rooms/Lobby" instance=ExtResource("1_r")]
 transform = Transform3D(-0.382683, -0.92388, 0, 0.92388, -0.382683, 0, 0, 0, 1, 3.2, 7.5, 0.6)
@@ -1524,10 +1543,11 @@ collide = false
 
 [node name="Security" type="Node3D" parent="Rooms"]
 
-[node name="SecurityFloor" type="MeshInstance3D" parent="Floors"]
+[node name="SecurityFloor" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.004, -12)
 mesh = SubResource("S9")
 cast_shadow = 0
+metadata/surface = "tile"
 
 [node name="Lintel" parent="Rooms/Security" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -23.75)
@@ -1807,10 +1827,11 @@ collide = false
 
 [node name="ServerHall" type="Node3D" parent="Rooms"]
 
-[node name="ServerFloor" type="MeshInstance3D" parent="Floors"]
+[node name="ServerFloor" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, -38)
 mesh = SubResource("S11")
 cast_shadow = 0
+metadata/surface = "tile"
 
 [node name="Wall" type="StaticBody3D" parent="Rooms/ServerHall"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -51.75)
@@ -2931,10 +2952,11 @@ collide = false
 
 [node name="Offices" type="Node3D" parent="Rooms"]
 
-[node name="OfficeFloor" type="MeshInstance3D" parent="Floors"]
+[node name="OfficeFloor" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 0.004, -36)
 mesh = SubResource("S13")
 cast_shadow = 0
+metadata/surface = "tile"
 
 [node name="Lintel" parent="Rooms/Offices" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 3.2, -51.75)
@@ -4140,10 +4162,11 @@ collide = false
 
 [node name="Executive" type="Node3D" parent="Rooms"]
 
-[node name="ExecFloor" type="MeshInstance3D" parent="Floors"]
+[node name="ExecFloor" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 0.004, -67)
 mesh = SubResource("S15")
 cast_shadow = 0
+metadata/surface = "wood"
 
 [node name="Lintel" parent="Rooms/Executive" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 3.2, -81.75)
@@ -4391,10 +4414,11 @@ collide = false
 
 [node name="Office" type="Node3D" parent="Rooms"]
 
-[node name="TargetFloor" type="MeshInstance3D" parent="Floors"]
+[node name="TargetFloor" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 0.004, -93)
 mesh = SubResource("S17")
 cast_shadow = 0
+metadata/surface = "wood"
 
 [node name="Mullion" parent="Rooms/Office" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, 0, -103.75)
@@ -5073,6 +5097,48 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.5, 0, -74)
 
 [node name="Spawn3" type="Marker3D" parent="Encounters/ExecutiveEncounter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.5, 0, -70)
+
+[node name="Zones" type="Node3D" parent="."]
+
+[node name="ServerHallZone" parent="Zones" instance=ExtResource("9_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -38)
+area_name = "Server Hall"
+color = Color(0.45098, 0.85098, 1, 1)
+show_banner = false
+ambience = "amb_servers"
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/ServerHallZone"]
+shape = SubResource("S25")
+
+[node name="OfficeFloorZone" parent="Zones" instance=ExtResource("9_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 2.25, -36)
+area_name = "Office Floor"
+color = Color(0.901961, 0.94902, 1, 1)
+show_banner = false
+ambience = "amb_office"
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/OfficeFloorZone"]
+shape = SubResource("S26")
+
+[node name="ExecutiveZone" parent="Zones" instance=ExtResource("9_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 2.5, -67)
+area_name = "Executive"
+color = Color(1, 0.85098, 0.54902, 1)
+show_banner = false
+ambience = "amb_office"
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/ExecutiveZone"]
+shape = SubResource("S27")
+
+[node name="TargetOfficeZone" parent="Zones" instance=ExtResource("9_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 3, -93)
+area_name = "Target Office"
+color = Color(1, 0.85098, 0.54902, 1)
+show_banner = false
+ambience = "amb_office"
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/TargetOfficeZone"]
+shape = SubResource("S28")
 
 [node name="WpDoorA" type="Marker3D" parent="Waypoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 30)

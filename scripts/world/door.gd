@@ -38,7 +38,7 @@ func open() -> void:
 	is_open = true
 	_opening = true
 	_set_color(open_color)
-	Sfx.play_at("reload", global_position + Vector3.UP * 1.5, 2.0, 0.0)
+	Sfx.play_at("door", global_position + Vector3.UP * 1.5, 2.0, 0.0)
 	opened.emit()
 
 

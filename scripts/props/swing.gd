@@ -45,12 +45,16 @@ func _ready() -> void:
 
 func push() -> void:
 	_vel += push_strength
-	Sfx.play_at("hit", seat_marker.global_position, -10.0, 0.2)
+	Sfx.play_at("swing_creak", seat_marker.global_position, -8.0, 0.12)
 
 
 func _physics_process(delta: float) -> void:
 	var g: float = 9.8 / CHAIN_LENGTH
+	var prev_vel: float = _vel
 	_vel += -g * sin(_angle) * delta
 	_vel *= 1.0 - damping * delta
+	# The chains creak at the top of each arc (velocity changes sign).
+	if signf(prev_vel) != signf(_vel) and absf(_angle) > 0.3 and Sfx.resolve_name("swing_creak") == "swing_creak":
+		Sfx.play_at("swing_creak", _pivot.global_position, -16.0, 0.15)
 	_angle = clampf(_angle + _vel * delta, -1.2, 1.2)
 	_pivot.rotation.x = _angle
