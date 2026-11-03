@@ -79,7 +79,7 @@ float fc_seam(float d, float width, float px) {
 // Specular antialiasing: glossy floors get a little rougher where a pixel covers a lot of
 // ground (far away, grazing angles), which removes sparkle and point-light fireflies.
 float fc_spec_aa(float rough, float px) {
-	return clamp(sqrt(rough * rough + min(px * 0.3, 0.03)), 0.0, 1.0);
+	return clamp(sqrt(rough * rough + min(px * 0.02, 0.0008)), 0.0, 1.0);
 }
 
 // Direct-light specular for the floors (used from their light() functions). GGX with two

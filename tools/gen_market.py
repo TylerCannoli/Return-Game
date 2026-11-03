@@ -322,8 +322,8 @@ floor_plane("PachinkoAlleyFloor", -14, -6, -18, -14, PINK, AMBER, paving=1, surf
 floor_plane("SquareFloor", -32, 32, -86, -40, PINK, AMBER, paving=1, surface="concrete")
 floor_plane("BackAlleyFloor", 16, 20, -112, -86, ORANGE, PINK, paving=1, surface="concrete")
 floor_plane("MileRoad", -4.5, 4.5, -176, -86, VIOLET, HOTPINK, paving=1, surface="concrete")
-floor_plane("MileWalkW", -7, -4.5, -176, -86, VIOLET, HOTPINK, energy=0.45, cell=1.25, surface="concrete")
-floor_plane("MileWalkE", 4.5, 7, -176, -86, HOTPINK, VIOLET, energy=0.45, cell=1.25, surface="concrete")
+sidewalk("MileWalkW", -7, -4.5, -176, -86, VIOLET, HOTPINK, kerb="e", energy=0.45, cell=1.25)  # docs/rendering.md
+sidewalk("MileWalkE", 4.5, 7, -176, -86, HOTPINK, VIOLET, kerb="w", energy=0.45, cell=1.25)
 floor_plane("PlazaFloor", -22, 22, -200, -176, GOLD, WHITE, paving=1, surface="concrete")
 
 # =======================================================================================
@@ -406,7 +406,7 @@ omni("Lights", (-10, 3.0, -16), PINK, 0.8, 7)
 PP = (-28.0, -14.0, -24.0, -9.0)
 shell("Interiors", PP[0], PP[1], PP[2], PP[3], 4.2, hexc("8a3a7a"), door=("e", -17.6, -14.4), accent=PINK,
       lit=0.4)
-floor_plane("PachinkoFloor", PP[0], PP[1], PP[2], PP[3], PINK, CYAN, energy=0.35, cell=0.8, surface="tile")
+interior_floor("PachinkoFloor", PP[0], PP[1], PP[2], PP[3], PINK, CYAN, kind="tile", energy=0.35, cell=0.8)
 for zr in (-12.0, -16.5, -21.0):
     for i in range(6):
         x = -26.0 + i * 1.6
@@ -522,7 +522,7 @@ omni("Lights", (0, 6.0, -85.0), HOTPINK, 1.2, 10)
 CL = (-46.0, -32.0, -66.0, -52.0)
 shell("Interiors", CL[0], CL[1], CL[2], CL[3], 4.5, hexc("4a8a9a"), door=("e", -61.0, -57.0),
       outside={"e": "shop"}, accent=CLINIC, lit=0.5, clear={"e": (-61.2, -56.8, 3.4)})
-floor_plane("ClinicFloor", CL[0], CL[1], CL[2], CL[3], CLINIC, WHITE, energy=0.3, cell=1.0, surface="tile")
+interior_floor("ClinicFloor", CL[0], CL[1], CL[2], CL[3], CLINIC, WHITE, kind="lobby", energy=0.3, cell=2.0)
 surface_area("ClinicTile", CL[0], CL[1], CL[2], CL[3], "tile")
 box("Interiors", "ClinicCounter", (-39.5, 0, -59.0), (0.9, 1.05, 5.0), CLINIC, panel=0.3)
 box("Interiors", "ClinicCounterTop", (-39.5, 1.05, -59.0), (1.1, 0.05, 5.2), CLINIC, collide=False)
@@ -556,7 +556,7 @@ shop_counter("ClinicShop", (-38.6, 0, -59.0), FACE_E, "bionics", "CHROME SAINT B
 AR = (32.0, 46.0, -66.0, -52.0)
 shell("Interiors", AR[0], AR[1], AR[2], AR[3], 4.5, hexc("8a5a3a"), door=("w", -61.0, -57.0),
       outside={"w": "shop"}, accent=ARMS, lit=0.4, clear={"w": (-61.2, -56.8, 3.4)})
-floor_plane("ArmsFloor", AR[0], AR[1], AR[2], AR[3], ARMS, AMBER, energy=0.3, cell=1.5, surface="tile")
+interior_floor("ArmsFloor", AR[0], AR[1], AR[2], AR[3], ARMS, AMBER, kind="service", energy=0.3, cell=1.5)
 surface_area("ArmsTile", AR[0], AR[1], AR[2], AR[3], "tile")
 box("Interiors", "ArmsCounter", (39.5, 0, -59.0), (0.9, 1.05, 6.0), ARMS, panel=0.3)
 box("Interiors", "ArmsGlass", (39.5, 1.05, -59.0), (1.0, 0.06, 6.2), AMBER, collide=False)
@@ -583,7 +583,7 @@ shop_counter("ArmsShop", (38.6, 0, -59.0), FACE_W, "arms", "IRONHOUSE ARMS",
 BA_ = (-34.0, -12.0, -106.0, -86.0)
 shell("Interiors", BA_[0], BA_[1], BA_[2], BA_[3], 4.2, hexc("8a6a4a"), door=("s", -25.0, -21.0),
       outside={"s": "shop"}, accent=BAR, lit=0.45, clear={"s": (-25.2, -20.8, 3.4)})
-floor_plane("BarFloor", BA_[0], BA_[1], BA_[2], BA_[3], BAR, TEAL, energy=0.25, cell=1.5, surface="wood")
+interior_floor("BarFloor", BA_[0], BA_[1], BA_[2], BA_[3], BAR, TEAL, kind="plank", energy=0.25, surface="wood")
 surface_area("BarWood", BA_[0], BA_[1], BA_[2], BA_[3], "wood")
 for i in range(4):
     prop("Interiors", "bar_counter", (-28.0 + i * 3.1, 0, -101.5), rot=(0, FACE_S, 0), color=BAR)

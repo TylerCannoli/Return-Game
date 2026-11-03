@@ -74,14 +74,14 @@ void fragment() {
 		float coarse = fc_fbm(p * 0.9 + 2.0, px * 0.9);
 		float field = fc_fbm(p * 0.22 + 4.0, px * 0.22) + (puddle_amount - 0.45) * 0.4 + 0.09;
 		float wetness = clamp(puddle_amount / 0.45, 0.0, 1.0);
-		float puddle = smoothstep(0.47, 0.58, field) * smoothstep(0.0, 0.15, puddle_amount);
+		float puddle = smoothstep(0.50, 0.58, field) * smoothstep(0.0, 0.15, puddle_amount);
 		float damp = smoothstep(0.36, 0.52, field);
-		albedo *= (2.0 + 1.4 * grain) * (0.8 + 0.4 * coarse);
+		albedo *= (1.6 + 1.2 * grain) * (0.85 + 0.3 * coarse);
 		albedo *= mix(1.0, 0.7, damp * wetness) * mix(1.0, 0.6, puddle);
 		float dry_rough = 0.62 + 0.14 * grain;
 		float film_rough = mix(dry_rough, 0.1 + 0.08 * grain + 0.06 * coarse, wet_gloss * wetness);
 		rough = mix(film_rough, 0.09 + 0.04 * grain, damp * wetness);
-		rough = mix(rough, 0.04, puddle);
+		rough = mix(rough, 0.012, puddle);
 		// Dry asphalt is a weak reflector (no blown-out sun streaks on the park road).
 		spec = mix(0.35, 1.0, max(wetness * 0.6, puddle));
 		emit = col * fill_glow * (0.6 + 0.8 * grain) * (1.0 - 0.6 * puddle);
