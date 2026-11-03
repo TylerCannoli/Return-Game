@@ -61,7 +61,7 @@ The main scene is `scenes/missions/prologue.tscn`. The game runs as a chain of s
 
 `scenes/test_room_main.tscn` is the original test alley; it's useful for isolated captures and tests.
 
-`scripts/main.gd` handles death → restart, the end card → next scene, and the fade-in on arrival. Missions are a `MissionDirector` with ordered `MissionStep` children, each of which completes on an encounter, a target or a waypoint and can open a `Door`. `MissionDirector.checkpoint` is static, so a death reloads the scene and resumes at the current step. Story scenes subclass `StoryScript`, which provides awaitable helpers: `say()`, `interact()`, `reach()`, `fade_in()`/`fade_out()` and `go_to()`.
+`scripts/main.gd` handles death → restart, the end card → next scene, and the fade-in on arrival. Missions are a `MissionDirector` with ordered `MissionStep` children, each of which completes on an encounter, a target, a waypoint or a `condition` node with `is_done()` (e.g. the prologue's `Elevator` ride) and can open a `Door`. `MissionDirector.checkpoint` is static, so a death reloads the scene and resumes at the current step. Story scenes subclass `StoryScript`, which provides awaitable helpers: `say()`, `interact()`, `reach()`, `fade_in()`/`fade_out()` and `go_to()`.
 
 ### Autoloads
 | Autoload | Role |
@@ -97,17 +97,19 @@ Getting this wrong is the main source of Surge bugs.
 - Godot packed arrays are value types: `(dict["k"] as PackedVector3Array).append(x)` changes a copy.
 
 ### Level building (Python → `.tscn`)
-`tools/neon_gen.py` is the shared scene writer and helper library: `box()`, `ring()` (building rows), `shell()` (interior rooms made from wall slabs, because box faces are invisible from inside), `kit()`, `floor_plane()`, `collider()` (invisible ramps under visual stairs) and `encounter(…, tiers=, heavy_from=, max_heavy=)`. Props come from `tools/neon_props.py` (`prop(…, scale=)`, `tree()`). Generators use seeded RNGs, so output is deterministic. Levels bake a `NavRegion` at runtime from static colliders in group `navigation_source`.
+`tools/neon_gen.py` is the shared scene writer and helper library: `box()`, `ring()` (building rows), `shell()` (interior rooms made from wall slabs, because box faces are invisible from inside), `kit()`, `floor_plane()`, `collider()` (invisible ramps under visual stairs) and `encounter(…, tiers=, heavy_from=, max_heavy=)`. Props come from `tools/neon_props.py` (`prop(…, scale=)`, `tree()`). Also `shell(..., y0=)` for upper floors, multi-wall `glass_side` (e.g. `"nwe"`), `encounter(..., extra=)`, and `floor_plane(..., paving=)` (None = glowing grid; 1 = line-free wet asphalt, DECISIONS #27). Generators use seeded RNGs, so output is deterministic. Levels bake a `NavRegion` at runtime from static colliders in group `navigation_source`.
 
 ### Combat
 - **Collision layers:** 1 world, 2 player, 3 enemies, 4 hitboxes, 5 debris.
+- **Moveset:** walk, sprint, crouch, jump plus double jump (`Player.air_jumps`), and the dash. Progression (spec in `docs/story-plan.html`) will gate abilities later.
 - **Weapons:** an `Arsenal` node under the player camera holds `Weapon` subclasses (pistol, rifle, shotgun), the blade melee and grenades. `Player.loadout` / `Player.grenades` set what's available per scene. Stats are in spec 19. Grenade explosions cycle red → magenta → green → blue → orange.
 - **Hits:** weapon hitscan hits `Hitbox` areas, which forward to an ancestor's `take_hit(damage, point, dir, is_head) -> bool`. `ArmorPiece` extends `Hitbox`: armour absorbs shots, then breaks off as `ArmorDebris`. The player takes `take_damage(amount, from_position)`.
-- **Enemies:** `Grunt.variant` is grunt, armored or heavy. Its outfit comes from `Outfit` (slot rules allow only one hat). `WaveSpawner` starts from a child `Trigger` and picks variants by weight. Death shatters the visual into its facets (`Shatter`, one MultiMesh, world time).
+- **Enemies:** `Grunt.variant` is grunt, armored or heavy. `WaveSpawner` can play radio chatter (`scripts/world/chatter.gd`) and let plain grunts flee (`can_flee`); fleeing grunts don't block the clear. Its outfit comes from `Outfit` (slot rules allow only one hat). `WaveSpawner` starts from a child `Trigger` and picks variants by weight. Death shatters the visual into its facets (`Shatter`, one MultiMesh, world time).
 
 ## Conventions
 - Static typing everywhere. Files are `snake_case`; classes use `class_name PascalCase`. One script per scene, sharing its base name. Signals are past tense. Private members are `_prefixed`. Use `%UniqueName` for in-scene lookups.
 - `.import` and `.uid` files are tracked. `.godot/`, `reports/` and `__pycache__/` are not.
 - When the Godot editor reports files changed on disk, the user must click **Reload**, or the editor overwrites `project.godot` and scene edits.
 - An untracked `scenes/main.tscn` (the first test scene, re-saved by the editor) is unused; it was left alone pending the user.
+- **In progress:** `docs/specs/20-visual-sprint.md` (draft) is moving characters to rigged, more detailed models. `tools/blender/build_suit_character.py` and its `suit*.glb` are previewed in `scenes/dev/suit_compare.tscn` and are not yet used by `NeonMannequin`. Story/boss/route plan: `docs/story-plan.html` (decisions in `DECISIONS.md` #24–28).
 - **Parallel work:** past art passes ran agents in git worktrees at `../first-go-wt/<name>` on `art/*` branches, each owning disjoint files, then merged into `main`.
