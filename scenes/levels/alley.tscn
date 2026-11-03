@@ -9,7 +9,7 @@
 
 [node name="AlleyMain" type="Node3D"]
 script = ExtResource("5_main")
-next_scene = "res://scenes/district_main.tscn"
+next_scene = "res://scenes/levels/market.tscn"
 surge_seconds = 2.0
 ambience_bed = "amb_city"
 music_explore = "district_explore"

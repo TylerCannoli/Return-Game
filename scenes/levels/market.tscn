@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Environment" path="res://scenes/world/neon_environment.tres" id="1_env"]
+[ext_resource type="PackedScene" path="res://scenes/levels/market_level.tscn" id="2_level"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
+[ext_resource type="Script" path="res://scripts/main.gd" id="5_main"]
+[ext_resource type="Script" path="res://scripts/market/market_story.gd" id="6_story"]
+[ext_resource type="Script" path="res://scripts/ui/cred_hud.gd" id="7_cred"]
+
+[node name="MarketMain" type="Node3D"]
+script = ExtResource("5_main")
+next_scene = "res://scenes/district_main.tscn"
+surge_seconds = 2.0
+ambience_bed = "amb_market"
+music_explore = "district_explore"
+music_combat = "district_combat"
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("1_env")
+
+[node name="Level" parent="." instance=ExtResource("2_level")]
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10)
+loadout = Array[String](["pistol"])
+grenades = 0
+
+[node name="Hud" parent="." instance=ExtResource("4_hud")]
+
+[node name="CredHud" type="CanvasLayer" parent="."]
+script = ExtResource("7_cred")
+
+[node name="MarketStory" type="Node" parent="."]
+script = ExtResource("6_story")
