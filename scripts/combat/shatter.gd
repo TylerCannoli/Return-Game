@@ -11,6 +11,10 @@ const GRAVITY: float = 9.8
 const RESTITUTION: float = 0.35
 const FADE_TIME: float = 0.6
 const SHARD_THICKNESS: float = 0.012
+const SLOW_MAX_SHARDS: int = 2400
+## Slow mode: brightness of a held facet, and of the crack front passing through it.
+const HOLD_GLOW: float = 0.06
+const CRACK_GLOW: float = 1.5
 
 var _basis: Array[Basis] = []  ## Triangle shape basis (e1, e2, n*thickness).
 var _pos: PackedVector3Array = PackedVector3Array()
@@ -21,6 +25,12 @@ var _angle: PackedFloat32Array = PackedFloat32Array()
 var _life: PackedFloat32Array = PackedFloat32Array()
 var _age: float = 0.0
 var _max_life: float = 0.0
+## Slow (execution) mode: each shard holds until its release time (spec 21).
+var _release: PackedFloat32Array = PackedFloat32Array()
+var _slow: bool = false
+var _adopted: Node3D = null  ## Slow mode: the victim's own line model, faded out as it cracks.
+var _adopt_fade: float = 1.0
+var _adopt_color: Color
 
 
 ## Spawns a shatter of every "Faces" mesh under [param visual_root] (and every
@@ -32,6 +42,22 @@ static func spawn(parent: Node, visual_root: Node3D, color: Color,
 	parent.add_child(s)
 	s.global_transform = Transform3D.IDENTITY
 	s._build(visual_root, color, hit_point, hit_dir, max_shards)
+	return s
+
+
+## Execution shatter (spec 21): the body cracks outward from [param wound]; each facet
+## holds in place until the crack front reaches it, flashes, then drops off with little
+## speed, so the pieces fall around the blade. Still world time.
+static func spawn_slow(parent: Node, visual_root: Node3D, color: Color, wound: Vector3,
+		blade_dir: Vector3, spread_time: float = 1.25) -> Shatter:
+	var s: Shatter = Shatter.new()
+	parent.add_child(s)
+	s.global_transform = Transform3D.IDENTITY
+	s._slow = true
+	# True-size facets (no enlarging): the held body must read as the same figure.
+	s._build(visual_root, color, wound, blade_dir, SLOW_MAX_SHARDS)
+	s._make_slow(wound, blade_dir, spread_time)
+	s._adopt(visual_root, color, spread_time)
 	return s
 
 
@@ -66,7 +92,7 @@ func _build(visual_root: Node3D, color: Color, hit_point: Vector3, hit_dir: Vect
 	var tri_count: int = tris.size() / 3
 	var stride: int = maxi(1, ceili(float(tri_count) / max_shards))
 	# (A deliberately small burst, max_shards below the cap, keeps true-size shards.)
-	var grow: float = sqrt(float(stride)) * (1.3 if stride > 1 else 1.0) if max_shards >= MAX_SHARDS else 1.0
+	var grow: float = sqrt(float(stride)) * (1.3 if stride > 1 else 1.0) if max_shards == MAX_SHARDS else 1.0
 	for i: int in range(0, tris.size() - 2, 3 * stride):
 		if _basis.size() >= max_shards:
 			break
@@ -105,6 +131,51 @@ func _build(visual_root: Node3D, color: Color, hit_point: Vector3, hit_dir: Vect
 		mm.set_instance_transform(i, Transform3D(_basis[i], _pos[i]))
 
 
+func _make_slow(wound: Vector3, blade_dir: Vector3, spread_time: float) -> void:
+	var n: int = _basis.size()
+	_release.resize(n)
+	var far: float = 0.01
+	for i: int in n:
+		far = maxf(far, _pos[i].distance_to(wound))
+	var flat: Vector3 = Vector3(blade_dir.x, 0.0, blade_dir.z).normalized()
+	_max_life = 0.0
+	for i: int in n:
+		var d: float = _pos[i].distance_to(wound) / far
+		var t: float = 0.08 + pow(d, 0.8) * spread_time + randf_range(0.0, 0.22)
+		_release[i] = t
+		var away: Vector3 = _pos[i] - wound
+		away.y = 0.0
+		var out: Vector3 = away.normalized() if away.length() > 0.01 else Vector3.ZERO
+		# A gentle drop: mostly gravity, a little drift away from the blade line.
+		_vel[i] = out * randf_range(0.15, 0.7) + flat * randf_range(-0.2, 0.35) + Vector3.UP * randf_range(-0.2, 0.4)
+		_spin[i] = randf_range(1.5, 6.0)
+		_life[i] = t + randf_range(1.3, 1.8)
+		_max_life = maxf(_max_life, _life[i])
+
+
+## Keeps the victim's line model (edges + outline) on screen while the body cracks,
+## with its faces hidden (the held facets stand in for them), fading out as facets go.
+func _adopt(visual_root: Node3D, color: Color, spread_time: float) -> void:
+	var xf: Transform3D = visual_root.global_transform
+	visual_root.get_parent().remove_child(visual_root)
+	add_child(visual_root)
+	visual_root.global_transform = xf
+	for n: Node in visual_root.find_children("*", "MeshInstance3D", true, false):
+		if n.name == "Faces":
+			(n as MeshInstance3D).visible = false
+	_adopted = visual_root
+	_adopt_fade = spread_time
+	_adopt_color = color
+
+
+## Seconds until the last facet lets go (slow mode), else 0.
+func release_span() -> float:
+	var m: float = 0.0
+	for t: float in _release:
+		m = maxf(m, t)
+	return m
+
+
 func shard_count() -> int:
 	return _basis.size()
 
@@ -114,8 +185,21 @@ func _process(delta: float) -> void:
 	if _age >= _max_life:
 		queue_free()
 		return
+	if _adopted != null:
+		var k: float = clampf(1.0 - (_age - 0.1) / _adopt_fade, 0.0, 1.0)
+		if k <= 0.0:
+			_adopted.queue_free()
+			_adopted = null
+		else:
+			NeonParts.set_param_recursive(_adopted, "line_color", _adopt_color * (0.4 + 0.8 * k) * k)
 	var mm: MultiMesh = multimesh
 	for i: int in _basis.size():
+		if _slow and _age < _release[i]:
+			# Holding: the crack front brightens the facet just before it goes.
+			var lead: float = _release[i] - _age
+			var glow: float = HOLD_GLOW + (CRACK_GLOW - HOLD_GLOW) * clampf(1.0 - lead / 0.18, 0.0, 1.0)
+			mm.set_instance_custom_data(i, Color(glow, 0, 0, 0))
+			continue
 		var v: Vector3 = _vel[i]
 		v.y -= GRAVITY * delta
 		var p: Vector3 = _pos[i] + v * delta

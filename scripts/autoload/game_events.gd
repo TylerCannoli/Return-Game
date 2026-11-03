@@ -19,3 +19,10 @@ signal area_entered(area_name: String, color: Color)
 signal objective_changed(text: String, has_waypoint: bool, waypoint: Vector3)
 signal mission_complete(title: String, subtitle: String)
 signal combat_hud_visible(visible: bool)
+## The player made a loud noise (a gunshot) audible within [param radius] metres:
+## unaware enemies nearby wake up (spec 21).
+signal noise_made(position: Vector3, radius: float)
+## HUD hint under the crosshair ("" clears it), e.g. "X  EXECUTE" (spec 21).
+signal action_hint(text: String)
+## A tutorial card (title line + key hint) shown for [param seconds] real seconds (spec 21).
+signal tutorial_shown(title: String, keys: String, seconds: float)

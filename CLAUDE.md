@@ -29,13 +29,14 @@ timeout 250 godot --headless --path . -s -d --remote-debug tcp://127.0.0.1:0 \
     'C:\Users\FreeGeek\AppData\Local\Temp\cap.png' 90 clean scene=res://scenes/district_main.tscn "at=x,y,z,yaw,pitch"
   "$EXE" --path 'C:\Users\FreeGeek\Documents\first-go' --resolution 1920x1080 -s res://tools/benchmark.gd -- 0 scene=... at=x,y,z,yaw
   ```
-  Capture options: `surge`, `fire`, `kill`, `clean`, and repeatable `at=` (writes `_1.png`, `_2.png`, …). Read the PNG back via `/mnt/c/...`. Benchmark options: `nobatch`, `nokit`. The performance bar is **≥200 fps at 1080p**. The user may have the Godot editor open, which competes for the GPU, so rerun if numbers look low and never kill other Godot processes.
+  Capture options: `surge`, `fire`, `kill`, `clean`, `execute` (with `at=` next to an enemy: 4 frames of a claw execution), and repeatable `at=` (writes `_1.png`, `_2.png`, …). Read the PNG back via `/mnt/c/...`. Benchmark options: `nobatch`, `nokit`. The performance bar is **≥200 fps at 1080p**. The user may have the Godot editor open, which competes for the GPU, so rerun if numbers look low and never kill other Godot processes.
 - **Generated scenes: edit the generator, never the `.tscn`.** Run with `PYTHONDONTWRITEBYTECODE=1 python3 tools/gen_<name>.py`:
   - `gen_district.py` → `scenes/district/district.tscn`
   - `gen_complex.py` → `scenes/missions/complex.tscn`
   - `gen_park.py` → `scenes/story/park_level.tscn`
   - `gen_chase.py` → `scenes/story/chase_level.tscn`
   - `gen_test_room.py` → `scenes/world/test_room.tscn`
+  - `gen_alley.py` → `scenes/levels/alley_level.tscn` (the Alley; `scenes/levels/alley.tscn` wraps it with Main, the player and `AlleyStory`)
 - **All audio, music included, is generated in code** (user's decision, spec 18):
   - Run the generators with `audio-python` (a wrapper for `~/.local/opt/audio-venv`, which has numpy, scipy and soundfile; the system python has no pip): `audio-python tools/gen_sfx.py [--only a,b]` → `assets/audio/sfx/*.wav`, and `audio-python tools/gen_music.py [--only slot]` → `assets/audio/music/<slot>.ogg`.
   - Shared DSP is in `tools/audio_dsp.py`.
@@ -57,7 +58,8 @@ The main scene is `scenes/missions/prologue.tscn`. The game runs as a chain of s
 2. `story/park.tscn`
 3. `story/chase.tscn`
 4. `story/wake.tscn`
-5. `district_main.tscn`
+5. `levels/alley.tscn`: the Alley, the first finished area (spec 21): no gun, claw tutorial, pistol pickup, the traffic street, the underpass. Its tunnel exit loads the district for now.
+6. `district_main.tscn`
 
 `scenes/test_room_main.tscn` is the original test alley; it's useful for isolated captures and tests.
 
@@ -104,6 +106,8 @@ Getting this wrong is the main source of Surge bugs.
 - **Moveset:** walk, sprint, crouch, jump plus double jump (`Player.air_jumps`), and the dash. Progression (spec in `docs/story-plan.html`) will gate abilities later.
 - **Weapons:** an `Arsenal` node under the player camera holds `Weapon` subclasses (pistol, rifle, shotgun), the blade melee and grenades. `Player.loadout` / `Player.grenades` set what's available per scene. Stats are in spec 19. Grenade explosions cycle red → magenta → green → blue → orange.
 - **Hits:** weapon hitscan hits `Hitbox` areas, which forward to an ancestor's `take_hit(damage, point, dir, is_head) -> bool`. `ArmorPiece` extends `Hitbox`: armour absorbs shots, then breaks off as `ArmorDebris`. The player takes `take_damage(amount, from_position)`.
+- **Executions (X, spec 21):** `Arsenal.try_execute()` on an unarmoured enemy in reach: snap, the claw goes through, `Grunt.impale()` then `finish_execution()` → `Shatter.spawn_slow()` (facets crack outward from the wound while the victim's line model fades); +30 health and a full Surge refill. The HUD shows `X  EXECUTE` via `GameEvents.action_hint`. `Player.look_locked`/`invulnerable` are held during it (damage ≥ 500, e.g. cars, still kills).
+- **Alley systems (spec 21):** `Grunt.weapon_kind` (gun/pipe/knife melee thugs), `Grunt.unaware` + `idle_pose` (wakes on sight, touch, damage or `GameEvents.noise_made` from gunfire), `Grunt.drops` (spawns a `WeaponPickup`; `Arsenal.give()` adds weapons mid-level from the disabled spare nodes). `Squad` = hand-placed grunts with the encounter interface; `HasWeapon` = a MissionStep condition. `TrafficLane` = pooled cars in world time that kill (kill boxes). `FireFx` (fire/steam particles), `Flicker` (blinking tubes/lights; children `dynamic`). `Main.surge_seconds` caps the meter per scene (2 s in the Alley). Tutorial cards: `GameEvents.tutorial_shown`. `WaveSpawner.melee_chance`.
 - **Enemies:** `Grunt.variant` is grunt, armored or heavy. `WaveSpawner` can play radio chatter (`scripts/world/chatter.gd`) and let plain grunts flee (`can_flee`); fleeing grunts don't block the clear. Its outfit comes from `Outfit` (slot rules allow only one hat). `WaveSpawner` starts from a child `Trigger` and picks variants by weight. Death shatters the visual into its facets (`Shatter`, one MultiMesh, world time).
 
 ## Conventions

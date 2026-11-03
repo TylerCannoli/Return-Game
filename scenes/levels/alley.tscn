@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Environment" path="res://scenes/world/neon_environment.tres" id="1_env"]
+[ext_resource type="PackedScene" path="res://scenes/levels/alley_level.tscn" id="2_level"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
+[ext_resource type="Script" path="res://scripts/main.gd" id="5_main"]
+[ext_resource type="Script" path="res://scripts/story/alley_story.gd" id="6_story"]
+
+[node name="AlleyMain" type="Node3D"]
+script = ExtResource("5_main")
+next_scene = "res://scenes/district_main.tscn"
+surge_seconds = 2.0
+ambience_bed = "amb_city"
+music_explore = "district_explore"
+music_combat = "district_combat"
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("1_env")
+
+[node name="Level" parent="." instance=ExtResource("2_level")]
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.5)
+loadout = Array[String]([])
+grenades = 0
+
+[node name="Hud" parent="." instance=ExtResource("4_hud")]
+
+[node name="AlleyStory" type="Node" parent="."]
+script = ExtResource("6_story")

@@ -1,9 +1,9 @@
 extends StoryScript
 ## Beat 4: waking up. The car is upside down, the world is grey and blurred,
 ## and the back seat is empty. Only her yellow is left. Ends on the title card,
-## then the district. See docs/specs/10-inciting-incident.md.
+## then the Alley (spec 21). See docs/specs/10-inciting-incident.md.
 
-const NEXT_SCENE: String = "res://scenes/district_main.tscn"
+const NEXT_SCENE: String = "res://scenes/levels/alley.tscn"
 const HER_YELLOW: Color = Color(1.0, 0.9, 0.5)
 const CAR_COLOR: Color = Color(0.5, 0.89, 0.77)
 

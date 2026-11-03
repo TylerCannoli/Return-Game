@@ -9,6 +9,7 @@ func _spawn(variant: String) -> Grunt:
 	var g: Grunt = GRUNT_SCENE.instantiate()
 	g.variant = variant
 	add_child(g)
+	auto_free(g)  # leftover grunts at the origin get in later tests' rays
 	return g
 
 

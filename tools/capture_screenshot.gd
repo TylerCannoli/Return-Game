@@ -8,6 +8,8 @@ extends SceneTree
 ## "clean" hides the HUD and viewmodel;
 ## "at=x,y,z,yaw,pitch" (repeatable) captures one image per viewpoint, saved as
 ## <out>_1.png, <out>_2.png ... (player feet position, degrees).
+## "execute" (with at=): at each viewpoint starts a claw execution on the enemy in
+## reach and saves <out>_<view>_<k>.png at 4 moments (stab, crack, fall, after). Spec 21.
 ## "floor=Node:N" swaps that floor_plane's material for neon_paving pattern N
 ## (keeps its colours), to preview alternative ground surfaces.
 
@@ -63,6 +65,17 @@ func _initialize() -> void:
 			head.rotation.x = deg_to_rad(v[4]) if v.size() > 4 else 0.0
 			for k: int in 25:
 				await process_frame
+			if args.has("execute"):
+				var arsenal: Node = get_first_node_in_group("arsenal")
+				print("execute started: ", arsenal.call("try_execute"))
+				var at_frames: Array[int] = [16, 45, 75, 110]
+				var f: int = 0
+				for k: int in at_frames.size():
+					while f < at_frames[k]:
+						await process_frame
+						f += 1
+					_save(out_path.get_basename() + "_%d_%d.png" % [i + 1, k + 1])
+				continue
 			_save(out_path.get_basename() + "_%d.png" % (i + 1))
 	quit()
 

@@ -27,6 +27,9 @@ const SPARKS_SCENE: PackedScene = preload("res://scenes/combat/impact_sparks.tsc
 ## Most heavies in one wave.
 @export var max_heavy_per_wave: int = 1
 
+## Chance that a plain grunt spawns as a melee thug (pipe or knife, spec 21).
+@export_range(0.0, 1.0) var melee_chance: float = 0.0
+
 @export_group("Fear")
 ## Radio chatter subtitled when the encounter starts (Chatter format:
 ## "SPEAKER|text" or "text" said by [member chatter_speaker]). Empty = silent.
@@ -113,6 +116,8 @@ func _spawn_next_wave() -> void:
 			if v == "heavy":
 				heavies += 1
 			enemy.set("variant", v)
+			if melee_chance > 0.0 and v == "grunt" and "weapon_kind" in enemy and randf() < melee_chance:
+				enemy.set("weapon_kind", "pipe" if randf() < 0.6 else "knife")
 			if flee_chance > 0.0 and v == "grunt" and "can_flee" in enemy:
 				enemy.set("can_flee", true)
 		if enemy_color.a > 0.0 and "faction_color" in enemy:

@@ -12,6 +12,7 @@ const COLORS: Dictionary = {
 	"market": Color(1.0, 0.35, 0.75), "office": Color(0.55, 0.85, 1.0), "hotel": Color(0.7, 0.5, 1.0),
 	"server": Color(0.3, 1.0, 0.85), "club": Color(0.9, 0.3, 1.0), "docks": Color(1.0, 0.62, 0.25),
 	"park": Color(0.5, 0.95, 0.7), "street": Color(1.0, 0.85, 0.35),
+	"alley": Color(1.0, 0.4, 0.8),
 }
 
 ## [category, Array[NeonProp]] per row, filled by build().

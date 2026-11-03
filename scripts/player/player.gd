@@ -59,6 +59,10 @@ extends CharacterBody3D
 @export_range(0.0, 1.0) var stagger: float = 0.0
 ## True = no movement (mouse look still works): cutscene beats.
 @export var move_locked: bool = false
+## Mouse look ignored (claw executions turn the camera themselves, spec 21).
+var look_locked: bool = false
+## Damage ignored (during an execution).
+var invulnerable: bool = false
 ## 0..1: lying on the ground (eye at 0.35 m, head tilted on its side).
 @export_range(0.0, 1.0) var lie: float = 0.0
 
@@ -107,7 +111,7 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _dead:
 		return
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not look_locked:
 		var motion: InputEventMouseMotion = event
 		rotate_y(-motion.relative.x * mouse_sensitivity)
 		_head.rotation.x = clampf(
@@ -228,7 +232,7 @@ func _physics_process(delta: float) -> void:
 
 ## Called by enemy bullets. Health regenerates after [member regen_delay].
 func take_damage(amount: float, from_position: Vector3) -> void:
-	if _dead:
+	if _dead or (invulnerable and amount < 500.0):
 		return
 	health = maxf(health - amount, 0.0)
 	Sfx.play("hurt", -2.0)
@@ -238,6 +242,14 @@ func take_damage(amount: float, from_position: Vector3) -> void:
 	if health <= 0.0:
 		_dead = true
 		GameEvents.player_died.emit()
+
+
+## Restores [param amount] health (executions, spec 21).
+func heal(amount: float) -> void:
+	if _dead:
+		return
+	health = minf(health + amount, max_health)
+	GameEvents.player_health_changed.emit(health, max_health)
 
 
 func is_dead() -> bool:

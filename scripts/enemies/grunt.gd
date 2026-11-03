@@ -4,17 +4,21 @@ extends CharacterBody3D
 ## visible telegraph, fires dodgeable tracer bullets. Everything runs in world
 ## time, so Surge slows it. See docs/specs/05-enemies.md.
 ## Tiers ([member variant]) add hats or shoot-off armour: docs/specs/13-gear-armour.md.
+## Melee thugs ([member weapon_kind]), unaware idlers, drops and executions: docs/specs/21-alley.md.
 
 signal died(grunt: Grunt)
 ## Broke and ran (see [method flee]); it no longer counts as a fighter.
 signal fled(grunt: Grunt)
+## Noticed the player (or was told to by its Squad).
+signal alerted(grunt: Grunt)
 
 const BULLET_SCENE: PackedScene = preload("res://scenes/combat/enemy_bullet.tscn")
 const SPARKS_SCENE: PackedScene = preload("res://scenes/combat/impact_sparks.tscn")
 const LOS_MASK: int = 1  # world
 const EYE_HEIGHT: float = 1.65
 
-enum State { REPOSITION, AIM, COOLDOWN, FLEE }
+## Melee thugs reuse the states: REPOSITION = chase, AIM = wind-up, COOLDOWN = recover.
+enum State { REPOSITION, AIM, COOLDOWN, FLEE, IDLE, IMPALED }
 
 ## Shouted (subtitled) when a grunt breaks and runs.
 const FLEE_LINES: Array[String] = [
@@ -50,6 +54,26 @@ const TIERS: Dictionary = {
 @export var aim_error_deg: float = 3.5
 @export var bullet_damage: float = 10.0
 @export var bullet_speed: float = 20.0
+
+@export_group("Melee")
+## "gun" shoots; "pipe" and "knife" thugs chase and swing (spec 21).
+@export_enum("gun", "pipe", "knife") var weapon_kind: String = "gun"
+@export var melee_speed: float = 4.2
+@export var melee_range: float = 1.7  ## Starts the wind-up inside this distance.
+@export var melee_hit_range: float = 2.1  ## The swing lands if the player is still this close.
+
+@export_group("Awareness")
+## Starts idle (phone/smoking pose) until it notices the player (spec 21).
+@export var unaware: bool = false
+@export var sight_range: float = 14.0
+@export var sight_cone_deg: float = 110.0
+@export var touch_range: float = 1.6
+## Idle pose while unaware: on the phone, warming hands (at a fire), or on guard.
+@export_enum("phone", "warm", "guard") var idle_pose: String = "phone"
+
+@export_group("Drops")
+## Weapon left behind as a WeaponPickup when it dies ("" = none), e.g. "pistol".
+@export var drops: String = ""
 
 @export_group("Fear")
 ## May break and run when its squad is nearly dead (set by WaveSpawner.flee_chance).
@@ -92,7 +116,15 @@ func _ready() -> void:
 	collision_mask = (1 << 0) | (1 << 1) | (1 << 2)  # world, player, enemies
 	_build_visual()
 	_shots_left = randi_range(shots_before_move.x, shots_before_move.y)
-	_enter(State.REPOSITION)
+	if is_melee():
+		move_speed = melee_speed * float(TIERS.get(variant, TIERS["grunt"])["speed"])
+		telegraph_time = 0.3 if weapon_kind == "knife" else 0.45
+		cooldown_range = Vector2(0.7, 1.1)
+	if unaware:
+		_enter(State.IDLE)
+		GameEvents.noise_made.connect(_on_noise)
+	else:
+		_enter(State.REPOSITION)
 
 
 func _physics_process(delta: float) -> void:
@@ -106,12 +138,24 @@ func _physics_process(delta: float) -> void:
 
 	var desired: Vector3 = Vector3.ZERO
 	match state:
+		State.IMPALED:
+			velocity = Vector3.ZERO
+			_animate_impaled(delta)
+			return
+		State.IDLE:
+			_tick_idle(delta)
 		State.REPOSITION:
-			desired = _tick_reposition()
+			desired = _tick_chase() if is_melee() else _tick_reposition()
 		State.AIM:
-			_tick_aim(delta)
+			if is_melee():
+				_tick_windup(delta)
+			else:
+				_tick_aim(delta)
 		State.COOLDOWN:
-			_tick_cooldown(delta)
+			if is_melee():
+				_tick_recover(delta)
+			else:
+				_tick_cooldown(delta)
 		State.FLEE:
 			desired = _tick_flee(delta)
 
@@ -136,7 +180,15 @@ func take_hit(damage: float, point: Vector3, direction: Vector3, _is_head: bool)
 	if health <= 0.0:
 		_die(point, direction)
 		return true
+	if state == State.IMPALED:
+		return false
+	if state == State.IDLE:
+		alert()
 	if state == State.FLEE:
+		return false
+	# A hit staggers a melee wind-up every time.
+	if is_melee() and state == State.AIM:
+		_enter(State.COOLDOWN)
 		return false
 	# Getting shot interrupts a telegraph half the time: keeps fights lively.
 	if state == State.AIM and randf() < 0.5:
@@ -159,14 +211,18 @@ func armor_pieces() -> Array[ArmorPiece]:
 	return out
 
 
-func _die(point: Vector3, direction: Vector3) -> void:
+func _die(point: Vector3, direction: Vector3, slow: bool = false) -> void:
 	_dead = true
 	var parent: Node = get_parent()
-	Shatter.spawn(parent, _visual, faction_color, point, direction)
-	Sfx.play_at("kill", point, 2.0)
+	if slow:
+		Shatter.spawn_slow(parent, _visual, faction_color, point, direction)
+	else:
+		Shatter.spawn(parent, _visual, faction_color, point, direction)
+		Sfx.play_at("kill", point, 2.0)
+	_drop_weapon(parent)
 	var sparks: ImpactSparks = SPARKS_SCENE.instantiate()
 	parent.add_child(sparks)
-	sparks.amount = 40
+	sparks.amount = 6 if slow else 40
 	sparks.setup(point, -direction.normalized(), faction_color * 1.5)
 	GameEvents.enemy_killed.emit(self)
 	Surge.add_kill()
@@ -176,6 +232,146 @@ func _die(point: Vector3, direction: Vector3) -> void:
 
 func is_dead() -> bool:
 	return _dead
+
+
+func is_melee() -> bool:
+	return weapon_kind != "gun"
+
+
+func is_alert() -> bool:
+	return state != State.IDLE
+
+
+# --- Awareness ----------------------------------------------------------------
+
+## Wakes up and joins the fight (once). Emits [signal alerted].
+func alert() -> void:
+	if _dead or state != State.IDLE:
+		return
+	if GameEvents.noise_made.is_connected(_on_noise):
+		GameEvents.noise_made.disconnect(_on_noise)
+	Sfx.play_at("telegraph", global_position + Vector3.UP * 1.6, -10.0)
+	_flash = 0.5
+	_enter(State.REPOSITION)
+	alerted.emit(self)
+
+
+func _tick_idle(_delta: float) -> void:
+	if _target == null or (_target.has_method("is_dead") and _target.is_dead()):
+		return
+	var to: Vector3 = _target.global_position - global_position
+	var dist: float = to.length()
+	var crouched: bool = _target.get("_is_crouching") == true
+	if dist < touch_range * (0.6 if crouched else 1.0):
+		alert()
+		return
+	if dist > sight_range:
+		return
+	var fwd: Vector3 = -global_basis.z
+	var flat: Vector3 = Vector3(to.x, 0.0, to.z)
+	if rad_to_deg(fwd.angle_to(flat)) <= sight_cone_deg * 0.5 and _has_los():
+		alert()
+
+
+func _on_noise(pos: Vector3, radius: float) -> void:
+	if global_position.distance_to(pos) <= radius:
+		alert()
+
+
+# --- Execution (spec 21) --------------------------------------------------------
+
+## Can the claw execute this one right now? (Alive, no intact armour.)
+func is_executable() -> bool:
+	return not _dead and state != State.IMPALED and armor_pieces().is_empty()
+
+
+## Run through by the claw: frozen in place, arms thrown out, until finish_execution().
+func impale(_from: Vector3) -> void:
+	if _dead:
+		return
+	if GameEvents.noise_made.is_connected(_on_noise):
+		GameEvents.noise_made.disconnect(_on_noise)
+	_enter(State.IMPALED)
+	velocity = Vector3.ZERO
+	_flash = 0.5
+
+
+## Cracks apart around the blade at [param wound] (slow shatter) and dies.
+func finish_execution(wound: Vector3, blade_dir: Vector3) -> void:
+	if _dead:
+		return
+	health = 0.0
+	_die(wound, blade_dir, true)
+
+
+func _animate_impaled(delta: float) -> void:
+	var k: float = 1.0 - exp(-18.0 * delta)
+	for arm: String in ["ShoulderL", "ShoulderR"]:
+		var p: Node3D = _pivots[arm]
+		p.rotation.x = lerp_angle(p.rotation.x, deg_to_rad(55.0), k)
+		p.rotation.z = lerp_angle(p.rotation.z, deg_to_rad(38.0 if arm == "ShoulderL" else -38.0), k)
+	_visual.rotation.x = lerp_angle(_visual.rotation.x, deg_to_rad(-9.0), k)
+	_visual.position.y = lerpf(_visual.position.y, 0.08, k)
+	NeonParts.set_param_recursive(_visual, "flash", 0.04 + 0.04 * sin(_state_time * 40.0))
+
+
+func _drop_weapon(parent: Node) -> void:
+	if drops == "":
+		return
+	var pickup: WeaponPickup = WeaponPickup.new()
+	pickup.weapon = drops
+	pickup.name = "%sPickup" % drops.capitalize()
+	parent.add_child(pickup)
+	pickup.global_position = global_position
+
+
+# --- Melee AI -------------------------------------------------------------------
+
+func _tick_chase() -> Vector3:
+	if _target == null:
+		return Vector3.ZERO
+	var dist: float = global_position.distance_to(_target.global_position)
+	if dist <= melee_range and _has_los():
+		_enter(State.AIM)
+		return Vector3.ZERO
+	if _state_time > 0.35 or _agent.is_navigation_finished():
+		_agent.target_position = _target.global_position
+		_state_time = 0.0
+	var dir: Vector3 = _agent.get_next_path_position() - global_position
+	dir.y = 0.0
+	if dir.length() < 0.05:
+		dir = _target.global_position - global_position
+		dir.y = 0.0
+	return dir.normalized() * move_speed
+
+
+func _tick_windup(_delta: float) -> void:
+	_telegraph = clampf(_state_time / telegraph_time, 0.0, 1.0)
+	if _state_time >= telegraph_time:
+		_swing()
+		_enter(State.COOLDOWN)
+
+
+func _tick_recover(_delta: float) -> void:
+	if _state_time >= _cooldown:
+		_enter(State.REPOSITION)
+
+
+func _swing() -> void:
+	Sfx.play_at("melee_swing", global_position + Vector3.UP * 1.3, -4.0, 0.1)
+	if _target == null or not _target.has_method("take_damage"):
+		return
+	var to: Vector3 = _target.global_position - global_position
+	to.y = 0.0
+	if to.length() > melee_hit_range or absf(_target.global_position.y - global_position.y) > 1.2:
+		return
+	var fwd: Vector3 = -global_basis.z
+	if rad_to_deg(fwd.angle_to(to)) > 70.0:
+		return
+	if _target.get("invulnerable") == true:
+		return
+	_target.call("take_damage", 16.0 if weapon_kind == "knife" else 22.0, global_position + Vector3.UP * 1.4)
+	Sfx.play_at("thump", _target.global_position + Vector3.UP * 1.4, -2.0)
 
 
 func is_fleeing() -> bool:
@@ -218,6 +414,8 @@ func _tick_flee(delta: float) -> Vector3:
 ## The reachable navmesh point furthest from the player, out of sight if possible.
 func _flee_point() -> Vector3:
 	var map: RID = get_world_3d().navigation_map
+	if NavigationServer3D.map_get_iteration_id(map) == 0:
+		return global_position
 	var from: Vector3 = _target.global_position if _target != null else global_position
 	var best: Vector3 = global_position
 	var best_score: float = -INF
@@ -244,7 +442,7 @@ func _enter(new_state: State) -> void:
 	_telegraph = 0.0
 	match new_state:
 		State.REPOSITION:
-			_agent.target_position = _pick_position()
+			_agent.target_position = _target.global_position if (is_melee() and _target != null) else _pick_position()
 		State.AIM:
 			Sfx.play_at("telegraph", global_position + Vector3.UP * 1.4, -8.0)
 		State.COOLDOWN:
@@ -291,6 +489,8 @@ func _pick_position() -> Vector3:
 	if _target == null:
 		return global_position
 	var map: RID = get_world_3d().navigation_map
+	if NavigationServer3D.map_get_iteration_id(map) == 0:
+		return global_position  # navmesh not baked yet (alerted on the first frames)
 	var best: Vector3 = global_position
 	for i: int in 12:
 		var angle: float = randf() * TAU
@@ -335,7 +535,11 @@ func _target_eye() -> Vector3:
 
 func _update_facing(delta: float, horizontal: Vector3) -> void:
 	var look_dir: Vector3 = Vector3.ZERO
-	if state == State.FLEE:
+	if state == State.IDLE or state == State.IMPALED:
+		return
+	if is_melee() and state == State.REPOSITION and _target != null:
+		look_dir = _target.global_position - global_position
+	elif state == State.FLEE:
 		look_dir = horizontal
 	elif state != State.REPOSITION and _target != null:
 		look_dir = _target.global_position - global_position
@@ -373,9 +577,47 @@ func _animate(delta: float, speed: float) -> void:
 	var arm_x: float = lerpf(deg_to_rad(20.0), deg_to_rad(90.0) + aim_pitch, raised)
 	if state == State.FLEE:
 		arm_x = deg_to_rad(155.0)  # panic: hands over the head
-	for arm: String in ["ShoulderL", "ShoulderR"]:
-		var p: Node3D = _pivots[arm]
-		p.rotation.x = lerp_angle(p.rotation.x, arm_x, 1.0 - exp(-12.0 * delta))
+	var right_x: float = arm_x
+	var left_x: float = arm_x
+	var k: float = 1.0 - exp(-12.0 * delta)
+	if state == State.IDLE:
+		match idle_pose:
+			"warm":  # both hands held out low toward the fire, rubbing now and then
+				var rub: float = 4.0 * sin(_state_time * 5.0) * maxf(sin(_state_time * 0.6), 0.0)
+				left_x = deg_to_rad(52.0 + rub)
+				right_x = deg_to_rad(52.0 - rub)
+				_pivots["ShoulderL"].rotation.z = lerp_angle(_pivots["ShoulderL"].rotation.z, deg_to_rad(-12.0), k)
+				_pivots["ShoulderR"].rotation.z = lerp_angle(_pivots["ShoulderR"].rotation.z, deg_to_rad(12.0), k)
+			"guard":  # weapon low across the body, weight shifting
+				left_x = deg_to_rad(30.0)
+				right_x = deg_to_rad(38.0 + 3.0 * sin(_state_time * 0.5))
+			_:  # on the phone: left hand up at the ear, weapon hand hanging, a slow sway
+				left_x = deg_to_rad(150.0)
+				right_x = deg_to_rad(8.0 + 4.0 * sin(_state_time * 0.7))
+				_pivots["ShoulderL"].rotation.z = lerp_angle(_pivots["ShoulderL"].rotation.z, deg_to_rad(25.0), k)
+	elif is_melee():
+		left_x = deg_to_rad(35.0) if state == State.REPOSITION else deg_to_rad(55.0)
+		match state:
+			State.AIM:  # wind-up: weapon raised high behind the head
+				right_x = lerpf(deg_to_rad(60.0), deg_to_rad(200.0), _telegraph)
+				k = 1.0 - exp(-25.0 * delta)
+			State.COOLDOWN:  # follow-through: snapped down and across
+				right_x = deg_to_rad(20.0) if _state_time < 0.25 else deg_to_rad(45.0)
+				k = 1.0 - exp(-40.0 * delta) if _state_time < 0.12 else k
+			_:
+				right_x = deg_to_rad(45.0)
+		_pivots["ShoulderR"].rotation.z = lerp_angle(_pivots["ShoulderR"].rotation.z, 0.0, k)
+	else:
+		_pivots["ShoulderR"].rotation.z = lerp_angle(_pivots["ShoulderR"].rotation.z, 0.0, k)
+	_pivots["ShoulderR"].rotation.x = lerp_angle(_pivots["ShoulderR"].rotation.x, right_x, k)
+	_pivots["ShoulderL"].rotation.x = lerp_angle(_pivots["ShoulderL"].rotation.x, left_x, 1.0 - exp(-12.0 * delta))
+	if state != State.IDLE:
+		_pivots["ShoulderL"].rotation.z = lerp_angle(_pivots["ShoulderL"].rotation.z, 0.0, k)
+		if not is_melee():
+			_pivots["ShoulderR"].rotation.z = lerp_angle(_pivots["ShoulderR"].rotation.z, 0.0, k)
+		var ember: Node3D = _pivots["ShoulderL"].get_node_or_null("Ember") as Node3D
+		if ember != null:
+			ember.queue_free()  # phone away
 
 	# Hit flash, flinch, telegraph glow.
 	_flash = maxf(_flash - delta / 0.12, 0.0)
@@ -389,12 +631,30 @@ func _build_visual() -> void:
 	_pivots = NeonMannequin.build(self, faction_color)
 	_visual = _pivots["Visual"]
 	_dress()
-	# Gun held at the end of the right arm.
+	# Weapon held at the end of the right arm (arm hangs along -Y).
 	var gun_box: BoxMesh = BoxMesh.new()
-	gun_box.size = Vector3(0.05, 0.22, 0.09)
-	_gun = NeonParts.create(gun_box, faction_color, 0.01)
-	_gun.position = Vector3(-0.1, -0.62, -0.03)
+	match weapon_kind:
+		"pipe":  # a length of pipe sticking out past the fist
+			gun_box.size = Vector3(0.05, 0.85, 0.05)
+			_gun = NeonParts.create(gun_box, faction_color, 0.01)
+			_gun.position = Vector3(-0.1, -0.85, -0.03)
+		"knife":
+			gun_box.size = Vector3(0.02, 0.3, 0.05)
+			_gun = NeonParts.create(gun_box, faction_color.lerp(Color.WHITE, 0.4), 0.01)
+			_gun.position = Vector3(-0.1, -0.72, -0.03)
+		_:
+			gun_box.size = Vector3(0.05, 0.22, 0.09)
+			_gun = NeonParts.create(gun_box, faction_color, 0.01)
+			_gun.position = Vector3(-0.1, -0.62, -0.03)
 	_pivots["ShoulderR"].add_child(_gun)
+	if unaware and idle_pose == "phone":
+		# The phone screen glowing at the raised left hand.
+		var phone: BoxMesh = BoxMesh.new()
+		phone.size = Vector3(0.015, 0.13, 0.07)
+		var e: Node3D = NeonParts.create(phone, Color(0.75, 0.9, 1.0) * 2.5, 0.004)
+		e.name = "Ember"
+		e.position = Vector3(0.06, -0.6, -0.02)
+		_pivots["ShoulderL"].add_child(e)
 	_muzzle = Marker3D.new()
 	_muzzle.position = Vector3(0, -0.13, 0)
 	_gun.add_child(_muzzle)

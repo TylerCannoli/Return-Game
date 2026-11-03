@@ -311,6 +311,7 @@ func _fire() -> void:
 		_slide_locked = true
 	Sfx.play(fire_sound, fire_volume_db, 0.06)
 	GameEvents.ammo_changed.emit(_in_mag, mag_size)
+	GameEvents.noise_made.emit(global_position, 18.0)
 
 	var from: Vector3 = _camera.global_position
 	var basis: Basis = _camera.global_basis

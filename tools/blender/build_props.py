@@ -1282,6 +1282,538 @@ def build_traffic_cone():
 
 
 # =================================================================================
+# Alley
+# =================================================================================
+def _bake(o):
+    """Applies an object's transform so its vertices are in world space."""
+    bpy.ops.object.select_all(action="DESELECT")
+    o.select_set(True)
+    bpy.context.view_layer.objects.active = o
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    return o
+
+
+def stroke(a, b, w, depth, normal, kind="g"):
+    """Flat glowing stroke from a to b, w wide in the face plane, depth along `normal`."""
+    return bar(a, b, w, depth, kind=kind, up=normal)
+
+
+GLYPHS = [
+    [((-0.4, 0.4), (0.4, 0.4)), ((0.0, 0.4), (0.0, -0.4)), ((-0.3, -0.1), (0.3, -0.1))],
+    [((-0.4, 0.4), (-0.4, -0.4)), ((-0.4, 0.4), (0.4, 0.4)), ((0.0, 0.1), (0.4, -0.4))],
+    [((-0.4, 0.3), (0.4, 0.3)), ((0.4, 0.3), (-0.2, -0.4)), ((-0.05, 0.0), (0.4, -0.4))],
+    [((-0.4, -0.4), (0.0, 0.4)), ((0.0, 0.4), (0.4, -0.4)), ((-0.3, 0.45), (0.3, 0.45))],
+    [((-0.4, 0.4), (0.4, 0.4)), ((-0.4, 0.4), (-0.4, -0.4)), ((-0.4, -0.4), (0.4, -0.4)), ((0.1, 0.0), (0.4, 0.0))],
+    [((0.0, 0.45), (0.0, -0.45)), ((-0.4, 0.2), (0.4, 0.2)), ((-0.35, -0.3), (0.35, -0.15))],
+    [((-0.4, 0.4), (0.4, -0.4)), ((-0.4, -0.1), (-0.1, -0.4)), ((0.1, 0.4), (0.4, 0.1))],
+]
+
+
+def glyph(idx, centre, size, u_axis, v_axis, normal, w=0.03, depth=0.02):
+    c, u, v = Vector(centre), Vector(u_axis), Vector(v_axis)
+    for (u0, v0), (u1, v1) in GLYPHS[idx % len(GLYPHS)]:
+        stroke(c + u * u0 * size + v * v0 * size, c + u * u1 * size + v * v1 * size, w, depth, normal)
+
+
+def tube_rect(centre, half_u, half_v, u_axis, v_axis, normal, w=0.03, depth=0.025):
+    c, u, v = Vector(centre), Vector(u_axis), Vector(v_axis)
+    pts = [c - u * half_u - v * half_v, c + u * half_u - v * half_v, c + u * half_u + v * half_v, c - u * half_u + v * half_v]
+    for a, b in zip(pts, pts[1:] + pts[:1]):
+        stroke(a - (b - a).normalized() * w / 2, b + (b - a).normalized() * w / 2, w, depth, normal)
+
+
+def build_dumpster():
+    L = 1.82
+    prism([(-0.48, 0.2), (0.44, 0.2), (0.52, 1.1), (-0.52, 1.16)], L, axis="X")
+    zbox((L - 0.1, 0.86, 0.04), (0, -0.02, 0.17))  # floor skid
+    # Ribs down the front and back, rim band along the top.
+    for x in (-0.6, 0.0, 0.6):
+        bar((x, 0.465, 0.22), (x, 0.545, 1.08), 0.07, 0.04, up=(0, 1, 0))
+        bar((x, -0.505, 0.22), (x, -0.545, 1.12), 0.07, 0.04, up=(0, 1, 0))
+    bar((-L / 2 - 0.02, 0.54, 1.06), (L / 2 + 0.02, 0.54, 1.06), 0.08, 0.05, up=(0, 1, 0))
+    bar((-L / 2 - 0.02, -0.54, 1.11), (L / 2 + 0.02, -0.54, 1.11), 0.08, 0.05, up=(0, 1, 0))
+    for sx in (-1, 1):
+        # Side lifting pockets (sleeves open front to back).
+        p = zbox((0.1, 0.62, 0.2), (sx * (L / 2 + 0.05), -0.02, 0.62))
+        cut(p, cutter((0.06, 0.8, 0.12), (sx * (L / 2 + 0.05), -0.02, 0.72)))
+        zbox((0.05, 0.9, 0.06), (sx * (L / 2 + 0.02), -0.02, 0.95))
+        for sy in (-1, 1):
+            # Casters.
+            x, y = sx * 0.72, sy * 0.33
+            zbox((0.1, 0.1, 0.03), (x, y, 0.15))
+            for dx in (-0.035, 0.035):
+                zbox((0.015, 0.06, 0.09), (x + dx, y, 0.07))
+            cyl(0.07, 0.05, (x, y, 0.07), rot=(0, 90, 0), verts=8)
+    # Hinge pin and two lids (the right one propped open on a brick of trash).
+    rod((-L / 2, -0.55, 1.17), (L / 2, -0.55, 1.17), 0.02, 6)
+    slope = -math.degrees(math.atan2(0.06, 1.04))
+    for sx, ang in ((-1, slope), (1, 16.0)):
+        m = Matrix.Translation((sx * 0.46, -0.53, 1.17)) @ Matrix.Rotation(math.radians(ang), 4, "X")
+        box((0.9, 1.08, 0.04), tuple(m @ Vector((0, 0.54, 0.02))), rot=(ang, 0, 0))
+        box((0.9, 0.03, 0.09), tuple(m @ Vector((0, 1.08, -0.01))), rot=(ang, 0, 0))
+        for t in (0.3, 0.7):
+            box((0.84, 0.05, 0.025), tuple(m @ Vector((0, 1.08 * t, 0.05))), rot=(ang, 0, 0))
+        box((0.14, 0.04, 0.03), tuple(m @ Vector((0, 1.1, 0.04))), rot=(ang, 0, 0))
+    rod((0.55, 0.36, 1.08), (0.5, 0.32, 1.41), 0.018, 6)  # the stick propping the lid
+    zbox((1.9, 1.1, 1.2), (0, 0, 0), kind="c")
+
+
+def _bag(loc, r, scale, knot=True):
+    o = _bake(ico(r, loc, jitter=0.16, scale=scale))
+    for v in o.data.vertices:
+        v.co.z = max(v.co.z, 0.0)
+    top = max(v.co.z for v in o.data.vertices)
+    if knot:
+        x, y = loc[0], loc[1]
+        cyl(0.07, 0.1, (x, y, top + 0.02), verts=5, r2=0.025)
+        for s in (-1, 1):
+            ico(0.045, (x + s * 0.05, y, top + 0.09), jitter=0.1, scale=(1.4, 0.6, 0.8))
+
+
+def build_trash_bags():
+    _bag((-0.3, -0.1, 0.28), 0.36, (1.0, 0.95, 0.8))
+    _bag((0.3, -0.12, 0.26), 0.34, (1.05, 0.9, 0.78))
+    _bag((0.0, 0.25, 0.22), 0.3, (1.1, 0.85, 0.75))
+    _bag((0.05, -0.05, 0.5), 0.27, (0.95, 0.9, 0.85))
+    zbox((1.1, 0.85, 0.55), (0, 0, 0), kind="c")
+
+
+def build_oil_drum():
+    R0 = 0.3
+    lathe([(R0 - 0.015, 0.0), (R0, 0.02), (R0, 0.88), (R0 - 0.01, 0.9), (R0 - 0.035, 0.9), (R0 - 0.035, 0.12)], 10)
+    for z in (0.3, 0.6):
+        zcyl(R0 + 0.015, 0.035, (0, 0, z - 0.017), verts=10)
+    zcyl(R0 + 0.008, 0.025, (0, 0, 0.86), verts=10)  # top chime
+    zcyl(R0 + 0.008, 0.025, (0, 0, 0.015), verts=10)  # bottom chime
+    # Charred lip: a dark ring sitting just inside the rim.
+    zcyl(R0 - 0.04, 0.03, (0, 0, 0.82), verts=10)
+    cut(BODY[-1], cyl(R0 - 0.08, 0.2, (0, 0, 0.83), verts=10, kind=None))
+    zcyl(R0, 0.9, (0, 0, 0), verts=8, kind="c")
+
+
+def build_ac_unit():
+    """Origin at the back-bottom centre of the cabinet (wall at -Y); the bracket reaches 0.4 m below."""
+    W, D, H = 0.9, 0.6, 0.6
+    b = zbox((W, D, H), (0, D / 2, 0))
+    fx, fz = -0.15, 0.3
+    cut(b, cyl(0.24, 0.12, (fx, D, fz), rot=(90, 0, 0), verts=12, kind=None))
+    for z in (0.1, 0.18, 0.26, 0.34, 0.42, 0.5):
+        cut(b, cutter((0.2, 0.06, 0.025), (0.3, D, z)))
+    for k in range(3):
+        a = math.radians(90 + 120 * k)
+        box((0.17, 0.01, 0.07), (fx + 0.11 * math.cos(a), D - 0.04, fz + 0.11 * math.sin(a)), rot=(25, -math.degrees(a), 0))
+    cyl(0.05, 0.04, (fx, D - 0.035, fz), rot=(90, 0, 0), verts=8)
+    for dz in (-0.16, -0.08, 0.0, 0.08, 0.16):
+        hw = math.sqrt(0.245 ** 2 - dz ** 2)
+        rod((fx - hw, D + 0.005, fz + dz), (fx + hw, D + 0.005, fz + dz), 0.006, 4)
+    rod((fx, D + 0.012, fz - 0.24), (fx, D + 0.012, fz + 0.24), 0.008, 4)
+    zbox((W + 0.04, D + 0.02, 0.03), (0, D / 2, H))  # lid
+    # Pipe stubs on the right side, into the wall.
+    for z in (0.15, 0.25):
+        cyl(0.02, 0.08, (W / 2 + 0.04, 0.12, z), rot=(0, 90, 0), verts=6)
+        rod((W / 2 + 0.08, 0.12, z), (W / 2 + 0.08, 0.02, z), 0.015, 6)
+    # Bracket: two angle arms with diagonal braces off wall plates.
+    for x in (-0.35, 0.35):
+        zbox((0.07, 0.02, 0.45), (x, 0.01, -0.4))
+        zbox((0.05, D - 0.02, 0.04), (x, D / 2, -0.04))
+        bar((x, 0.03, -0.35), (x, D - 0.1, -0.04), 0.04)
+    no_collision()
+
+
+def build_fire_escape():
+    """One storey. Origin at the back-centre of the platform at floor level (wall at -Y).
+    Stack copies at z = 3.2 * k: each storey's stair arrives through the opening in the next deck."""
+    W, D, ST = 3.0, 1.3, 3.2
+    xb, xt = 1.4, -0.9  # stair foot / head (x)
+    xo = xt + (xb - xt) * (2.0 / ST)  # end of the deck opening the stair from below comes through
+    hx = W / 2 - 0.03
+    # Deck frame.
+    for y in (0.03, D - 0.03):
+        bar((-W / 2, y, -0.04), (W / 2, y, -0.04), 0.06, 0.08)
+    for x in (-hx, hx):
+        bar((x, 0.0, -0.04), (x, D, -0.04), 0.06, 0.08)
+    bar((xt, 0.6, -0.03), (xo, 0.6, -0.03), 0.05, 0.06)
+    for x in (xt, xo):
+        bar((x, 0.6, -0.03), (x, D - 0.03, -0.03), 0.05, 0.06)
+    # Slats (short where the opening is).
+    x = -hx + 0.1
+    while x < hx - 0.05:
+        y1 = 0.6 if xt < x < xo else D - 0.05
+        zbox((0.05, y1 - 0.05, 0.025), (x, 0.05 + (y1 - 0.05) / 2, -0.025))
+        x += 0.12
+    # Railings: front and both ends, plus a guard on the opening's inner edge.
+    for px in (-hx, -0.5, 0.5, hx):
+        rod((px, D - 0.03, 0), (px, D - 0.03, 1.0), 0.02, 6)
+    for x in (-hx, hx):
+        rod((x, 0.05, 0), (x, 0.05, 1.0), 0.02, 6)
+    for z, r in ((1.0, 0.025), (0.5, 0.012)):
+        rod((-hx, D - 0.03, z), (hx, D - 0.03, z), r, 6)
+        for x in (-hx, hx):
+            rod((x, 0.05, z), (x, D - 0.03, z), r, 6)
+    rod((xo, 0.58, 0), (xo, 0.58, 1.0), 0.015, 6)
+    rod((xt, 0.58, 1.0), (xo, 0.58, 1.0), 0.015, 6)
+    # Stair up to the next storey.
+    for y in (0.66, 1.2):
+        bar((xb + 0.12, y, -0.08), (xt - 0.05, y, ST + 0.02), 0.2, 0.03, up=(0, 1, 0))
+        bar((xb, y, 0.95), (xt, y, ST + 0.95), 0.04, 0.04, up=(0, 1, 0))
+        rod((xb, y, 0), (xb, y, 0.95), 0.016, 6)
+    n = 12
+    for i in range(1, n):
+        t = i / n
+        box((0.2, 0.5, 0.03), (xb - (xb - xt) * t, 0.93, ST * t - 0.015))
+    for i in range(1, 4):
+        t = i / 4
+        rod((xb - (xb - xt) * t, 1.2, ST * t), (xb - (xb - xt) * t, 1.2, ST * t + 0.95), 0.01, 4)
+    # Roof-access ladder stub on the wall side.
+    for x in (1.0, 1.36):
+        rod((x, 0.14, 0), (x, 0.14, 1.7), 0.018, 6)
+    for k in range(1, 6):
+        rod((1.0, 0.14, k * 0.3), (1.36, 0.14, k * 0.3), 0.012, 4)
+    # Wall brackets: plates and knee braces under the deck.
+    for x in (-1.35, 0.0, 1.35):
+        zbox((0.12, 0.02, 0.8), (x, 0.01, -0.75))
+        bar((x, 0.03, -0.7), (x, D - 0.08, -0.07), 0.05)
+        bar((x, 0.0, -0.06), (x, D - 0.05, -0.06), 0.05, 0.05)
+    no_collision()
+
+
+def build_neon_sign_vertical():
+    """Blade sign standing out from the wall. Origin at the bracket's wall point at the sign's vertical
+    centre (wall at -Y); the blade's faces look along +-X, its outer edge along +Y."""
+    H, Wd, T = 2.4, 0.5, 0.15
+    y0 = 0.18
+    yc = y0 + Wd / 2
+    zbox((T, Wd, H), (0, yc, -H / 2))
+    for z in (-H / 2 - 0.05, H / 2):
+        zbox((T + 0.04, Wd + 0.04, 0.05), (0, yc, z))
+    zbox((0.08, 0.03, 2.0), (0, 0.015, -1.0))  # wall rail
+    for z in (-0.9, 0.0, 0.9):
+        zbox((0.05, y0 - 0.03, 0.05), (0, 0.03 + (y0 - 0.03) / 2, z - 0.025))
+        bar((0, 0.03, z - 0.25), (0, y0, z - 0.03), 0.03)
+    for s in (-1, 1):
+        n = (s, 0, 0)
+        fx = s * (T / 2 + 0.012)
+        tube_rect((fx, yc, 0), Wd / 2 - 0.05, H / 2 - 0.06, (0, 1, 0), (0, 0, 1), n)
+        for k in range(5):
+            glyph(k + (0 if s > 0 else 2), (fx, yc, 0.84 - k * 0.42), 0.3, (0, s, 0), (0, 0, 1), n)
+    stroke((0, y0 + Wd + 0.012, -H / 2 + 0.08), (0, y0 + Wd + 0.012, H / 2 - 0.08), 0.04, 0.025, (0, 1, 0))
+    no_collision()
+
+
+def build_neon_sign_box():
+    """Flush wall box sign. Origin at the centre of its back face (wall at -Y)."""
+    W, D, H = 2.4, 0.25, 0.7
+    b = zbox((W, D, H), (0, D / 2, -H / 2))
+    cut(b, cutter((W - 0.12, 0.08, H - 0.12), (0, D, 0)))
+    n = (0, 1, 0)
+    yf = D - 0.03
+    tube_rect((0, yf, 0), W / 2 - 0.1, H / 2 - 0.1, (1, 0, 0), (0, 0, 1), n, w=0.03)
+    for k in range(5):
+        glyph((k * 3) % len(GLYPHS), (-0.88 + k * 0.44, yf, 0.0), 0.36, (1, 0, 0), (0, 0, 1), n)
+    for x in (-1.0, 1.0):
+        zbox((0.1, 0.04, 0.04), (x, 0.02, H / 2))  # top fixing lugs
+    no_collision()
+
+
+def build_wall_lamp():
+    """Caged bulb on a bracket. Origin at the wall point (wall at -Y)."""
+    zbox((0.12, 0.02, 0.2), (0, 0.01, -0.06))
+    zbox((0.05, 0.03, 0.05), (0, 0.035, 0.02))
+    bar((0, 0.05, 0.045), (0, 0.22, 0.17), 0.03)
+    bar((0, 0.2, 0.17), (0, 0.3, 0.17), 0.03)
+    rod((0, 0.3, 0.17), (0, 0.3, 0.1), 0.01, 6)
+    zcyl(0.15, 0.08, (0, 0.3, 0.02), verts=8, r2=0.05)
+    zcyl(0.03, 0.04, (0, 0.3, -0.02), verts=6)
+    ico(0.055, (0, 0.3, -0.08), jitter=0.0, kind="g", spin=(0, 0, 0))
+    n = 6
+    pts_top, pts_bot = [], []
+    for k in range(n):
+        a = 2 * math.pi * k / n
+        pts_top.append((0.12 * math.cos(a), 0.3 + 0.12 * math.sin(a), 0.02))
+        pts_bot.append((0.05 * math.cos(a), 0.3 + 0.05 * math.sin(a), -0.17))
+    for k in range(n):
+        mid = (0.1 * math.cos(2 * math.pi * k / n), 0.3 + 0.1 * math.sin(2 * math.pi * k / n), -0.1)
+        rod(pts_top[k], mid, 0.006, 4)
+        rod(mid, pts_bot[k], 0.006, 4)
+    for k in range(n):
+        a, b = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+        rod((0.1 * math.cos(a), 0.3 + 0.1 * math.sin(a), -0.1), (0.1 * math.cos(b), 0.3 + 0.1 * math.sin(b), -0.1), 0.006, 4)
+    zcyl(0.055, 0.015, (0, 0.3, -0.18), verts=6)
+    no_collision()
+
+
+def build_pipe_cluster():
+    """Three pipes up a wall. Origin at the base centre against the wall (wall at -Y)."""
+    pipes = [(-0.17, 0.11, 0.055, 0.0, 6.0), (0.0, 0.16, 0.075, 0.35, 5.7), (0.17, 0.11, 0.045, 0.7, 5.9)]
+    for x, y, r, z0, z1 in pipes:
+        rod((x, y, z0), (x, y, z1), r, 8)
+        for z in (z0, z1):
+            if z <= 0.01 or z >= 5.99:
+                continue
+            ico(r * 1.15, (x, y, z), jitter=0.0, spin=(0, 0, 22.5))
+            rod((x, y, z), (x, 0.0, z), r, 8)
+            cyl(r + 0.02, 0.025, (x, 0.02, z), rot=(90, 0, 0), verts=8)
+        for z in (z0 + 1.6, z0 + 3.5):
+            if z < z1 - 0.3:
+                zcyl(r + 0.015, 0.05, (x, y, z), verts=8)  # flanges
+    for z in (1.4, 3.0, 4.6):
+        zbox((0.52, 0.03, 0.06), (0, 0.015, z))
+        zbox((0.5, 0.025, 0.05), (0, 0.24, z))
+        for x in (-0.25, 0.25):
+            zbox((0.03, 0.23, 0.05), (x, 0.13, z))
+    no_collision()
+
+
+def build_cardboard_boxes():
+    def cbox(size, base, yaw, flaps=False):
+        w, d, h = size
+        zbox(size, base, rot=(0, 0, yaw))
+        m = Matrix.Translation(base) @ Matrix.Rotation(math.radians(yaw), 4, "Z")
+        zbox((0.06, d + 0.006, 0.004), tuple(m @ Vector((0, 0, h))), rot=(0, 0, yaw))  # tape
+        zbox(size, base, rot=(0, 0, yaw), kind="c")
+        if flaps:
+            for s in (-1, 1):
+                hm = m @ Matrix.Translation((0, s * d / 2, h)) @ Matrix.Rotation(math.radians(-s * 110), 4, "X")
+                box((w - 0.01, d / 2, 0.006), tuple(hm @ Vector((0, s * d / 4, 0))),
+                    rot=tuple(math.degrees(a) for a in hm.to_euler()))
+    cbox((0.55, 0.48, 0.42), (-0.2, -0.05, 0), 4)
+    cbox((0.42, 0.4, 0.36), (0.28, 0.12, 0), -12)
+    cbox((0.45, 0.36, 0.34), (-0.12, -0.02, 0.42), 14, flaps=True)
+
+
+def build_pallet():
+    for y in (-0.45, 0.0, 0.45):
+        zbox((1.2, 0.1, 0.022), (0, y, 0))
+        for x in (-0.55, 0.0, 0.55):
+            zbox((0.1, 0.12, 0.085), (x, y, 0.022))
+    for x in (-0.55, 0.0, 0.55):
+        zbox((0.1, 1.0, 0.022), (x, 0, 0.107))
+    for k in range(7):
+        zbox((1.2, 0.1, 0.022), (0, -0.45 + k * 0.15, 0.129))
+    zbox((1.2, 1.0, 0.15), (0, 0, 0), kind="c")
+
+
+def _clip(p, d, lo, hi):
+    """Clips the infinite line p + t*d (2D) to the box lo..hi; returns two points or None."""
+    t0, t1 = -1e9, 1e9
+    for i in range(2):
+        if abs(d[i]) < 1e-9:
+            if not lo[i] <= p[i] <= hi[i]:
+                return None
+            continue
+        a, b = (lo[i] - p[i]) / d[i], (hi[i] - p[i]) / d[i]
+        t0, t1 = max(t0, min(a, b)), min(t1, max(a, b))
+    if t1 - t0 < 0.05:
+        return None
+    return (p[0] + d[0] * t0, p[1] + d[1] * t0), (p[0] + d[0] * t1, p[1] + d[1] * t1)
+
+
+def build_chainlink_fence():
+    W, H = 3.0, 2.3
+    hx = W / 2
+    for x in (-hx, hx):
+        zcyl(0.08, 0.05, (x, 0, 0), verts=6)
+        zcyl(0.035, H + 0.05, (x, 0, 0), verts=8)
+        zcyl(0.045, 0.06, (x, 0, H + 0.02), verts=8)
+        # Barbed-wire arm angled out over +Y.
+        bar((x, 0, H + 0.04), (x, 0.32, H + 0.36), 0.04, 0.03)
+    rod((-hx, 0, H - 0.03), (hx, 0, H - 0.03), 0.025, 8)
+    rod((-hx, 0, 0.1), (hx, 0, 0.1), 0.008, 4)  # tension wire
+    lo, hi = (-hx + 0.04, 0.12), (hx - 0.04, H - 0.06)
+    step = 0.34
+    for s in (1, -1):
+        for k in range(-12, 14):
+            seg = _clip((k * step, 0.0), (1.0, s * 1.0), lo, hi)
+            if seg:
+                (x0, z0), (x1, z1) = seg
+                rod((x0, 0.0, z0), (x1, 0.0, z1), 0.005, 4)
+    for t in (0.33, 0.66, 1.0):
+        y, z = 0.32 * t, H + 0.04 + 0.32 * t
+        rod((-hx, y, z), (hx, y, z), 0.005, 4)
+        for k in range(8):
+            x = -hx + 0.2 + k * (W - 0.4) / 7 + (0.06 if t < 0.5 else 0.0)
+            bar((x - 0.03, y, z - 0.03), (x + 0.03, y, z + 0.03), 0.008)
+            bar((x - 0.03, y, z + 0.03), (x + 0.03, y, z - 0.03), 0.008)
+    zbox((W, 0.1, H + 0.3), (0, 0, 0), kind="c")
+
+
+def build_jersey_barrier():
+    prof = [(-0.3, 0.0), (0.3, 0.0), (0.3, 0.08), (0.18, 0.33), (0.08, 0.9), (-0.08, 0.9), (-0.18, 0.33), (-0.3, 0.08)]
+    b = prism(prof, 2.2, axis="X")
+    for x in (-0.6, 0.6):
+        cut(b, cutter((0.3, 0.8, 0.16), (x, 0, 0.0)))
+    for x in (-0.95, 0.95):
+        cut(b, cutter((0.06, 0.04, 0.04), (x, 0, 0.9)))  # lifting holes
+    prism(prof, 2.2, axis="X", kind="c")
+
+
+def build_traffic_light():
+    zcyl(0.22, 0.08, (0, 0, 0), verts=8)
+    zcyl(0.12, 5.42, (0, 0, 0.08), verts=8, r2=0.085)
+    zcyl(0.1, 0.06, (0, 0, 5.5), verts=8, r2=0.05)
+    zbox((0.24, 0.16, 0.36), (0, 0.13, 1.0))  # push-button / control box
+    zbox((0.08, 0.02, 0.08), (0, 0.22, 1.18), kind="g")
+    # Arm along +X with a brace.
+    zcyl(0.11, 0.18, (0, 0, 5.15), verts=8)
+    rod((0, 0, 5.25), (3.0, 0, 5.3), 0.06, 8)
+    zcyl(0.065, 0.02, (3.0, 0, 5.29), verts=8)
+    rod((0.05, 0, 4.6), (1.3, 0, 5.24), 0.03, 6)
+    # Signal head hanging under the arm end, lamps facing +Y.
+    hx = 2.65
+    rod((hx, 0, 5.3), (hx, 0, 5.14), 0.025, 6)
+    zbox((0.36, 0.28, 0.96), (hx, 0, 4.18))
+    zbox((0.58, 0.03, 1.16), (hx, -0.15, 4.08))
+    for i, z in enumerate((4.98, 4.66, 4.34)):
+        cyl(0.11, 0.03, (hx, 0.15, z), rot=(90, 0, 0), verts=10, kind="g" if i == 1 else "b")
+        box((0.3, 0.2, 0.02), (hx, 0.24, z + 0.14), rot=(-12, 0, 0))
+        for sx in (-1, 1):
+            box((0.02, 0.18, 0.14), (hx + sx * 0.14, 0.23, z + 0.07))
+    zcyl(0.1, 5.5, (0, 0, 0), verts=8, kind="c")
+
+
+def build_utility_box():
+    W, D, H = 0.8, 0.4, 1.1
+    zbox((W - 0.08, D - 0.06, 0.08), (0, 0, 0))
+    zbox((W, D, H), (0, 0, 0.08))
+    zbox((W + 0.06, D + 0.06, 0.04), (0, 0, 0.08 + H))
+    zbox((W - 0.04, D - 0.02, 0.03), (0, 0, 0.12 + H))
+    for sx in (-1, 1):
+        x = sx * 0.195
+        zbox((0.37, 0.015, 1.0), (x, D / 2 + 0.007, 0.13))
+        for z0 in (0.2, 0.85):
+            for k in range(4):
+                box((0.26, 0.012, 0.025), (x, D / 2 + 0.02, z0 + k * 0.045), rot=(35, 0, 0))
+        zbox((0.025, 0.035, 0.12), (sx * 0.04, D / 2 + 0.02, 0.6))
+    prism([(-0.06, -0.05), (0.06, -0.05), (0.0, 0.055)], 0.01, loc=(-0.2, D / 2 + 0.02, 0.65))
+    zbox((0.03, 0.012, 0.03), (0.3, D / 2 + 0.02, 1.08), kind="g")
+    zbox((0.03, 0.012, 0.03), (0.24, D / 2 + 0.02, 1.08))
+    zbox((W, D, 1.22), (0, 0, 0), kind="c")
+
+
+def build_steam_vent():
+    g = zbox((0.8, 0.8, 0.05), (0, 0, 0))
+    for k in range(6):
+        cut(g, cutter((0.6, 0.055, 0.08), (0, -0.25 + k * 0.1, 0.05)))
+    zbox((0.04, 0.6, 0.03), (0, 0, 0.0))
+    no_collision()
+
+
+def build_laundry_line():
+    """Sagging line between two walls. Origin at the line's centre: the midpoint of its two
+    attachment points (walls at +-X); everything hangs below."""
+    span, sag = 6.0, 0.4
+
+    def zf(x):
+        t = (x + span / 2) / span
+        return -sag * 4 * t * (1 - t)
+
+    pts = [(-span / 2 + span * k / 16, 0, zf(-span / 2 + span * k / 16)) for k in range(17)]
+    for a, b in zip(pts, pts[1:]):
+        rod(a, b, 0.008, 4)
+    for s in (-1, 1):
+        zbox((0.02, 0.08, 0.1), (s * (span / 2 - 0.01), 0, -0.05))
+        rod((s * (span / 2 - 0.02), 0, 0), (s * (span / 2 - 0.08), 0, 0), 0.01, 4)
+    shirt = [(-0.1, 0), (-0.25, -0.03), (-0.34, -0.18), (-0.25, -0.25), (-0.19, -0.18), (-0.2, -0.62),
+             (0.2, -0.62), (0.19, -0.18), (0.25, -0.25), (0.34, -0.18), (0.25, -0.03), (0.1, 0), (0, -0.07)]
+    towel = [(-0.24, 0), (0.24, 0), (0.25, -0.72), (-0.23, -0.7)]
+    pants = [(-0.18, 0), (0.18, 0), (0.21, -0.78), (0.05, -0.78), (0.0, -0.22), (-0.05, -0.78), (-0.21, -0.78)]
+    small = [(-0.16, 0), (0.16, 0), (0.15, -0.36), (-0.16, -0.35)]
+    hang = [(-2.2, shirt), (-1.35, towel), (-0.5, pants), (0.35, shirt), (1.15, small), (1.95, shirt)]
+    for i, (x, shape) in enumerate(hang):
+        z = zf(x)
+        slope = (zf(x + 0.01) - zf(x - 0.01)) / 0.02
+        m = (Matrix.Translation((x, 0.012 * (1 if i % 2 else -1), z - 0.005))
+             @ Matrix.Rotation(math.radians(R.uniform(-6, 6)), 4, "Z")
+             @ Matrix.Rotation(-math.atan(slope), 4, "Y"))
+        flat = [tuple(m @ Vector((u, 0, v))) for u, v in shape]
+        sheet(flat, 0.012)
+        hw = max(u for u, _ in shape) * 0.8
+        for u in (-hw, hw):
+            p = m @ Vector((u, 0, 0.0))
+            box((0.015, 0.03, 0.06), tuple(p))
+    no_collision()
+
+
+def build_manhole():
+    zcyl(0.4, 0.03, (0, 0, 0), verts=12)
+    ring = zcyl(0.34, 0.012, (0, 0, 0.03), verts=12)
+    cut(ring, zcyl(0.31, 0.05, (0, 0, 0.01), verts=12, kind=None))
+    for k in range(-2, 3):
+        c = k * 0.1
+        hw = math.sqrt(0.27 ** 2 - c ** 2)
+        zbox((2 * hw, 0.022, 0.01), (0, c, 0.03))
+        zbox((0.022, 2 * hw, 0.01), (c, 0, 0.03), rot=(0, 0, 0))
+    zcyl(0.05, 0.014, (0, 0, 0.03), verts=6)
+    no_collision()
+
+
+def build_tunnel_light():
+    """Ceiling strip light. Origin at the top centre (mounting point); it hangs down -Z."""
+    for x in (-0.6, 0.6):
+        zbox((0.1, 0.1, 0.008), (x, 0, -0.008))
+        rod((x, 0, -0.008), (x, 0, -0.03), 0.008, 4)
+    zbox((1.6, 0.15, 0.05), (0, 0, -0.08))
+    for s in (-1, 1):
+        zbox((0.03, 0.15, 0.07), (s * 0.785, 0, -0.1))
+        zbox((1.54, 0.015, 0.02), (0, s * 0.065, -0.1))
+    cyl(0.025, 1.5, (0, 0, -0.085), rot=(0, 90, 0), verts=6, kind="g")
+    no_collision()
+
+
+def build_van():
+    W, L = 1.96, 5.0
+    prof = [(-2.5, 0.38), (2.45, 0.38), (2.5, 0.92), (2.35, 1.12), (1.75, 1.28), (1.2, 2.28), (1.0, 2.4), (-2.5, 2.4)]
+    body = prism(prof, W, axis="X")
+    for y in (-1.6, 1.7):
+        cut(body, cyl(0.46, W + 0.2, (0, y, 0.4), rot=(0, 90, 0), verts=10, kind=None))
+    # Wheels.
+    for y in (-1.6, 1.7):
+        for sx in (-1, 1):
+            x = sx * (W / 2 - 0.13)
+            cyl(0.38, 0.24, (x, y, 0.38), rot=(0, 90, 0), verts=10)
+            cyl(0.2, 0.04, (x + sx * 0.12, y, 0.38), rot=(0, 90, 0), verts=8)
+    # Bumpers, grille, headlights, tail lights.
+    zbox((W + 0.04, 0.16, 0.24), (0, 2.5, 0.32))
+    zbox((W + 0.04, 0.16, 0.22), (0, -2.52, 0.32))
+    zbox((1.0, 0.03, 0.22), (0, 2.49, 0.66))
+    for k in range(3):
+        zbox((0.96, 0.02, 0.02), (0, 2.51, 0.69 + k * 0.06))
+    for sx in (-1, 1):
+        zbox((0.32, 0.03, 0.14), (sx * 0.72, 2.49, 0.72), kind="g")
+        zbox((0.1, 0.03, 0.45), (sx * 0.9, -2.515, 0.75), kind="g")
+        # Mirrors.
+        bar((sx * W / 2, 1.55, 1.55), (sx * (W / 2 + 0.18), 1.6, 1.55), 0.03)
+        zbox((0.05, 0.12, 0.24), (sx * (W / 2 + 0.2), 1.6, 1.43))
+        # Cab side windows (proud panels so their outline reads).
+        sheet([(sx * (W / 2 + 0.004), 1.0, 1.42), (sx * (W / 2 + 0.004), 1.68, 1.42),
+               (sx * (W / 2 + 0.004), 1.28, 2.1), (sx * (W / 2 + 0.004), 1.0, 2.2)], 0.012)
+        zbox((0.01, 0.03, 1.0), (sx * (W / 2 + 0.005), 0.95, 1.0))
+    # Windscreen panel and roof rails.
+    d = Vector((0, 1.2 - 1.75, 2.28 - 1.28)).normalized()
+    nrm = Vector((0, -d.z, d.y)) * -1
+    a, b = Vector((0, 1.73, 1.33)) + nrm * 0.01, Vector((0, 1.23, 2.24)) + nrm * 0.01
+    sheet([tuple(a + Vector((-0.86, 0, 0))), tuple(a + Vector((0.86, 0, 0))),
+           tuple(b + Vector((0.82, 0, 0))), tuple(b + Vector((-0.82, 0, 0)))], 0.012)
+    for sx in (-0.7, 0.7):
+        zbox((0.04, 3.3, 0.04), (sx, -0.8, 2.4))
+    # Rear doors with handles and a split.
+    for sx in (-1, 1):
+        zbox((W / 2 - 0.07, 0.02, 1.8), (sx * (W / 4 + 0.005), -2.505, 0.5))
+        zbox((0.03, 0.04, 0.16), (sx * 0.08, -2.53, 1.25))
+        zbox((0.5, 0.012, 0.35), (sx * (W / 4 + 0.005), -2.517, 1.8))  # rear windows
+    # Sliding side door on the right (+X), its rail and handle.
+    zbox((0.02, 1.3, 1.82), (W / 2 + 0.006, 0.1, 0.52))
+    zbox((0.02, 2.4, 0.03), (W / 2 + 0.01, -0.4, 1.55))
+    zbox((0.04, 0.16, 0.04), (W / 2 + 0.025, 0.65, 1.25))
+    zbox((0.02, 0.2, 0.06), (-W / 2 - 0.006, 1.0, 1.25))
+    # Side marker strip.
+    for sx in (-1, 1):
+        zbox((0.01, 0.12, 0.04), (sx * (W / 2 + 0.006), -2.35, 0.95), kind="g")
+    zbox((2.0, 3.8, 2.4), (0, -0.6, 0), kind="c")
+    zbox((2.0, 1.2, 1.25), (0, 1.9, 0), kind="c")
+
+
+# =================================================================================
 PROPS = [
     ("market", ["market_stall", "produce_crate", "produce_pile", "produce_melons", "lantern", "string_lights",
                 "torii_gate", "noodle_cart"]),
@@ -1294,6 +1826,9 @@ PROPS = [
     ("park", ["tree_pine", "tree_round", "tree_poplar", "bench", "lamp_post", "icecream_cart", "swing_frame",
               "swing_seat", "slide", "sandbox", "park_bin", "picnic_table"]),
     ("street", ["street_bin", "hydrant", "vending_machine", "street_sign", "bike_rack", "traffic_cone"]),
+    ("alley", ["dumpster", "trash_bags", "oil_drum", "ac_unit", "fire_escape", "neon_sign_vertical", "neon_sign_box",
+               "wall_lamp", "pipe_cluster", "cardboard_boxes", "pallet", "chainlink_fence", "jersey_barrier",
+               "traffic_light", "utility_box", "steam_vent", "laundry_line", "manhole", "tunnel_light", "van"]),
 ]
 
 

@@ -1691,6 +1691,108 @@ def render(name: str) -> list[Path]:
     return written
 
 
+# =====================================================================================
+# THE ALLEY (spec 21): traffic, executions, pickups
+# =====================================================================================
+@sound("car_pass", variants=3, rms=-17.0, over=5.0)
+def car_pass(rng, v):
+    """A car tearing past: a rising roar of tyres and wind that peaks and drops away,
+    with the engine note falling through the Doppler shift."""
+    dur = 2.4
+    length = n(dur)
+    t = t_axis(length)
+    peak = [0.95, 0.85, 1.05][v]
+    width = [0.32, 0.26, 0.38][v]
+    approach = np.exp(-((t - peak) / (width * np.where(t < peak, 1.6, 1.0))) ** 2)
+    # Tyre/wind roar: band noise whose centre sweeps high on approach, low after.
+    fc = lambda tt: 1600 * np.where(tt < peak, 1.0, (420 / 1600) ** np.clip((tt - peak) / 0.6, 0, 1))
+    roar = stft_filter(wn(rng, length), fc, mode="band", bw=1.4) * approach
+    rumble = D.lowpass(wn(rng, length), 180) * approach * 1.4
+    # Engine: a buzzy tone that drops by a Doppler ratio across the peak.
+    f0 = [118.0, 96.0, 140.0][v]
+    ratio = 1.18
+    sm = np.clip((t - peak) / 0.12, -1, 1)
+    fcurve = f0 * ratio ** (-sm)
+    eng = D.drive(f32(D.sine(fcurve, length) + 0.5 * D.sine(fcurve * 2.0, length) + 0.25 * D.sine(fcurve * 3.01, length)) * 1.5, 1.8)
+    eng = D.lowpass(eng, 1400) * approach
+    out = f32(roar * 1.0 + rumble * 0.6 + eng * 0.35)
+    put(out, hp_burst(rng, 0.25, 4000, 0.08, attack=0.06), peak - 0.12, 0.25)  # air slap
+    return fade_tail(out, 0.2)
+
+
+@sound("horn", variants=2, rms=-17.0)
+def horn(rng, v):
+    """A car horn leaned on: two detuned buzzy tones, a little uneven."""
+    dur = [0.75, 0.45][v]
+    length = n(dur)
+    t = t_axis(length)
+    e = f32(np.clip(t / 0.015, 0, 1) * np.clip((dur - t) / 0.05, 0, 1))
+    tone = np.zeros(length)
+    for f, a in ((392.0, 1.0), (494.0, 0.8)):
+        ph = TAU * f * t + 0.3 * np.sin(TAU * 5.5 * t)
+        tone += a * np.tanh(3.0 * np.sin(ph))
+    tone = D.bandpass(f32(tone), 300, 3200)
+    return f32(tone * e)
+
+
+@sound("execute_stab", rms=-14.0, over=6.0)
+def execute_stab(rng, v):
+    """The claw driven through a glass body: a deep punch, a crunch that splinters,
+    the blade's metallic ring and an electric crackle where it sits."""
+    out = zeros(1.4)
+    put(out, D.drive(drop_sine(0.45, 160, 38, 0.03, 0.16, harm=((2, 0.35),)) * 2.4, 2.8), 0.0, 1.0)
+    put(out, D.drive(burst(rng, 0.2, 500, 6000, 0.04) * 2.5, 2.2), 0.0, 0.8)
+    put(out, grains(rng, 0.45, 160, 2500, 13000, glen=(0.001, 0.005), spread=0.3, density_decay=0.12), 0.01, 0.55)
+    put(out, bell(rng, 1.2, 1750, 0.4, ratios=(1.0, 2.31, 3.7, 5.2), amps=(0.6, 0.35, 0.2, 0.1)), 0.0, 0.18)
+    ln = n(0.9)
+    crackle = grains(rng, 0.9, 120, 4000, 11000, glen=(0.0005, 0.002), spread=0.85, density_decay=0.6)
+    hum = D.fm(f32(np.full(ln, 120.0)), ln, 3.0, 2.0) * env(ln, 0.5, 0.02)
+    put(out, crackle, 0.08, 0.3)
+    put(out, hum, 0.05, 0.08)
+    return room(out, rng, size=0.6, wet=0.18, damping=6000, tail=0.0)
+
+
+@sound("execute_shatter", rms=-17.0, over=6.0)
+def execute_shatter(rng, v):
+    """The body cracking apart around the blade: creaks and ticks that spread, a slow
+    cascade of glassy pieces letting go, then the tinkle of them hitting the ground."""
+    dur = 3.0
+    out = zeros(dur)
+    # Spreading cracks: ticks that thicken over the first second.
+    for i in range(60):
+        at = 1.25 * (i / 60) ** 0.7 + rng.uniform(0, 0.05)
+        f = math.exp(rng.uniform(math.log(2000), math.log(7000)))
+        put(out, modal(rng, 0.06, [f, f * 1.9], [0.012, 0.006], [1.0, 0.4]), at, rng.uniform(0.08, 0.2))
+    # Facets letting go: glassy chimes, densest in the middle.
+    for _ in range(48):
+        at = rng.uniform(0.15, 1.5)
+        f = math.exp(rng.uniform(math.log(1800), math.log(7500)))
+        dec = rng.uniform(0.1, 0.35)
+        put(out, modal(rng, dec * 4, [f, f * rng.uniform(2.2, 2.8)], [dec, dec * 0.35], [1.0, 0.3]), at, rng.uniform(0.05, 0.12))
+    # Pieces hitting the ground below: brighter, shorter, later.
+    put(out, grains(rng, 1.8, 260, 3000, 13000, glen=(0.001, 0.004), spread=1.6, density_decay=0.9), 0.55, 0.35)
+    for _ in range(26):
+        at = rng.uniform(0.6, 2.4)
+        f = math.exp(rng.uniform(math.log(3500), math.log(9500)))
+        put(out, modal(rng, 0.2, [f, f * 2.5], [0.04, 0.015], [1.0, 0.3]), at, rng.uniform(0.04, 0.1))
+    # A low groan under it all as the shape gives way.
+    ln = n(1.4)
+    groan = D.lowpass(D.fm(D.glide(95, 55, ln, 0.8), ln, 1.5, 1.2), 600) * env(ln, 0.6, 0.15)
+    put(out, groan, 0.1, 0.25)
+    return room(out, rng, size=0.9, wet=0.22, damping=5500, tail=0.0)
+
+
+@sound("pickup", rms=-19.0)
+def pickup(rng, v):
+    """Grabbing a pistol off the ground: a cloth brush, the grip slapping the palm, a slide check."""
+    out = zeros(0.8)
+    put(out, grains(rng, 0.15, 14, 600, 4000, glen=(0.02, 0.05), spread=0.1), 0.0, 0.5)
+    put(out, modal(rng, 0.1, [380, 900], [0.03, 0.015], [1.0, 0.4]) + lp_burst(rng, 0.05, 1200, 0.012), 0.08, 0.8)
+    put(out, _clack(rng, [2100, 3600, 5200], dec=0.5), 0.3, 0.6)
+    put(out, _clack(rng, [2600, 4300], dec=0.4), 0.42, 0.55)
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--only", help="comma-separated sound names (e.g. pistol,step_metal,amb_city)")

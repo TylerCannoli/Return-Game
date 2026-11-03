@@ -2,7 +2,13 @@ extends GdUnitTestSuite
 ## NeonProp: Blender prop library loading, caching, glow split, collision.
 ## See docs/specs/16-props.md.
 
-const HANGING: Array[String] = ["lantern", "pendant_lamp", "string_lights", "cable_tray", "swing_seat"]
+const HANGING: Array[String] = ["lantern", "pendant_lamp", "string_lights", "cable_tray", "swing_seat",
+	"tunnel_light"]
+## Wall-mounted alley props: origin on the wall (Godot +Z side), not at the base (spec 21).
+const WALL: Array[String] = ["ac_unit", "fire_escape", "neon_sign_vertical", "neon_sign_box", "wall_lamp",
+	"laundry_line"]
+## Props with a long overhang (origin at the pole, not the footprint centre).
+const OVERHANG: Array[String] = ["traffic_light"]
 
 
 func _make(prop_name: String, setup: Callable = Callable()) -> NeonProp:
@@ -35,6 +41,11 @@ func test_every_manifest_prop_loads_with_sane_bounds() -> void:
 		assert_float(box.get_longest_axis_size()).override_failure_message(name + " too big").is_less(25.0)
 		if name in HANGING:
 			assert_float(box.end.y).override_failure_message(name + ": hang point should be the top").is_between(-0.05, 0.1)
+		elif name in WALL:
+			# Everything sticks out from the wall at z = 0 toward -Z.
+			assert_float(box.end.z).override_failure_message(name + ": wall should be at z = 0").is_between(-0.05, 0.1)
+		elif name in OVERHANG:
+			assert_float(box.position.y).override_failure_message(name + ": origin should be at the base").is_between(-0.05, 0.05)
 		else:
 			assert_float(box.position.y).override_failure_message(name + ": origin should be at the base").is_between(-0.05, 0.05)
 			# Centred on the origin in the floor plane (within a third of the footprint).

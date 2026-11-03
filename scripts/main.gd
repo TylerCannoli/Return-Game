@@ -7,6 +7,9 @@ extends Node3D
 ## Scene loaded when the player presses Enter on the mission end card ("" = replay).
 @export_file("*.tscn") var next_scene: String = ""
 
+## Surge meter length in seconds for this scene (the crash left it short: spec 21).
+@export var surge_seconds: float = 4.0
+
 @export_group("Audio")
 ## Scene ambience bed when no AreaZone applies ("" = silence). docs/specs/18.
 @export var ambience_bed: String = ""
@@ -25,6 +28,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	GameEvents.player_died.connect(_on_player_died)
 	Story.reset()
+	Surge.meter.drain_duration = surge_seconds
 	Story.fade_to(0.0, 1.2)  # scenes arrive from a fade-out
 	GameEvents.mission_complete.connect(_on_mission_complete)
 	_start_audio()

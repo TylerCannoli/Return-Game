@@ -44,6 +44,12 @@ var _end_title: String = ""
 var _end_subtitle: String = ""
 var _end_start_usec: int = -1
 var _combat_ui: bool = true
+var _hint: String = ""
+var _hint_usec: int = 0
+var _tut_title: String = ""
+var _tut_keys: String = ""
+var _tut_start_usec: int = 0
+var _tut_until_usec: int = 0
 
 @onready var _screen_fx: ColorRect = %ScreenFX
 @onready var _overlay: Control = %Overlay
@@ -67,6 +73,14 @@ func _ready() -> void:
 	GameEvents.objective_changed.connect(_on_objective_changed)
 	GameEvents.combat_hud_visible.connect(func(v: bool) -> void: _combat_ui = v)
 	GameEvents.mission_complete.connect(_on_mission_complete)
+	GameEvents.tutorial_shown.connect(func(title: String, keys: String, seconds: float) -> void:
+		_tut_title = title
+		_tut_keys = keys
+		_tut_start_usec = Time.get_ticks_usec()
+		_tut_until_usec = _tut_start_usec + int(seconds * 1_000_000.0))
+	GameEvents.action_hint.connect(func(t: String) -> void:
+		_hint = t
+		_hint_usec = Time.get_ticks_usec())
 	_last_usec = Time.get_ticks_usec()
 
 
@@ -170,6 +184,14 @@ func _draw_overlay() -> void:
 	for dir: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
 		_overlay.draw_line(centre + dir * 7.0, centre + dir * 13.0, ch, 2.0, true)
 
+	# Action hint under the crosshair ("X  EXECUTE", spec 21): pulses gently.
+	if _hint != "":
+		var pulse: float = 0.75 + 0.25 * sin(float(Time.get_ticks_usec() - _hint_usec) / 1_000_000.0 * 7.0)
+		var warn: bool = _hint.begins_with("ARMOURED")
+		var hc: Color = Color(1.0, 0.45, 0.4) if warn else Color(0.75, 1.0, 1.0)
+		_overlay.draw_string(ThemeDB.fallback_font, Vector2(0.0, centre.y + 58.0), _hint,
+			HORIZONTAL_ALIGNMENT_CENTER, view.x, 20, Color(hc, 0.95 * pulse))
+
 	# Hit marker (real time, so it reads the same during Surge).
 	if Time.get_ticks_usec() < _marker_until_usec:
 		var mc: Color = kill_color if _marker_kill else (armor_color if _marker_armor else Color.WHITE)
@@ -225,6 +247,10 @@ func _draw_overlay() -> void:
 	if _has_waypoint and _objective != "":
 		_draw_waypoint(view, font_h)
 
+	# Tutorial card (top centre): slides in, holds, fades.
+	if now_usec < _tut_until_usec and _tut_title != "":
+		_draw_tutorial(view, font_h, now_usec)
+
 	# Centre message (death / clear).
 	if _message != "":
 		_overlay.draw_string(font_h, Vector2(0.0, view.y * 0.4), _message,
@@ -247,10 +273,12 @@ func _draw_overlay() -> void:
 
 	# Ammo (bottom right).
 	var font_a: Font = ThemeDB.fallback_font
-	var ammo_text: String = "%d / %d" % [_ammo, _mag_size]
-	var ammo_col: Color = Color(1, 1, 1, 0.9) if _ammo > 0 else kill_color
-	_overlay.draw_string(font_a, Vector2(view.x - 220.0, view.y - bar_bottom_margin + 6.0), ammo_text,
-		HORIZONTAL_ALIGNMENT_RIGHT, 160.0, 28, ammo_col)
+	var ars: Arsenal = get_tree().get_first_node_in_group("arsenal") as Arsenal
+	if ars == null or ars.current_weapon() != null:  # unarmed (claw only): no ammo readout
+		var ammo_text: String = "%d / %d" % [_ammo, _mag_size]
+		var ammo_col: Color = Color(1, 1, 1, 0.9) if _ammo > 0 else kill_color
+		_overlay.draw_string(font_a, Vector2(view.x - 220.0, view.y - bar_bottom_margin + 6.0), ammo_text,
+			HORIZONTAL_ALIGNMENT_RIGHT, 160.0, 28, ammo_col)
 	_draw_arsenal(view, font_a)
 
 	# Surge meter.
@@ -344,10 +372,30 @@ func _draw_arsenal(view: Vector2, font: Font) -> void:
 	var bx: float = gx - maxi(count, 1) * 15.0 - 110.0
 	var ready: float = arsenal.melee_ready_fraction()
 	var bc: Color = Color.WHITE if ready >= 1.0 else accent
-	_overlay.draw_string(font, Vector2(bx, row_y + 5.0), "BLADE [V]", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(bc, 0.8))
+	_overlay.draw_string(font, Vector2(bx, row_y + 5.0), "CLAW [V]", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(bc, 0.8))
 	var bar: Rect2 = Rect2(Vector2(bx, row_y + 9.0), Vector2(62.0, 2.0))
 	_overlay.draw_rect(bar, Color(1, 1, 1, 0.15), true)
 	_overlay.draw_rect(Rect2(bar.position, Vector2(bar.size.x * ready, bar.size.y)), Color(bc, 0.85), true)
+
+
+func _draw_tutorial(view: Vector2, font: Font, now_usec: int) -> void:
+	var t_in: float = clampf(float(now_usec - _tut_start_usec) / 250_000.0, 0.0, 1.0)
+	var t_out: float = clampf(float(_tut_until_usec - now_usec) / 400_000.0, 0.0, 1.0)
+	var a: float = minf(t_in, t_out)
+	var accent: Color = Color(0.45, 0.85, 1.0)
+	var w: float = maxf(font.get_string_size(_tut_title, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x,
+		font.get_string_size(_tut_keys, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x) + 56.0
+	var h: float = 76.0 if _tut_keys != "" else 48.0
+	var top: float = 118.0 - (1.0 - t_in) * 12.0
+	var r: Rect2 = Rect2(Vector2((view.x - w) * 0.5, top), Vector2(w, h))
+	_overlay.draw_rect(r, Color(0.02, 0.02, 0.05, 0.72 * a), true)
+	_overlay.draw_rect(r, Color(accent, 0.6 * a), false, 1.5)
+	_overlay.draw_rect(Rect2(r.position, Vector2(3.0, h)), Color(accent, 0.95 * a), true)
+	_overlay.draw_string(font, Vector2(r.position.x, top + 30.0), _tut_title, HORIZONTAL_ALIGNMENT_CENTER, w, 20,
+		Color(1, 1, 1, 0.95 * a))
+	if _tut_keys != "":
+		_overlay.draw_string(font, Vector2(r.position.x, top + 58.0), _tut_keys, HORIZONTAL_ALIGNMENT_CENTER, w, 17,
+			Color(accent, 0.95 * a))
 
 
 ## Story scenes: only the objective line and waypoint.

@@ -4,6 +4,8 @@ extends Node3D
 ## filtered by Player.loadout), switches between them (1/2/3, mouse wheel) with a
 ## quick lower/raise, and runs the forearm-blade melee (V), grenade throws (G) and
 ## the camera shake. Timing in player time; the shake decays in real time.
+## X runs a claw execution on an unarmoured enemy in reach (docs/specs/21-alley.md);
+## give() adds a weapon mid-level (pickups).
 ## In group "arsenal" (the HUD and explosions find it there). See docs/specs/19-arsenal.md.
 
 const BLADE_MODEL: String = "res://assets/models/weapons/blade.glb"
@@ -47,6 +49,16 @@ const TRAIL_RADII: Array[float] = [0.62, 0.74, 0.86]
 ## Shoulder pivot of the blade arm (camera space).
 @export var blade_pivot: Vector3 = Vector3(-0.15, -0.34, 0.08)
 
+@export_group("Execution")
+@export var exec_range: float = 2.6
+@export var exec_cone_deg: float = 50.0
+@export var exec_stand_off: float = 1.4
+@export var exec_snap_time: float = 0.18
+@export var exec_crack_at: float = 0.5  ## Impaled hold before the body starts to crack.
+@export var exec_pull_at: float = 1.6
+@export var exec_time: float = 1.85
+@export var exec_heal: float = 30.0
+
 @export_group("Grenade")
 @export var throw_speed: float = 15.0
 @export var throw_up: float = 3.5
@@ -54,6 +66,19 @@ const TRAIL_RADII: Array[float] = [0.62, 0.74, 0.86]
 @export var throw_time: float = 0.35
 
 var weapons: Array[Weapon] = []
+var _spares: Dictionary = {}  # name -> Weapon not in the loadout (yet)
+var _exec_t: float = -1.0
+var _exec_target: Node3D = null
+var _exec_from: Vector3
+var _exec_to: Vector3
+var _exec_yaw0: float
+var _exec_yaw1: float
+var _exec_pitch0: float
+var _exec_pitch1: float
+var _exec_wound: Vector3
+var _exec_cracked: bool = false
+var _hint: String = ""
+var _hint_msec: int = 0
 var _current: int = 0
 var _pending: int = -1
 var _switch_t: float = 0.0
@@ -89,8 +114,10 @@ func _ready() -> void:
 		if by_name.has(n):
 			weapons.append(by_name[n])
 			by_name.erase(n)
-	for w: Variant in by_name.values():
-		(w as Node).queue_free()
+	for key: Variant in by_name:
+		var spare: Weapon = by_name[key]
+		_spares[key] = spare
+		_set_active(spare, false)
 	for i: int in weapons.size():
 		_set_active(weapons[i], i == 0)
 	_build_blade()
@@ -101,6 +128,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	tick(delta * Surge.player_time_scale())
+	_update_hint()
 	var now: int = Time.get_ticks_usec()
 	var real_dt: float = minf((now - _last_usec) / 1_000_000.0, 0.1)
 	_last_usec = now
@@ -128,12 +156,55 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("weapon_prev"):
 		cycle(-1)
 	elif event.is_action_pressed("melee"):
-		start_melee()
+		if _exec_t < 0.0:
+			start_melee()
+	elif event.is_action_pressed("execute"):
+		try_execute()
 	elif event.is_action_pressed("grenade"):
 		throw_grenade()
 
 
 # ------------------------------------------------------------------ public
+
+func has_weapon(weapon_name: String) -> bool:
+	for w: Weapon in weapons:
+		if String(w.name).to_lower() == weapon_name:
+			return true
+	return false
+
+
+## Adds [param weapon_name] to the loadout (from the spare weapon nodes) and,
+## with [param equip], draws it. Returns false if there is no such weapon.
+func give(weapon_name: String, equip: bool = true) -> bool:
+	if has_weapon(weapon_name):
+		return true
+	if not _spares.has(weapon_name):
+		return false
+	var w: Weapon = _spares[weapon_name]
+	_spares.erase(weapon_name)
+	weapons.append(w)
+	var body: Node = _owner_body()
+	if body != null and body.get("loadout") != null:
+		var lo: Array[String] = []
+		lo.assign(body.get("loadout"))
+		if not lo.has(weapon_name):
+			lo.append(weapon_name)
+		body.set("loadout", lo)
+	var index: int = weapons.size() - 1
+	if weapons.size() == 1:
+		_current = 0
+		_set_active(w, true)
+		if equip:
+			w.play_draw(switch_raise_time * 1.6)
+		w.announce()
+	elif equip:
+		select(index)
+	return true
+
+
+func is_executing() -> bool:
+	return _exec_t >= 0.0
+
 
 func current_weapon() -> Weapon:
 	return weapons[_current] if _current < weapons.size() else null
@@ -265,6 +336,11 @@ func tick(pdt: float) -> void:
 			melee_strike()
 		if _melee_t >= melee_time:
 			_melee_t = -1.0
+	if _exec_t >= 0.0:
+		_tick_execution(pdt)
+		blocked = true
+		left_hidden = true
+		lower = maxf(lower, 1.0 - Weapon._smooth(clampf((_exec_t - exec_pull_at) / (exec_time - exec_pull_at), 0.0, 1.0)))
 	_pose_blade()
 	# Grenade throw.
 	if _throw_t >= 0.0:
@@ -396,6 +472,197 @@ func _try_lunge() -> void:
 	_lunge_left = lunge_time
 
 
+# ------------------------------------------------------------------ execution
+
+## The enemy an X press would execute now, or null. [param armored_out] (if given)
+## gets the nearest in-reach enemy that only fails because of its armour.
+func find_execution_target(armored_out: Array = []) -> Node3D:
+	if _camera == null:
+		return null
+	var origin: Vector3 = _camera.global_position
+	var fwd: Vector3 = -_camera.global_basis.z
+	var flat_fwd: Vector3 = Vector3(fwd.x, 0.0, fwd.z).normalized()
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var best: Node3D = null
+	var best_d: float = INF
+	var best_armored: Node3D = null
+	for e: Node in get_tree().get_nodes_in_group("enemies"):
+		var g: Node3D = e as Node3D
+		if g == null or not g.has_method("is_executable") or bool(g.call("is_dead")):
+			continue
+		var to: Vector3 = g.global_position - origin
+		to.y = 0.0
+		var d: float = to.length()
+		if d > exec_range or absf(g.global_position.y - (origin.y - 1.6)) > 1.0:
+			continue
+		if d > 0.3 and rad_to_deg(flat_fwd.angle_to(to)) > exec_cone_deg * 0.5:
+			continue
+		var chest: Vector3 = g.global_position + Vector3.UP * 1.2
+		if not space.intersect_ray(PhysicsRayQueryParameters3D.create(origin, chest, WORLD_MASK)).is_empty():
+			continue
+		if not bool(g.call("is_executable")):
+			if best_armored == null:
+				best_armored = g
+			continue
+		if d < best_d:
+			best_d = d
+			best = g
+	if best == null and best_armored != null:
+		armored_out.append(best_armored)
+	return best
+
+
+## Starts a claw execution on the target in reach. Returns false if there is none.
+func try_execute() -> bool:
+	if _exec_t >= 0.0 or _melee_t >= 0.0 or _owner_dead():
+		return false
+	var armored: Array = []
+	var target: Node3D = find_execution_target(armored)
+	if target == null:
+		if not armored.is_empty():
+			Sfx.play("dry_fire", -4.0)
+			_set_hint("ARMOURED  -  BREAK IT FIRST")
+		return false
+	var body: Node3D = _owner_body() as Node3D
+	if body == null or _camera == null:
+		return false
+	_exec_target = target
+	_exec_t = 0.0
+	_exec_cracked = false
+	_exec_from = body.global_position
+	var away: Vector3 = body.global_position - target.global_position
+	away.y = 0.0
+	if away.length() < 0.05:
+		away = target.global_basis.z
+	away = away.normalized()
+	_exec_to = target.global_position + away * exec_stand_off
+	_exec_to.y = body.global_position.y
+	_exec_wound = target.global_position + Vector3.UP * 1.2 + away * 0.12
+	_exec_yaw0 = body.rotation.y
+	_exec_yaw1 = atan2(away.x, away.z)  # face back along -away
+	var head: Node3D = _camera.get_parent() as Node3D
+	_exec_pitch0 = head.rotation.x if head != null else 0.0
+	var eye_y: float = _exec_to.y + (_camera.global_position.y - body.global_position.y)
+	_exec_pitch1 = atan2(_exec_wound.y - eye_y, exec_stand_off)
+	body.set("move_locked", true)
+	body.set("look_locked", true)
+	body.set("invulnerable", true)
+	_trail_lit.fill(-1.0)
+	_set_hint("")
+	Sfx.play("melee_swing", -2.0, 0.04)
+	return true
+
+
+func _tick_execution(pdt: float) -> void:
+	var body: Node3D = _owner_body() as Node3D
+	var prev: float = _exec_t
+	_exec_t += pdt
+	var target_ok: bool = is_instance_valid(_exec_target) and not bool(_exec_target.call("is_dead"))
+	# Snap into place and turn to face the chest.
+	if body != null and prev < exec_snap_time:
+		var u: float = Weapon._smooth(clampf(_exec_t / exec_snap_time, 0.0, 1.0))
+		var want: Vector3 = _exec_from.lerp(_exec_to, u)
+		var cb: CharacterBody3D = body as CharacterBody3D
+		if cb != null:
+			cb.move_and_collide(want - cb.global_position)
+		body.rotation.y = lerp_angle(_exec_yaw0, _exec_yaw1, u)
+		var head: Node3D = _camera.get_parent() as Node3D
+		if head != null:
+			head.rotation.x = lerp_angle(_exec_pitch0, _exec_pitch1, u)
+	# The stab.
+	if prev < exec_snap_time and _exec_t >= exec_snap_time:
+		if target_ok:
+			_exec_target.call("impale", _camera.global_position)
+		Sfx.play("execute_stab", 0.0, 0.04)
+		_shake = maxf(_shake, 0.45)
+		var sparks: ImpactSparks = (load("res://scenes/combat/impact_sparks.tscn") as PackedScene).instantiate()
+		get_tree().current_scene.add_child(sparks)
+		sparks.amount = 10
+		var side: Vector3 = _camera.global_basis.x * (0.5 if randf() < 0.5 else -0.5)
+		sparks.setup(_exec_wound, ((_exec_wound - _camera.global_position).normalized() + side).normalized(),
+			blade_color * 1.5)
+	# The body cracks apart around the blade.
+	if not _exec_cracked and _exec_t >= exec_crack_at:
+		_exec_cracked = true
+		if target_ok:
+			var dir: Vector3 = (_exec_wound - _camera.global_position).normalized()
+			_exec_target.call("finish_execution", _exec_wound, dir)
+			Sfx.play_at("execute_shatter", _exec_wound, 0.0)
+			GameEvents.hit_confirmed.emit(true, false)
+			Surge.meter.refill()
+			if body != null and body.has_method("heal"):
+				body.call("heal", exec_heal)
+	if prev < exec_pull_at and _exec_t >= exec_pull_at:
+		Sfx.play("melee_swing", -8.0, 0.1)
+	if _exec_t >= exec_time:
+		_end_execution()
+
+
+func _end_execution() -> void:
+	_exec_t = -1.0
+	_exec_target = null
+	var body: Node3D = _owner_body() as Node3D
+	if body != null:
+		body.set("move_locked", false)
+		body.set("look_locked", false)
+		body.set("invulnerable", false)
+	_melee_cd = melee_cooldown * 0.5
+
+
+## Blade arm for the execution: drawn back, driven straight forward, held, pulled free.
+func _pose_execution_blade() -> void:
+	_blade_root.visible = true
+	for mi: MeshInstance3D in _trail:
+		mi.visible = false
+	var t: float = _exec_t
+	var back: Vector3 = Vector3(-0.05, 0.02, 0.25)
+	var thrust: Vector3 = Vector3(0.12, 0.12, -0.32)
+	var pos: Vector3
+	var e: Vector3
+	if t < exec_snap_time:  # coil
+		var u: float = Weapon._smooth(t / exec_snap_time)
+		pos = blade_pivot + Vector3(-0.1, -0.2, 0.1).lerp(back, u)
+		e = Vector3(-40.0, 30.0, 20.0).lerp(Vector3(8.0, 10.0, 10.0), u)
+	elif t < exec_snap_time + 0.06:  # drive
+		var u2: float = Weapon._smooth((t - exec_snap_time) / 0.06)
+		pos = blade_pivot + back.lerp(thrust, u2)
+		e = Vector3(8.0, 10.0, 10.0).lerp(Vector3(6.0, 4.0, 0.0), u2)
+	elif t < exec_pull_at:  # held through the body, trembling while it cracks
+		var shake: float = 0.004 * sin(t * 70.0) * (1.0 if t < exec_crack_at + 0.8 else 0.3)
+		pos = blade_pivot + thrust + Vector3(shake, shake * 0.6, 0.0)
+		e = Vector3(6.0, 4.0, 0.0)
+	else:  # pull free and away
+		var u3: float = Weapon._smooth(clampf((t - exec_pull_at) / (exec_time - exec_pull_at), 0.0, 1.0))
+		pos = blade_pivot + thrust.lerp(Vector3(-0.15, -0.3, 0.2), u3)
+		e = Vector3(6.0, 4.0, 0.0).lerp(Vector3(-55.0, -40.0, -20.0), u3)
+	var b: Basis = Basis.from_euler(Vector3(deg_to_rad(e.x), deg_to_rad(e.y), deg_to_rad(e.z)), EULER_ORDER_YXZ)
+	_blade_root.transform = Transform3D(b, pos)
+	if _blade_holder != null:
+		var ext: float = Weapon._smooth(clampf((t - exec_snap_time + 0.04) / 0.05, 0.0, 1.0))
+		ext *= 1.0 - Weapon._smooth(clampf((t - (exec_time - 0.12)) / 0.12, 0.0, 1.0))
+		_blade_holder.transform = _blade_rest * Transform3D(Basis.from_scale(Vector3(1.0, maxf(ext, 0.02), 1.0)), Vector3.ZERO)
+
+
+func _update_hint() -> void:
+	if _exec_t >= 0.0 or _owner_dead() or not is_visible_in_tree():
+		_set_hint("")
+		return
+	if _hint.begins_with("ARMOURED") and Time.get_ticks_msec() - _hint_msec < 1200:
+		return
+	var armored: Array = []
+	var t: Node3D = find_execution_target(armored)
+	_set_hint("X  EXECUTE" if t != null else "")
+
+
+
+func _set_hint(text: String) -> void:
+	if text == _hint:
+		return
+	_hint = text
+	_hint_msec = Time.get_ticks_msec()
+	GameEvents.action_hint.emit(text)
+
+
 # ------------------------------------------------------------------ grenades
 
 func _release_grenade() -> Grenade:
@@ -523,6 +790,9 @@ func _blade_pose(t: float) -> Transform3D:
 
 func _pose_blade() -> void:
 	if _blade_root == null:
+		return
+	if _exec_t >= 0.0:
+		_pose_execution_blade()
 		return
 	var active: bool = _melee_t >= 0.0
 	_blade_root.visible = active
