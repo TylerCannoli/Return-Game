@@ -39,10 +39,13 @@ S.node("Hills", "Node3D", parent="Ground", props={"script": f'ExtResource("{OVER
                                                   "material": f'SubResource("{grass_mat}")'})
 S.node("Terrain", parent="Ground/Hills", instance=TERRAIN)
 
-# Paths: a loop plus a spur to the car park.
-for name, x0, x1, z0, z1 in [("PathN", -23, 23, -24, -20), ("PathS", -23, 23, 20, 24), ("PathW", -24, -20, -23, 23),
-                              ("PathE", 20, 24, -23, 23), ("PathLot", -2, 2, 24, 33)]:
-    floor_plane(name, x0, x1, z0, z1, GOLD, CREAM, y=0.006, energy=0.6, cell=2.0, surface="concrete", paving=0)
+# Paths (floor scheme, docs/rendering.md: footpaths and sidewalks are the glowing grid): a loop
+# plus a spur to the car park. Staggered heights so the overlapping corners don't z-fight.
+for i, (name, x0, x1, z0, z1) in enumerate([("PathN", -23, 23, -24, -20), ("PathS", -23, 23, 20, 24),
+                                            ("PathW", -24, -20, -23, 23), ("PathE", 20, 24, -23, 23),
+                                            ("PathLot", -2, 2, 24, 33)]):
+    sidewalk(name, x0, x1, z0, z1, GOLD, CREAM, y=0.006 + 0.002 * i, energy=0.6, cell=2.0,
+             params={"surface_roughness": 0.12, "tile_variation": 0.25})
 DRY = {"puddle_amount": 0.0}
 floor_plane("CarPark", -16, 16, 33, 48, CREAM, SKY, y=0.006, energy=0.45, cell=2.5, surface="concrete", paving=1,
             params=DRY)

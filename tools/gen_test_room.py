@@ -57,6 +57,10 @@ BOXES = [
 ]
 
 
+# Omni lights: position, colour, energy, range.
+LIGHTS = [((-3.0, 2.6, 6.5), MAGENTA, 1.2, 8.0), ((2.8, 3.1, -2.0), CYAN, 1.2, 8.0),
+          ((0.0, 3.6, -13.0), PURPLE, 1.3, 9.0), ((4.2, 3.3, -5.0), PINK, 0.9, 6.0)]
+
 # Enemy spawn points for the wave spawner (base positions on the floor).
 SPAWN_POINTS = [(-3.0, 0, -16.0), (3.0, 0, -16.0), (0.0, 0, -12.0),
                 (-3.5, 0, -10.5), (3.5, 0, 0.5), (-3.5, 0, 1.0)]
@@ -71,13 +75,14 @@ def main() -> None:
         "[gd_scene format=3]",
         "",
         '[ext_resource type="PackedScene" path="res://scenes/world/neon_box.tscn" id="1_box"]',
-        '[ext_resource type="Shader" path="res://shaders/neon_floor.gdshader" id="2_floor"]',
+        '[ext_resource type="Shader" path="res://shaders/neon_paving.gdshader" id="2_floor"]',
         '[ext_resource type="PackedScene" path="res://scenes/world/wave_spawner.tscn" id="3_waves"]',
         '[ext_resource type="PackedScene" path="res://scenes/world/nav_region.tscn" id="5_nav"]',
         '[ext_resource type="PackedScene" path="res://scenes/world/static_batcher.tscn" id="6_batch"]',
         "",
         '[sub_resource type="ShaderMaterial" id="Mat_floor"]',
         'shader = ExtResource("2_floor")',
+        "shader_parameter/pattern = 1",  # wet asphalt: the alley is outdoor ground (docs/rendering.md)
         f"shader_parameter/line_color_a = Color({fmt(MAGENTA)}, 1)",
         f"shader_parameter/line_color_b = Color({fmt(CYAN)}, 1)",
         "",
@@ -109,6 +114,17 @@ def main() -> None:
         out.append(f"line_color = Color({fmt(col)}, 1)")
         for k, v in extra.items():
             out.append(f"{k} = {str(v).lower() if isinstance(v, bool) else v}")
+        out.append("")
+    # Key lights under the lanterns and the sign, so the wet floor has light to reflect (docs/rendering.md).
+    out.append('[node name="Lights" type="Node3D" parent="."]')
+    out.append("")
+    for i, (pos, col, energy, rng) in enumerate(LIGHTS):
+        out.append(f'[node name="Light{i + 1}" type="OmniLight3D" parent="Lights"]')
+        out.append(f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {fmt(pos)})")
+        out.append(f"light_color = Color({fmt(col)}, 1)")
+        out.append(f"light_energy = {energy:g}")
+        out.append(f"omni_range = {rng:g}")
+        out.append("omni_attenuation = 1.2")
         out.append("")
     out.append('[node name="WaveSpawner" parent="." instance=ExtResource("3_waves")]')
     out.append("")

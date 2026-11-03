@@ -353,19 +353,68 @@ def paving_shader():
     return PAVING_SHADER
 
 
-def floor_plane(name, x0, x1, z0, z1, col_a, col_b, y=0.004, energy=0.7, cell=2.0, surface=None, paving=None,
-                params=None):
+# --- Floor scheme (docs/rendering.md) ----------------------------------------------------
+# Outdoors (roads, squares, open ground): line-free wet asphalt, floor_plane(paving=1).
+# Sidewalks only: the dark floor with the glowing square grid, sidewalk() (kerbs included).
+# Inside buildings: grid variants, floor_plane(variant=...) / interior_floor().
+GRID_VARIANTS = {"grid": 0, "offset": 1, "panels": 2, "hex": 3, "major": 4}
+# Interior presets for floor_plane(variant=<name>): shader variant + defaults. Explicit
+# cell= / line_width= / params= arguments win over the preset.
+INTERIOR = {
+    "tile":    {"variant": "grid",   "cell": 1.0, "line_width": 0.022},                    # bathrooms, labs, servers
+    "lobby":   {"variant": "panels", "cell": 3.0, "line_width": 0.03, "inset": 0.1},       # lobbies, halls
+    "office":  {"variant": "major",  "cell": 4.0, "line_width": 0.035, "minor_div": 4.0},   # offices, open plan
+    "plank":   {"variant": "offset", "cell": 0.5, "line_width": 0.014, "tile_aspect": 4.0, "tile_variation": 0.5},
+    "brick":   {"variant": "offset", "cell": 0.6, "line_width": 0.02, "tile_aspect": 2.0, "tile_variation": 0.35},
+    "hex":     {"variant": "hex",    "cell": 1.2, "line_width": 0.03},
+    "service": {"variant": "panels", "cell": 2.0, "line_width": 0.04, "inset": 0.16, "minor_energy": 0.35},  # tunnels, back rooms
+}
+SIDEWALK = {"variant": "grid", "cell": 1.5, "line_width": 0.03, "tile_variation": 0.35, "surface_roughness": 0.07}
+_GRID_PARAMS = ("inset", "minor_div", "minor_energy", "tile_aspect", "tile_variation", "surface_roughness",
+                "light_streak")
+
+
+def floor_plane(name, x0, x1, z0, z1, col_a, col_b, y=0.004, energy=0.7, cell=None, surface=None, paving=None,
+                params=None, variant=None, line_width=None):
     """Visual floor. surface: footstep surface for this rect (group floor_surface; spec 18).
     Floor rects win over the ground collider's own surface when the feet are at their height.
     paving: None = the glowing grid (neon_floor); 0 flagstones, 1 wet asphalt (no lines,
-    DECISIONS #27), 2 hex tiles, 3 matte grass (neon_paving). params: extra shader
-    parameters (Godot literals), e.g. {"puddle_amount": 0.0}."""
+    DECISIONS #27; the outdoor ground), 2 hex tiles, 3 matte grass (neon_paving).
+    variant (grid only): a GRID_VARIANTS name/int ("grid", "offset", "panels", "hex", "major") or an
+    INTERIOR preset ("tile", "lobby", "office", "plank", "brick", "hex", "service").
+    cell: grid cell / paving scale in metres (default 2, or the preset's). line_width: grid line
+    width in metres. params: extra shader parameters (Godot literals or numbers), e.g.
+    {"puddle_amount": 0.0} or {"tile_variation": 0.4}."""
     shader = FLOOR_SHADER
     extra = {}
+    pp = dict(params or {})
     if paving is not None:
         shader = paving_shader()
         extra = {"shader_parameter/pattern": paving}
-        extra.update({f"shader_parameter/{k}": v for k, v in (params or {}).items()})
+    else:
+        preset = {}
+        if isinstance(variant, str) and variant in INTERIOR:
+            preset = dict(INTERIOR[variant])
+            variant = preset.pop("variant")
+        elif isinstance(variant, dict):
+            preset = dict(variant)
+            variant = preset.pop("variant", None)
+        if cell is None:
+            cell = preset.pop("cell", None)
+        else:
+            preset.pop("cell", None)
+        if line_width is None:
+            line_width = preset.pop("line_width", None)
+        else:
+            preset.pop("line_width", None)
+        for k, v in preset.items():
+            pp.setdefault(k, v)
+        v = GRID_VARIANTS.get(variant, variant) if variant is not None else 0
+        if v:
+            extra["shader_parameter/variant"] = v
+        if line_width is not None:
+            extra["shader_parameter/line_width"] = line_width
+    extra.update({f"shader_parameter/{k}": v for k, v in pp.items()})
     mat = S.sub_res("ShaderMaterial", {
         "shader": f'ExtResource("{shader}")',
         **extra,
@@ -374,13 +423,42 @@ def floor_plane(name, x0, x1, z0, z1, col_a, col_b, y=0.004, energy=0.7, cell=2.
         "shader_parameter/gradient_start_x": x0,
         "shader_parameter/gradient_end_x": x1,
         "shader_parameter/line_energy": energy,
-        "shader_parameter/cell_size": cell,
+        "shader_parameter/cell_size": 2.0 if cell is None else cell,
     })
     mesh = S.sub_res("PlaneMesh", {"material": f'SubResource("{mat}")', "size": f"Vector2({x1 - x0:g}, {z1 - z0:g})"})
     props = {"transform": xf(((x0 + x1) / 2, y, (z0 + z1) / 2)), "mesh": f'SubResource("{mesh}")', "cast_shadow": 0}
     if surface:
         props["metadata/surface"] = f'"{surface}"'
     S.node(name, "MeshInstance3D", parent="Floors", props=props, groups=["floor_surface"] if surface else None)
+
+
+def interior_floor(name, x0, x1, z0, z1, col_a, col_b=None, kind="lobby", y=0.006, energy=0.55, surface="tile",
+                   **kw):
+    """A floor inside a building: a grid variant from INTERIOR (kind) in the room's palette."""
+    floor_plane(name, x0, x1, z0, z1, col_a, col_b or col_a, y=y, energy=energy, surface=surface, variant=kind, **kw)
+
+
+def sidewalk(name, x0, x1, z0, z1, col_a, col_b=None, kerb="", kerb_color=None, energy=0.5, cell=None,
+             variant=None, y=0.012, surface="concrete", kerb_h=0.14, kerb_w=0.25, parent="Floors", params=None):
+    """A sidewalk: the dark glowing-grid floor (SIDEWALK preset) plus kerbs on the road sides.
+    kerb: the edges that face a road, any of "n" (the z0 edge, -Z), "s" (z1, +Z), "w" (x0), "e" (x1).
+    Kerbs are visual (no collision: the ground stays flat for the player and navigation)."""
+    pre = dict(SIDEWALK)
+    if variant is not None:
+        pre = dict(INTERIOR[variant]) if isinstance(variant, str) and variant in INTERIOR else {"variant": variant}
+    pre.update(params or {})
+    floor_plane(name, x0, x1, z0, z1, col_a, col_b or col_a, y=y, energy=energy, cell=cell, surface=surface,
+                variant=pre)
+    kc = kerb_color or tuple(c * 0.7 for c in col_a)
+    for side in kerb:
+        if side in "ns":
+            z = z0 if side == "n" else z1
+            box(parent, "Kerb", ((x0 + x1) / 2, 0.0, z), (x1 - x0, kerb_h, kerb_w), kc, collide=False,
+                thickness=0.008)
+        else:
+            x = x0 if side == "w" else x1
+            box(parent, "Kerb", (x, 0.0, (z0 + z1) / 2), (kerb_w, kerb_h, z1 - z0), kc, collide=False,
+                thickness=0.008)
 
 
 def surface_area(name, x0, x1, z0, z1, surface, y=0.0, parent="Floors"):

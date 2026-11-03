@@ -77,7 +77,7 @@ Rhett's Surge is short here (2 s meter; the crash damaged it, story plan). `Main
 - Lanes start with cars already on them (`prewarm`), and `MissionDirector` checkpoints restart traffic cleanly.
 
 ## Look
-- Wet asphalt floors (`paving = 1`) everywhere; puddles mirror the signs.
+- Wet asphalt floors (`paving = 1`) outdoors; puddles mirror the signs. Grid sidewalks with kerbs along the street, a `service` grid variant in the tunnel (docs/rendering.md).
 - Alley: very dark. Magenta / violet / cyan neon from the district palette, but sparse: a few signs, flickering
   tubes, fire-escape ladders, AC units, cables, steam vents, dumpsters, trash bags, laundry lines, a burning barrel
   (orange, the courtyard's key light). Enemies orange (`ff5a1a`).

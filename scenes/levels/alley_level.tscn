@@ -98,13 +98,16 @@ material = SubResource("S10")
 size = Vector2(190, 25)
 
 [sub_resource type="ShaderMaterial" id="S12"]
-shader = ExtResource("22_r")
-shader_parameter/pattern = 1
+shader = ExtResource("2_r")
+shader_parameter/variant = 2
+shader_parameter/line_width = 0.04
+shader_parameter/inset = 0.16
+shader_parameter/minor_energy = 0.35
 shader_parameter/line_color_a = Color(0.180392, 0.901961, 0.784314, 1)
 shader_parameter/line_color_b = Color(0.180392, 0.901961, 0.784314, 1)
 shader_parameter/gradient_start_x = 62
 shader_parameter/gradient_end_x = 70
-shader_parameter/line_energy = 0.7
+shader_parameter/line_energy = 0.45
 shader_parameter/cell_size = 2.0
 
 [sub_resource type="PlaneMesh" id="S13"]
@@ -134,34 +137,66 @@ size = Vector3(0.5, 4, 25)
 [sub_resource type="BoxShape3D" id="S18"]
 size = Vector3(0.5, 4, 25)
 
-[sub_resource type="BoxShape3D" id="S19"]
-size = Vector3(2, 1.4, 4.4)
+[sub_resource type="ShaderMaterial" id="S19"]
+shader = ExtResource("2_r")
+shader_parameter/line_width = 0.03
+shader_parameter/tile_variation = 0.35
+shader_parameter/surface_roughness = 0.07
+shader_parameter/line_color_a = Color(1, 0.701961, 0.278431, 1)
+shader_parameter/line_color_b = Color(0.901961, 0.92549, 1, 1)
+shader_parameter/gradient_start_x = -45.0
+shader_parameter/gradient_end_x = 115.0
+shader_parameter/line_energy = 0.5
+shader_parameter/cell_size = 1.5
 
-[sub_resource type="BoxShape3D" id="S20"]
-size = Vector3(8, 4, 0.5)
+[sub_resource type="PlaneMesh" id="S20"]
+material = SubResource("S19")
+size = Vector2(160, 3)
 
-[sub_resource type="BoxShape3D" id="S21"]
-size = Vector3(6, 3, 3)
+[sub_resource type="ShaderMaterial" id="S21"]
+shader = ExtResource("2_r")
+shader_parameter/line_width = 0.03
+shader_parameter/tile_variation = 0.35
+shader_parameter/surface_roughness = 0.07
+shader_parameter/line_color_a = Color(1, 0.701961, 0.278431, 1)
+shader_parameter/line_color_b = Color(0.901961, 0.92549, 1, 1)
+shader_parameter/gradient_start_x = -45.0
+shader_parameter/gradient_end_x = 115.0
+shader_parameter/line_energy = 0.5
+shader_parameter/cell_size = 1.5
 
-[sub_resource type="BoxShape3D" id="S22"]
-size = Vector3(6, 3, 2)
+[sub_resource type="PlaneMesh" id="S22"]
+material = SubResource("S21")
+size = Vector2(160, 4)
 
 [sub_resource type="BoxShape3D" id="S23"]
-size = Vector3(8, 3, 2)
+size = Vector3(2, 1.4, 4.4)
 
 [sub_resource type="BoxShape3D" id="S24"]
-size = Vector3(15, 10, 60)
+size = Vector3(8, 4, 0.5)
 
 [sub_resource type="BoxShape3D" id="S25"]
-size = Vector3(22, 10, 28)
+size = Vector3(6, 3, 3)
 
 [sub_resource type="BoxShape3D" id="S26"]
-size = Vector3(160, 10, 25)
+size = Vector3(6, 3, 2)
 
 [sub_resource type="BoxShape3D" id="S27"]
-size = Vector3(16, 5, 55)
+size = Vector3(8, 3, 2)
 
 [sub_resource type="BoxShape3D" id="S28"]
+size = Vector3(15, 10, 60)
+
+[sub_resource type="BoxShape3D" id="S29"]
+size = Vector3(22, 10, 28)
+
+[sub_resource type="BoxShape3D" id="S30"]
+size = Vector3(160, 10, 25)
+
+[sub_resource type="BoxShape3D" id="S31"]
+size = Vector3(16, 5, 55)
+
+[sub_resource type="BoxShape3D" id="S32"]
 size = Vector3(52, 10, 39)
 
 [node name="Alley" type="Node3D" groups=["navigation_source"]]
@@ -232,7 +267,7 @@ cast_shadow = 0
 metadata/surface = "concrete"
 
 [node name="TunnelFloor" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 0.004, -138.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 0.006, -138.5)
 mesh = SubResource("S13")
 cast_shadow = 0
 metadata/surface = "concrete"
@@ -1054,7 +1089,7 @@ collide = false
 [node name="Spot" type="SpotLight3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 0.5, 0.866025, 0, -0.866025, 0.5, 21, 3.2, -24.6)
 light_color = Color(1, 0.760784, 0.478431, 1)
-light_energy = 2.5
+light_energy = 1.6
 spot_range = 9
 spot_angle = 50
 shadow_enabled = false
@@ -1962,14 +1997,26 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 109, 2, -98.5)
 [node name="Shape" type="CollisionShape3D" parent="Street/RoadStopE"]
 shape = SubResource("S18")
 
-[node name="Kerb" parent="Street" instance=ExtResource("1_r")]
+[node name="SidewalkS" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0.012, -87.5)
+mesh = SubResource("S20")
+cast_shadow = 0
+metadata/surface = "concrete"
+
+[node name="Kerb" parent="Floors" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0, -89)
 size = Vector3(160, 0.14, 0.25)
 line_color = Color(0.415686, 0.415686, 0.501961, 1)
 collide = false
 line_thickness = 0.008
 
-[node name="Kerb2" parent="Street" instance=ExtResource("1_r")]
+[node name="SidewalkN" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0.012, -109)
+mesh = SubResource("S22")
+cast_shadow = 0
+metadata/surface = "concrete"
+
+[node name="Kerb2" parent="Floors" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0, -107)
 size = Vector3(160, 0.14, 0.25)
 line_color = Color(0.415686, 0.415686, 0.501961, 1)
@@ -2559,7 +2606,7 @@ line_color = Color(0.541176, 0.541176, 0.627451, 1)
 transform = Transform3D(0.173648, 0, 0.984808, 0, 1, 0, -0.984808, 0, 0.173648, 62, 0.7, -98)
 
 [node name="Shape" type="CollisionShape3D" parent="Street/VehicleCol"]
-shape = SubResource("S19")
+shape = SubResource("S23")
 
 [node name="Fire2" type="Node3D" parent="Lights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61.3, 0.8, -97.6)
@@ -3633,7 +3680,7 @@ glow_color = Color(1, 0.541176, 0.352941, 1)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 2, -176)
 
 [node name="Shape" type="CollisionShape3D" parent="Market/MarketStop"]
-shape = SubResource("S20")
+shape = SubResource("S24")
 
 [node name="SmokerSquad" type="Node3D" parent="Encounters"]
 script = ExtResource("15_r")
@@ -3702,7 +3749,7 @@ first_delay = 0.6
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 1.5, -55)
 
 [node name="Shape" type="CollisionShape3D" parent="Encounters/FireEscapeEncounter/Trigger"]
-shape = SubResource("S21")
+shape = SubResource("S25")
 
 [node name="DoorW1" type="Marker3D" parent="Encounters/FireEscapeEncounter"]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 28, 0, -68.5)
@@ -3897,7 +3944,7 @@ first_delay = 0.6
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 1.5, -87.6)
 
 [node name="Shape" type="CollisionShape3D" parent="Encounters/StreetEncounter/Trigger"]
-shape = SubResource("S22")
+shape = SubResource("S26")
 
 [node name="Shop1" type="Marker3D" parent="Encounters/StreetEncounter"]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 6, 0, -111)
@@ -4181,7 +4228,7 @@ first_delay = 0.6
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 1.5, -123)
 
 [node name="Shape" type="CollisionShape3D" parent="Encounters/TunnelEncounter/Trigger"]
-shape = SubResource("S23")
+shape = SubResource("S27")
 
 [node name="AlcoveDoorW" type="Marker3D" parent="Encounters/TunnelEncounter"]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 59, 0, -137.5)
@@ -4366,7 +4413,7 @@ color = Color(1, 0.14902, 0.85098, 1)
 ambience = "amb_city"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/BackAlleyZone"]
-shape = SubResource("S24")
+shape = SubResource("S28")
 
 [node name="KitchenCourtZone" parent="Zones" instance=ExtResource("9_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 5, -38)
@@ -4376,7 +4423,7 @@ show_banner = false
 ambience = "amb_city"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/KitchenCourtZone"]
-shape = SubResource("S25")
+shape = SubResource("S29")
 
 [node name="SixthArterialZone" parent="Zones" instance=ExtResource("9_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 5, -98.5)
@@ -4385,7 +4432,7 @@ color = Color(1, 0.701961, 0.278431, 1)
 ambience = "amb_city"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/SixthArterialZone"]
-shape = SubResource("S26")
+shape = SubResource("S30")
 
 [node name="UnderpassNineZone" parent="Zones" instance=ExtResource("9_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 2.5, -138.5)
@@ -4394,7 +4441,7 @@ color = Color(0.180392, 0.901961, 0.784314, 1)
 ambience = "amb_servers"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/UnderpassNineZone"]
-shape = SubResource("S27")
+shape = SubResource("S31")
 
 [node name="NightMarketZone" parent="Zones" instance=ExtResource("9_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 5, -185.5)
@@ -4404,7 +4451,7 @@ show_banner = false
 ambience = "amb_market"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/NightMarketZone"]
-shape = SubResource("S28")
+shape = SubResource("S32")
 
 [node name="WpSmoker" type="Marker3D" parent="Waypoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -26)

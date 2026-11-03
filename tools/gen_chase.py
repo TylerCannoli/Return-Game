@@ -130,6 +130,38 @@ floor_plane("CrossStreet", CROSS_X - CROSS_HW, CROSS_X + CROSS_HW, -1040, -785, 
             cell=7.0, paving=1)
 floor_plane("MarketLane", -34, 34, LANE_Z[0], LANE_Z[1], CREAM, GOLD, y=0.007, energy=0.35, cell=7.0, paving=1)
 
+# Sidewalks (floor scheme, docs/rendering.md): grid with kerbs along every road, broken at the
+# junctions; their outer edge meets the shack fronts (shanty), shopfronts (mid) and towers (downtown).
+KERB = hexc("8a8098")
+
+
+def walk_strip(name, side, z_hi, z_lo, outer, col):
+    x0, x1 = (-outer, -ROAD_HW) if side < 0 else (ROAD_HW, outer)
+    sidewalk(name, x0, x1, z_lo, z_hi, col, col, kerb="e" if side < 0 else "w", kerb_color=KERB, energy=0.4)
+
+
+for side in (-1, 1):
+    walk_strip("WalkShantyA", side, 100, LANE_Z[1], WALK, GOLD)
+    walk_strip("WalkShantyB", side, LANE_Z[0], SHANTY_END, WALK, GOLD)
+    walk_strip("WalkMid", side, SHANTY_END, DOWNTOWN, WALK - 0.5, MID[1])
+    if side > 0:
+        walk_strip("WalkCity", side, DOWNTOWN, ROAD_END, 8.6, CITY[2])
+    else:
+        walk_strip("WalkCityA", side, DOWNTOWN, SIDE_Z + SIDE_HW, 8.6, CITY[2])
+        walk_strip("WalkCityB", side, SIDE_Z - SIDE_HW, ROAD_END, 8.6, CITY[2])
+# Side street (facades 1.5 m back) and cross street, kerbs toward their roads.
+SW_COL = hexc("ff6fb5")
+for x0, x1 in ((-125.0, CROSS_X - CROSS_HW), (CROSS_X + CROSS_HW, -ROAD_HW - 1.6)):
+    sidewalk("WalkSideN", x0, x1, SIDE_Z - SIDE_HW - 1.5, SIDE_Z - SIDE_HW, SW_COL, hexc("9933ff"), kerb="s",
+             kerb_color=KERB, energy=0.4)
+    sidewalk("WalkSideS", x0, x1, SIDE_Z + SIDE_HW, SIDE_Z + SIDE_HW + 1.5, SW_COL, hexc("9933ff"), kerb="n",
+             kerb_color=KERB, energy=0.4)
+for z0, z1 in ((-1040.0, SIDE_Z - SIDE_HW - 1.5), (SIDE_Z + SIDE_HW + 1.5, -785.0)):
+    sidewalk("WalkCrossW", CROSS_X - CROSS_HW - 1.5, CROSS_X - CROSS_HW, z0, z1, hexc("1accff"), hexc("1accff"),
+             kerb="e", kerb_color=KERB, energy=0.4)
+    sidewalk("WalkCrossE", CROSS_X + CROSS_HW, CROSS_X + CROSS_HW + 1.5, z0, z1, hexc("1accff"), hexc("1accff"),
+             kerb="w", kerb_color=KERB, energy=0.4)
+
 # Lane markings: centre dashes and gold edge lines (broken at the junctions).
 for z in range(40, int(ROAD_END) + 20, -12):
     if LANE_Z[0] - 2 < z < LANE_Z[1] + 2 or SIDE_Z - SIDE_HW - 2 < z < SIDE_Z + SIDE_HW + 2:
@@ -424,6 +456,8 @@ for z in range(int(DOWNTOWN) - 20, int(ROAD_END), -40):
             continue
         box("City", "LampPost", (side * 7.8, 0, z), (0.16, 7.0, 0.16), CREAM, collide=False)
         box("City", "Lamp", (side * 7.0, 6.9, z), (1.4, 0.12, 0.35), CREAM, glow=True, collide=False)
+        if (z // 40) % 2 == (0 if side < 0 else 1):  # alternate sides: one key light per 40 m of road
+            omni("Lights", (side * 6.2, 6.2, z), CREAM, 1.8, 13.0)
 prop("City", "traffic_light", (-7.8, 0, SIDE_Z - SIDE_HW - 1.5), rot=(0, 0, 0), color=CREAM)
 prop("City", "traffic_light", (7.8, 0, SIDE_Z + SIDE_HW + 1.5), rot=(0, 180, 0), color=CREAM)
 
@@ -459,6 +493,7 @@ for x in range(-14, -120, -12):
     prop("Side", "neon_sign_vertical", (x, R.uniform(4, 8), SN), rot=(0, 180, 0), color=R.choice(SIGN_COLS),
          glow=R.choice(SIGN_COLS), scale=1.5)
     prop("Side", "wall_lamp", (x + 6, 3.2, SS), rot=(0, 0, 0), color=DIM, glow=hexc("ffc27a"))
+    omni("Lights", (x + 6, 3.0, SS - 0.7), hexc("ffc27a"), 1.0, 9.0)
 prop("Side", "dumpster", (-20, 0, SS - 1.0), rot=(0, 180, 0), color=DIM)
 prop("Side", "trash_bags", (-23, 0, SS - 0.8), rot=(0, 30, 0), color=DIM)
 prop("Side", "dumpster", (CW + 1.2, 0, -830), rot=(0, -90, 0), color=DIM)
@@ -467,9 +502,15 @@ fire("Lights", (CE - 1.0, 0.9, -845))
 prop("Side", "steam_vent", (CROSS_X + 3, 0.01, -925), color=DIM)
 for z in (-830, -860, -900, -960, -1000):
     box("Side", "Lamp", (CE - 0.5, 6.2, z), (0.35, 0.12, 1.2), CREAM, glow=True, collide=False)
+    omni("Lights", (CE - 1.2, 5.8, z), CREAM, 1.4, 14.0)
 for z in range(-800, -1040, -60):
     billboard((CE - 0.4, R.uniform(12, 20), z), -90, 7.0, 3.5, R.choice(SIGN_COLS))
 
+# SSR only in the side street and the cross street (the turn and the crash, where the car is slow;
+# docs/rendering.md): elsewhere it costs too much; there the road reflects the dusk sky and lamp streaks.
+SSR_ZONE = S.ext_res("Script", "res://scripts/world/ssr_zone.gd")
+S.node("SsrZone", "Node", parent=".", props={"script": f'ExtResource("{SSR_ZONE}")',
+                                              "region": "Rect2(-140, -1060, 132, 300)"})
 S.node("StaticBatcher", parent=".", instance=BATCH, props={"prop_range": 60.0, "small_prop_range": 35.0, "kit_range": 65.0})
 S.write("scenes/story/chase_level.tscn")
 print(f"wrote scenes/story/chase_level.tscn: {COUNT['boxes']} boxes ({COUNT['kit']} kit buildings), "

@@ -42,8 +42,10 @@ shader = ExtResource("16_r")
 shader_parameter/pattern = 3
 
 [sub_resource type="ShaderMaterial" id="S5"]
-shader = ExtResource("16_r")
-shader_parameter/pattern = 0
+shader = ExtResource("2_r")
+shader_parameter/line_width = 0.03
+shader_parameter/tile_variation = 0.25
+shader_parameter/surface_roughness = 0.12
 shader_parameter/line_color_a = Color(1, 0.784314, 0.380392, 1)
 shader_parameter/line_color_b = Color(1, 0.956863, 0.839216, 1)
 shader_parameter/gradient_start_x = -23
@@ -56,8 +58,10 @@ material = SubResource("S5")
 size = Vector2(46, 4)
 
 [sub_resource type="ShaderMaterial" id="S7"]
-shader = ExtResource("16_r")
-shader_parameter/pattern = 0
+shader = ExtResource("2_r")
+shader_parameter/line_width = 0.03
+shader_parameter/tile_variation = 0.25
+shader_parameter/surface_roughness = 0.12
 shader_parameter/line_color_a = Color(1, 0.784314, 0.380392, 1)
 shader_parameter/line_color_b = Color(1, 0.956863, 0.839216, 1)
 shader_parameter/gradient_start_x = -23
@@ -70,8 +74,10 @@ material = SubResource("S7")
 size = Vector2(46, 4)
 
 [sub_resource type="ShaderMaterial" id="S9"]
-shader = ExtResource("16_r")
-shader_parameter/pattern = 0
+shader = ExtResource("2_r")
+shader_parameter/line_width = 0.03
+shader_parameter/tile_variation = 0.25
+shader_parameter/surface_roughness = 0.12
 shader_parameter/line_color_a = Color(1, 0.784314, 0.380392, 1)
 shader_parameter/line_color_b = Color(1, 0.956863, 0.839216, 1)
 shader_parameter/gradient_start_x = -24
@@ -84,8 +90,10 @@ material = SubResource("S9")
 size = Vector2(4, 46)
 
 [sub_resource type="ShaderMaterial" id="S11"]
-shader = ExtResource("16_r")
-shader_parameter/pattern = 0
+shader = ExtResource("2_r")
+shader_parameter/line_width = 0.03
+shader_parameter/tile_variation = 0.25
+shader_parameter/surface_roughness = 0.12
 shader_parameter/line_color_a = Color(1, 0.784314, 0.380392, 1)
 shader_parameter/line_color_b = Color(1, 0.956863, 0.839216, 1)
 shader_parameter/gradient_start_x = 20
@@ -98,8 +106,10 @@ material = SubResource("S11")
 size = Vector2(4, 46)
 
 [sub_resource type="ShaderMaterial" id="S13"]
-shader = ExtResource("16_r")
-shader_parameter/pattern = 0
+shader = ExtResource("2_r")
+shader_parameter/line_width = 0.03
+shader_parameter/tile_variation = 0.25
+shader_parameter/surface_roughness = 0.12
 shader_parameter/line_color_a = Color(1, 0.784314, 0.380392, 1)
 shader_parameter/line_color_b = Color(1, 0.956863, 0.839216, 1)
 shader_parameter/gradient_start_x = -2
@@ -181,25 +191,25 @@ cast_shadow = 0
 metadata/surface = "concrete"
 
 [node name="PathS" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 22)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, 22)
 mesh = SubResource("S8")
 cast_shadow = 0
 metadata/surface = "concrete"
 
 [node name="PathW" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0.006, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0.01, 0)
 mesh = SubResource("S10")
 cast_shadow = 0
 metadata/surface = "concrete"
 
 [node name="PathE" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0.006, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0.012, 0)
 mesh = SubResource("S12")
 cast_shadow = 0
 metadata/surface = "concrete"
 
 [node name="PathLot" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 28.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.014, 28.5)
 mesh = SubResource("S14")
 cast_shadow = 0
 metadata/surface = "concrete"
