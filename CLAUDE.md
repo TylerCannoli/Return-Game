@@ -59,8 +59,9 @@ The main scene is `scenes/missions/prologue.tscn`. The game runs as a chain of s
 2. `story/park.tscn`
 3. `story/chase.tscn`
 4. `story/wake.tscn`
-5. `levels/alley.tscn`: the Alley, the first finished area (spec 21): no gun, claw tutorial, pistol pickup, the traffic street, the underpass. Its tunnel exit loads the district for now.
-6. `district_main.tscn`
+5. `levels/alley.tscn`: the Alley, the first finished area (spec 21): no gun, claw tutorial, pistol pickup, the traffic street, the underpass. Its tunnel exit loads the market.
+6. `levels/market.tscn`: the Night Market (spec 22): square with crowds, shops (`Progression` autoload: cred, upgrades), the bar, the Neon Mile kick-off; ends at the Plaza gate.
+7. `district_main.tscn` (placeholder after the market)
 
 `scenes/test_room_main.tscn` is the original test alley; it's useful for isolated captures and tests.
 

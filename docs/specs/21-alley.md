@@ -2,7 +2,7 @@
 
 Status: building (user brief 2026-11-02). Replaces the district grid as the first playable area after the wake scene.
 Area order (DECISIONS #24) puts the Rail Yard second; the user's brief for this level ends in a tunnel to the
-**market district**, so the tunnel exit currently loads `district_main.tscn` until the next level exists.
+**market district**, and the tunnel exit loads the market (spec 22).
 
 ## The brief (user, 2026-11-02)
 > You go through a dark alley, enemies waiting and you have no gun. The game teaches you the claw: on an
