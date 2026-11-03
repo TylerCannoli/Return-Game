@@ -3,12 +3,12 @@ extends GdUnitTestSuite
 ## See docs/specs/16-props.md.
 
 const HANGING: Array[String] = ["lantern", "pendant_lamp", "string_lights", "cable_tray", "swing_seat",
-	"tunnel_light"]
+	"tunnel_light", "linear_pendant"]
 ## Wall-mounted alley props: origin on the wall (Godot +Z side), not at the base (spec 21).
 const WALL: Array[String] = ["ac_unit", "fire_escape", "neon_sign_vertical", "neon_sign_box", "wall_lamp",
 	"laundry_line"]
 ## Props with a long overhang (origin at the pole, not the footprint centre).
-const OVERHANG: Array[String] = ["traffic_light"]
+const OVERHANG: Array[String] = ["traffic_light", "stanchion"]
 
 
 func _make(prop_name: String, setup: Callable = Callable()) -> NeonProp:

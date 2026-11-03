@@ -1000,6 +1000,201 @@
    "glow": false,
    "collision": 1,
    "tris": 468
+  },
+  {
+   "name": "grand_desk",
+   "category": "complex2",
+   "size": [
+    7.429,
+    2.178,
+    1.29
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 7,
+   "tris": 492
+  },
+  {
+   "name": "security_scanner",
+   "category": "complex2",
+   "size": [
+    1.5,
+    0.775,
+    2.55
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 2,
+   "tris": 72
+  },
+  {
+   "name": "turnstile",
+   "category": "complex2",
+   "size": [
+    0.75,
+    1.426,
+    1.06
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 60
+  },
+  {
+   "name": "monitor_wall",
+   "category": "complex2",
+   "size": [
+    2.9,
+    0.12,
+    2.18
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 120
+  },
+  {
+   "name": "linear_pendant",
+   "category": "complex2",
+   "size": [
+    2.4,
+    0.12,
+    0.982
+   ],
+   "min_z": -0.982,
+   "glow": true,
+   "collision": "none",
+   "tris": 60
+  },
+  {
+   "name": "exec_desk",
+   "category": "complex2",
+   "size": [
+    2.66,
+    1.16,
+    1.25
+   ],
+   "min_z": 0.04,
+   "glow": true,
+   "collision": 1,
+   "tris": 208
+  },
+  {
+   "name": "exec_chair",
+   "category": "complex2",
+   "size": [
+    0.74,
+    0.81,
+    1.6
+   ],
+   "min_z": 0.0,
+   "glow": false,
+   "collision": 1,
+   "tris": 264
+  },
+  {
+   "name": "bookshelf",
+   "category": "complex2",
+   "size": [
+    2.44,
+    0.41,
+    2.6
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 2352
+  },
+  {
+   "name": "lobby_sculpture",
+   "category": "complex2",
+   "size": [
+    1.848,
+    1.848,
+    5.0
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 76
+  },
+  {
+   "name": "crac_unit",
+   "category": "complex2",
+   "size": [
+    1.84,
+    0.94,
+    2.16
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 384
+  },
+  {
+   "name": "conference_table",
+   "category": "complex2",
+   "size": [
+    4.8,
+    1.26,
+    0.762
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 128
+  },
+  {
+   "name": "wall_display",
+   "category": "complex2",
+   "size": [
+    2.4,
+    0.113,
+    1.35
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": "none",
+   "tris": 24
+  },
+  {
+   "name": "kiosk",
+   "category": "complex2",
+   "size": [
+    0.55,
+    0.37,
+    1.339
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 24
+  },
+  {
+   "name": "stanchion",
+   "category": "complex2",
+   "size": [
+    1.77,
+    0.34,
+    1.03
+   ],
+   "min_z": 0.0,
+   "glow": false,
+   "collision": 1,
+   "tris": 80
+  },
+  {
+   "name": "server_rack_lite",
+   "category": "complex2",
+   "size": [
+    0.6,
+    1.07,
+    2.04
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 148
   }
  ]
 }

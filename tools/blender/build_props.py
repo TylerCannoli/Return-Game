@@ -2065,6 +2065,275 @@ def build_corrugated_wall():
     zbox((4.0, 0.2, 2.4), (0, -0.02, 0), kind="c")
 
 
+
+# =================================================================================
+# Complex 2 (the prologue rework, spec 09): lobby, security, server hall, executive level
+# =================================================================================
+def build_grand_desk():
+    """The lobby's hero reception counter: a 7 m faceted arc (visitors on the convex +Y
+    side), a raised transaction ledge with a glow band, a glowing seal panel in front,
+    staff work surface and monitors behind."""
+    n, R0, R1, span = 7, 6.0, 6.85, 64.0
+    segs = []
+    for k in range(n):
+        a0 = math.radians(-span / 2 + span * k / n)
+        a1 = math.radians(-span / 2 + span * (k + 1) / n)
+        segs.append((a0, a1))
+    cy = -R0  # arc centre behind the desk, so the arc bulges toward +Y
+    for a0, a1 in segs:
+        def pt(r, a):
+            return (r * math.sin(a), cy + r * math.cos(a))
+        o0, o1, i0, i1 = pt(R1, a0), pt(R1, a1), pt(R0, a0), pt(R0, a1)
+        # Body: front face leans out slightly at the top (a counter).
+        vs = [(o0[0], o0[1], 0.0), (o1[0], o1[1], 0.0), (i1[0], i1[1], 0.0), (i0[0], i0[1], 0.0)]
+        top = [(o0[0] * 1.012, o0[1] + 0.06, 1.05), (o1[0] * 1.012, o1[1] + 0.06, 1.05), (i1[0], i1[1], 1.05),
+               (i0[0], i0[1], 1.05)]
+        poly(vs + top, [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
+        # Ledge on top and its glow band, a kick plinth glow.
+        lo0, lo1 = pt(R1 + 0.12, a0), pt(R1 + 0.12, a1)
+        li0, li1 = pt(R0 + 0.25, a0), pt(R0 + 0.25, a1)
+        ledge = [(lo0[0], lo0[1], 1.05), (lo1[0], lo1[1], 1.05), (li1[0], li1[1], 1.05), (li0[0], li0[1], 1.05)]
+        ledge_t = [(x, y, 1.13) for x, y, _ in ledge]
+        poly(ledge + ledge_t, [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
+        g0, g1 = pt(R1 + 0.08, a0), pt(R1 + 0.08, a1)
+        bar((g0[0], g0[1] + 0.02, 0.98), (g1[0], g1[1] + 0.02, 0.98), 0.03, 0.03, kind="g")
+        k0, k1 = pt(R1 - 0.02, a0), pt(R1 - 0.02, a1)
+        bar((k0[0], k0[1] + 0.03, 0.05), (k1[0], k1[1] + 0.03, 0.05), 0.025, 0.025, kind="g")
+        # Vertical fins on the front face at each segment joint.
+        f0 = pt(R1 + 0.03, a0)
+        bar((f0[0], f0[1], 0.1), (f0[0] * 1.012, f0[1] + 0.06, 0.95), 0.05, 0.04)
+    f1 = pt(R1 + 0.03, segs[-1][1])
+    bar((f1[0], f1[1], 0.1), (f1[0] * 1.012, f1[1] + 0.06, 0.95), 0.05, 0.04)
+    # Seal panel on the front centre: a diamond in a ring of glowing blades.
+    yc = cy + R1 + 0.08
+    box((0.36, 0.02, 0.36), (0, yc + 0.03, 0.55), rot=(0, 45, 0), kind="g")
+    for k in range(8):
+        a = math.radians(k * 45)
+        box((0.26, 0.015, 0.03), (0.42 * math.cos(a), yc + 0.03, 0.55 + 0.42 * math.sin(a)),
+            rot=(0, -(k * 45 + 90 + 22.5), 0), kind="g")
+    # Staff side: work surface, monitors facing -Y, a phone, the alarm button housing.
+    for a0, a1 in segs[1:-1]:
+        am = (a0 + a1) / 2
+        x, y = R0 * math.sin(am) * 0.985, cy + R0 * math.cos(am) - 0.4
+        zbox((1.1, 0.7, 0.04), (x, y, 0.74), rot=(0, 0, -math.degrees(am)))
+    for am in (-0.32, -0.1, 0.12, 0.3):
+        x, y = (R0 - 0.5) * math.sin(am), cy + (R0 - 0.5) * math.cos(am)
+        zbox((0.2, 0.14, 0.012), (x, y, 0.78))
+        zbox((0.04, 0.03, 0.26), (x, y + 0.02, 0.78))
+        box((0.56, 0.03, 0.34), (x, y - 0.01, 1.12), rot=(-8, 0, -math.degrees(am)))
+        box((0.51, 0.008, 0.29), (x, y - 0.03, 1.12), rot=(-8, 0, -math.degrees(am)), kind="g")
+    zbox((0.22, 0.16, 0.06), (0.9, cy + R0 - 0.25, 0.78))
+    zbox((0.1, 0.1, 0.03), (-0.5, cy + R0 - 0.2, 1.05))  # the alarm button box under the ledge
+    for a0, a1 in segs:  # one collision slab per segment, following the arc
+        am = (a0 + a1) / 2
+        rm = (R0 + R1 + 0.12) / 2
+        chord = 2 * (R1 + 0.12) * math.sin((a1 - a0) / 2) + 0.05
+        zbox((chord, R1 + 0.12 - R0, 1.13), (rm * math.sin(am), cy + rm * math.cos(am), 0),
+             rot=(0, 0, -math.degrees(am)), kind="c")
+
+
+def build_security_scanner():
+    """Walk-through body scanner: two posts with glowing sensor strips, a lit header."""
+    W, H = 1.0, 2.25
+    for sx in (-1, 1):
+        x = sx * (W / 2 + 0.12)
+        zbox((0.22, 0.7, H), (x, 0, 0))
+        zbox((0.02, 0.5, H - 0.4), (x - sx * 0.115, 0, 0.2), kind="g")
+        zbox((0.26, 0.74, 0.06), (x, 0, 0))
+    zbox((W + 0.5, 0.74, 0.3), (0, 0, H))
+    zbox((W, 0.02, 0.08), (0, 0.38, H + 0.1), kind="g")
+    zbox((0.3, 0.05, 0.12), (0.45, 0.38, H + 0.09))
+    for sx in (-1, 1):
+        zbox((0.24, 0.72, H + 0.3), (sx * (W / 2 + 0.12), 0, 0), kind="c")
+
+
+def build_turnstile():
+    """Waist-high speed gate: a cabinet with a glowing top strip and a glass flap."""
+    zbox((0.24, 1.4, 1.0), (0, 0, 0))
+    zbox((0.26, 1.42, 0.04), (0, 0, 1.0))
+    zbox((0.03, 1.2, 0.02), (0, 0, 1.04), kind="g")
+    zbox((0.12, 0.12, 0.02), (0, 0.6, 1.04), kind="g")
+    box((0.5, 0.02, 0.55), (0.37, 0.0, 0.62))
+    for z in (0.3, 0.7):
+        zbox((0.25, 0.01, 0.02), (0, 0.711, z))
+    zbox((0.26, 1.42, 1.04), (0, 0, 0), kind="c")
+
+
+def build_monitor_wall():
+    """A 3 x 2 bank of security screens on a frame (stands on the floor, faces +Y)."""
+    W, H = 0.9, 0.52
+    for c in range(3):
+        for r in range(2):
+            x = (c - 1) * (W + 0.04)
+            z = 1.0 + r * (H + 0.04)
+            zbox((W, 0.06, H), (x, 0, z))
+            zbox((W - 0.05, 0.01, H - 0.05), (x, 0.033, z + 0.025), kind="g")
+    for x in (-1.4, 1.4):
+        zbox((0.06, 0.12, 2.15), (x, -0.02, 0))
+    zbox((2.9, 0.12, 0.06), (0, -0.02, 0.96))
+    zbox((2.9, 0.12, 0.06), (0, -0.02, 2.12))
+    zbox((2.9, 0.15, 2.2), (0, -0.02, 0), kind="c")
+
+
+def build_linear_pendant():
+    """A long suspended light bar on two cables (hangs from its origin)."""
+    L, drop = 2.4, 0.9
+    for x in (-0.9, 0.9):
+        zbox((0.1, 0.1, 0.02), (x, 0, -0.02))
+        rod((x, 0, -0.02), (x, 0, -drop), 0.004, 4)
+    zbox((L, 0.12, 0.07), (0, 0, -drop - 0.07))
+    zbox((L - 0.06, 0.08, 0.012), (0, 0, -drop - 0.082), kind="g")
+    zbox((L - 0.2, 0.02, 0.01), (0, 0, -drop + 0.0), kind="g")
+    no_collision()
+
+
+def build_exec_desk():
+    """The target's desk: a heavy slab top on a modesty block, gold trim glow, leather pad,
+    a lamp, a monitor and a desk phone (the visitor side is +Y)."""
+    zbox((2.6, 1.1, 0.07), (0, 0, 0.72))
+    zbox((2.66, 1.16, 0.015), (0, 0, 0.705))
+    zbox((2.4, 0.08, 0.66), (0, 0.42, 0.04))
+    for sx in (-1, 1):
+        zbox((0.5, 0.95, 0.68), (sx * 1.0, 0.0, 0.04))
+        for z in (0.2, 0.42):
+            zbox((0.4, 0.015, 0.012), (sx * 1.0, -0.48, z))
+    zbox((2.5, 0.02, 0.025), (0, 0.565, 0.7), kind="g")
+    zbox((2.5, 0.02, 0.02), (0, 0.48, 0.06), kind="g")
+    zbox((0.8, 0.5, 0.008), (0, -0.15, 0.79))
+    zcyl(0.08, 0.02, (-1.05, -0.25, 0.79), verts=8)
+    rod((-1.05, -0.25, 0.81), (-0.95, -0.2, 1.15), 0.01, 4)
+    cyl(0.12, 0.12, (-0.93, -0.18, 1.12), verts=8, r2=0.05, kind="g")
+    monitor(0.75, -0.3, 0.79, facing=-1, w=0.62, h=0.38)
+    zbox((0.2, 0.16, 0.05), (0.35, 0.15, 0.79))
+    zbox((2.6, 1.1, 0.8), (0, 0, 0), kind="c")
+
+
+def build_exec_chair():
+    """High-backed executive chair (sits facing +Y)."""
+    for k in range(5):
+        a = math.radians(90 + k * 72)
+        p = (0.33 * math.cos(a), 0.33 * math.sin(a))
+        bar((0, 0, 0.1), (p[0], p[1], 0.07), 0.05, 0.04)
+        zcyl(0.03, 0.05, (p[0], p[1], 0.0), verts=6)
+    zcyl(0.035, 0.36, (0, 0, 0.1), verts=6)
+    zbox((0.6, 0.56, 0.12), (0, 0.02, 0.45))
+    box((0.6, 0.12, 0.95), (0, -0.3, 1.02), rot=(-10, 0, 0))
+    box((0.5, 0.13, 0.18), (0, -0.37, 1.5), rot=(-10, 0, 0))
+    for sx in (-0.33, 0.33):
+        zbox((0.08, 0.5, 0.06), (sx, 0.0, 0.68))
+        bar((sx, 0.05, 0.5), (sx, 0.05, 0.68), 0.04)
+    zbox((0.7, 0.7, 1.55), (0, 0, 0), kind="c")
+
+
+def build_bookshelf():
+    """2.4 m shelving: five shelves of books in uneven runs, a few objects and a lit strip."""
+    W, D, H = 2.4, 0.4, 2.6
+    for x in (-W / 2, 0, W / 2):
+        zbox((0.04, D, H), (x, 0, 0))
+    zbox((W + 0.04, 0.02, H), (0, -D / 2, 0))
+    for k in range(6):
+        zbox((W, D, 0.03), (0, 0, 0.04 + k * 0.5))
+    for k in range(5):
+        z = 0.07 + k * 0.5
+        for half in (-1, 1):
+            x = half * 0.02 + (-W / 2 + 0.04 if half < 0 else 0.04)
+            end = x + W / 2 - 0.08
+            while x < end - 0.05:
+                w = R.uniform(0.025, 0.05)
+                h = R.uniform(0.26, 0.4)
+                if R.random() < 0.12:
+                    x += 0.12
+                    continue
+                lean = R.uniform(-4, 4) if R.random() < 0.15 else 0
+                zbox((w, D - 0.1, h), (x + w / 2, 0.02, z), rot=(0, lean, 0))
+                x += w + 0.004
+        zbox((W - 0.1, 0.01, 0.01), (0, D / 2 - 0.02, z + 0.42), kind="g")
+    zbox((W + 0.04, D, H), (0, 0, 0), kind="c")
+
+
+def build_lobby_sculpture():
+    """An abstract civic sculpture: a twisted faceted column on a plinth with a glowing core."""
+    zcyl(1.0, 0.35, (0, 0, 0), verts=8, spin=22.5)
+    zcyl(0.9, 0.06, (0, 0, 0.35), verts=8, spin=22.5, kind="g")
+    lathe([(0.55, 0.4), (0.42, 1.4), (0.5, 2.4), (0.3, 3.5), (0.42, 4.3), (0.0, 5.0)], 5, twist=1.0)
+    for k in range(5):
+        a = math.radians(k * 72 + 36)
+        rod((0.62 * math.cos(a), 0.62 * math.sin(a), 0.45), (0.2 * math.cos(a + 1.2), 0.2 * math.sin(a + 1.2), 4.6),
+            0.012, 4, kind="g")
+    zcyl(1.0, 0.45, (0, 0, 0), verts=8, kind="c")
+
+
+def build_crac_unit():
+    """Server-hall cooling unit (CRAC): a tall cabinet with grilles, a status panel."""
+    zbox((1.8, 0.9, 2.1), (0, 0, 0))
+    for k in range(3):
+        x = -0.6 + k * 0.6
+        for z in range(10):
+            zbox((0.5, 0.02, 0.02), (x, 0.455, 0.25 + z * 0.16))
+    zbox((0.3, 0.02, 0.16), (0.65, 0.46, 1.85), kind="g")
+    zbox((1.84, 0.94, 0.06), (0, 0, 2.1))
+    zbox((1.8, 0.9, 2.16), (0, 0, 0), kind="c")
+
+
+def build_conference_table():
+    """A long boat-shaped conference table with a glowing inlay and cable ports."""
+    L, W = 4.8, 1.4
+    pts = []
+    for k in range(12):
+        a = math.radians(k * 30)
+        pts.append((L / 2 * math.cos(a) * (1 if abs(math.cos(a)) > 0.5 else 1), W / 2 * math.sin(a) * 0.9))
+    prism([(x, y) for x, y in pts], 0.06, loc=(0, 0, 0.72), axis="Z")
+    for x in (-1.3, 1.3):
+        zbox((0.5, 0.5, 0.7), (x, 0, 0.02))
+        zbox((0.7, 0.7, 0.02), (x, 0, 0))
+    zbox((L - 1.2, 0.04, 0.008), (0, 0, 0.75), kind="g")
+    for x in (-1.2, 0.0, 1.2):
+        zbox((0.14, 0.08, 0.01), (x, 0.0, 0.752))
+    zbox((L, W, 0.78), (0, 0, 0), kind="c")
+
+
+def build_wall_display():
+    """A big flat display (2.4 x 1.35) on a wall bracket; the screen glows. Faces +Y."""
+    zbox((2.4, 0.06, 1.35), (0, 0, 0))
+    zbox((2.3, 0.01, 1.25), (0, 0.033, 0.05), kind="g")
+    zbox((0.4, 0.05, 0.3), (0, -0.05, 0.5))
+    no_collision()
+
+
+def build_kiosk():
+    """Visitor info kiosk: a slanted screen on a tapered pedestal."""
+    prism([(-0.25, 0.0), (0.25, 0.0), (0.18, 1.0), (-0.18, 1.0)], 0.35, axis="Y")
+    box((0.55, 0.06, 0.42), (0, 0.05, 1.15), rot=(-35, 0, 0))
+    box((0.48, 0.01, 0.35), (0, 0.09, 1.17), rot=(-35, 0, 0), kind="g")
+    zbox((0.55, 0.5, 1.35), (0, 0, 0), kind="c")
+
+
+def build_stanchion():
+    """Queue post with a retractable belt toward +X (1.6 m)."""
+    zcyl(0.17, 0.03, (0, 0, 0), verts=8)
+    zcyl(0.03, 0.95, (0, 0, 0.03), verts=6)
+    zcyl(0.04, 0.05, (0, 0, 0.98), verts=6)
+    zbox((1.6, 0.01, 0.05), (0.8, 0, 0.88))
+    zcyl(0.17, 1.0, (0, 0, 0), verts=8, kind="c")
+
+def build_server_rack_lite():
+    """A cheaper server rack for halls with a hundred of them (spec 09): the same outline as
+    server_rack, but six blade units with two LEDs each and no side vents (about a third of
+    the edge lines)."""
+    W, D, H = 0.6, 1.07, 2.0
+    rack = zbox((W, D, H), (0, 0, 0.04))
+    cut(rack, cutter((W - 0.08, 0.08, H - 0.18), (0, D / 2, 0.04 + H / 2)))
+    for x in (-0.25, 0.25):
+        for y in (-0.45, 0.45):
+            zcyl(0.03, 0.04, (x, y, 0), verts=4)
+    for k in range(6):
+        z = 0.2 + k * 0.29
+        zbox((W - 0.1, 0.03, 0.24), (0, D / 2 - 0.04, z))
+        for j in range(2):
+            zbox((0.03, 0.006, 0.02), (-0.2 + j * 0.06, D / 2 - 0.022, z + 0.12), kind="g")
+    zbox((W, D, H + 0.04), (0, 0, 0), kind="c")
+
+
 # =================================================================================
 PROPS = [
     ("market", ["market_stall", "produce_crate", "produce_pile", "produce_melons", "lantern", "string_lights",
@@ -2082,6 +2351,9 @@ PROPS = [
                "wall_lamp", "pipe_cluster", "cardboard_boxes", "pallet", "chainlink_fence", "jersey_barrier",
                "traffic_light", "utility_box", "steam_vent", "laundry_line", "manhole", "tunnel_light", "van"]),
     ("shanty", ["shanty_shack", "shack_stack", "water_tank", "satellite_dish", "tarp_awning", "corrugated_wall"]),
+    ("complex2", ["grand_desk", "security_scanner", "turnstile", "monitor_wall", "linear_pendant", "exec_desk",
+                  "exec_chair", "bookshelf", "lobby_sculpture", "crac_unit", "conference_table", "wall_display",
+                  "kiosk", "stanchion", "server_rack_lite"]),
 ]
 
 

@@ -1821,6 +1821,32 @@ def pickup(rng, v):
     return out
 
 
+@sound("alarm_loop", rms=-20.0, loop=True)
+def alarm_loop(rng, v):
+    """Building alarm for the prologue lobby (spec 09): a two-tone electronic klaxon on the
+    beat of Terminal Breach (150 BPM: 0.4 s per tone), square-ish and nasal, in a big
+    stone hall. Seamless 3.2 s loop (two bars)."""
+    L = int(3.2 * SR)
+    t = t_axis(L)
+    step = (np.floor(t / 0.4) % 2).astype(np.float32)
+    f = np.where(step < 0.5, 988.0, 740.0)  # B5 / F#5
+    tone = np.tanh(2.5 * psine(L, f)) * 0.7 + psaw(L, f * 2.0) * 0.12
+    ph = (t % 0.4) / 0.4
+    gate = np.clip(ph / 0.02, 0, 1) * np.clip((0.97 - ph) / 0.03, 0, 1)
+    y = pfilter(tone * gate, 400, 5000)
+    return mono(circ_reverb(y, rng, size=2.2, wet=0.5, damping=4000, dry=0.75))
+
+
+@sound("alarm_button", rms=-18.0)
+def alarm_button(rng, v):
+    """The clerk slaps the panic button: a plastic clack and a short confirmation beep."""
+    out = zeros(0.6)
+    put(out, _clack(rng, [1800, 3100, 4700], dec=0.5), 0.0, 0.9)
+    put(out, lp_burst(rng, 0.06, 900, 0.015), 0.0, 0.4)
+    put(out, fm_tone(0.22, 1760.0, 1.0, 0.2, 0.12), 0.07, 0.25)
+    return room(out, rng, size=0.6, wet=0.2, tail=0.0)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--only", help="comma-separated sound names (e.g. pistol,step_metal,amb_city)")
