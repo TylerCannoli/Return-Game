@@ -6,6 +6,7 @@ extends StoryScript
 const NEXT_SCENE: String = "res://scenes/levels/alley.tscn"
 const HER_YELLOW: Color = Color(1.0, 0.9, 0.5)
 const CAR_COLOR: Color = Color(0.5, 0.89, 0.77)
+const GROUND_Y: float = 0.02  ## Trail bits sit just above the road (y = 0).
 
 @onready var _car: NeonCar = %CrashedCar
 var _trail: Array[Vector3] = []
@@ -80,10 +81,13 @@ func _build_site() -> void:
 	b.position = Vector3(0.75, 1.05, 0.95)
 	b.rotation.z = 0.4
 	_car.body.add_child(b)
-	# A trail of her yellow leading away down the cross street (where they took her).
+	# A trail of her yellow leading away down the cross street's south arm, where the
+	# truck stopped (they carried her to it). Everything sits on the ground (y = 0), not
+	# at the wreck's origin height (~1.5 m: the car lies on its roof).
 	var start: Vector3 = _car.global_position
+	start.y = 0.0
 	for i: int in 7:
-		var p: Vector3 = start + Vector3(-3.0 - i * 4.5, 0.02, -2.0 - i * 1.2 + sin(i * 1.7) * 0.8)
+		var p: Vector3 = start + Vector3(1.2 + sin(i * 1.7) * 0.8, GROUND_Y, 3.0 + i * 4.5)
 		_trail.append(p)
 		var bit: BoxMesh = BoxMesh.new()
 		bit.size = Vector3(0.12, 0.03, 0.2)
@@ -91,22 +95,27 @@ func _build_site() -> void:
 		n.position = p
 		n.rotation.y = randf() * TAU
 		add_child(n)
-	# Debris: body panels and glass.
+	# Debris: body panels and glass, strewn back toward the impact.
+	var back: Vector3 = (ChaseDirector.IMPACT_POS - start)
+	back.y = 0.0
+	back = back.normalized()
 	for i: int in 28:
 		var d: BoxMesh = BoxMesh.new()
 		var glass: bool = i % 3 == 0
 		d.size = Vector3(randf_range(0.05, 0.25), 0.02, randf_range(0.05, 0.25)) if glass else Vector3(randf_range(0.2, 0.9), randf_range(0.03, 0.15), randf_range(0.2, 0.7))
 		var n2: Node3D = NeonParts.create(d, Color(0.9, 0.95, 1.0) if glass else CAR_COLOR, 0.006)
-		n2.position = start + Vector3(randf_range(-6, 9), 0.02, randf_range(-5, 14))
+		var along: float = randf_range(-3.0, 13.0)
+		var side: Vector3 = back.cross(Vector3.UP) * randf_range(-4.0, 4.0)
+		n2.position = start + back * along + side + Vector3(0, d.size.y * 0.5 + 0.005, 0)
 		n2.rotation = Vector3(0, randf() * TAU, randf_range(-0.2, 0.2))
 		add_child(n2)
 	# Skid marks back toward the impact.
 	for k: int in 2:
 		var skid: BoxMesh = BoxMesh.new()
-		skid.size = Vector3(0.25, 0.01, 16.0)
+		skid.size = Vector3(0.25, 0.01, 12.0)
 		var s: Node3D = NeonParts.create(skid, Color(0.3, 0.3, 0.35), 0.004)
-		s.position = start + Vector3(4.5 + k * 1.4, 0.01, 8.0)
-		s.rotation.y = deg_to_rad(-38.0)
+		s.position = start + back * 6.5 + back.cross(Vector3.UP) * (k * 1.4 - 0.7) + Vector3(0, 0.012, 0)
+		s.rotation.y = atan2(-back.x, -back.z)
 		add_child(s)
 	# Sirens, far away.
 	var siren_at: Node3D = Node3D.new()

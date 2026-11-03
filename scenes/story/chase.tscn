@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Environment" path="res://scenes/story/park_environment.tres" id="1_env"]
+[ext_resource type="Environment" path="res://scenes/story/chase_environment.tres" id="1_env"]
 [ext_resource type="PackedScene" path="res://scenes/story/chase_level.tscn" id="2_level"]
 [ext_resource type="PackedScene" path="res://scenes/props/car.tscn" id="3_car"]
 [ext_resource type="PackedScene" path="res://scenes/story/daughter.tscn" id="4_kid"]
