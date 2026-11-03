@@ -8,6 +8,8 @@ extends SceneTree
 ## "clean" hides the HUD and viewmodel;
 ## "at=x,y,z,yaw,pitch" (repeatable) captures one image per viewpoint, saved as
 ## <out>_1.png, <out>_2.png ... (player feet position, degrees).
+## "floor=Node:N" swaps that floor_plane's material for neon_paving pattern N
+## (keeps its colours), to preview alternative ground surfaces.
 
 func _initialize() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
@@ -16,6 +18,9 @@ func _initialize() -> void:
 	var scene: Node = (load(_scene_arg(args)) as PackedScene).instantiate()
 	root.add_child(scene)
 	current_scene = scene
+	for a: String in args:
+		if a.begins_with("floor="):
+			_swap_floor(scene, a.substr(6))
 	var hold_surge: bool = args.has("surge")
 	var fire: bool = args.has("fire")
 	var kill: bool = args.has("kill")
@@ -73,3 +78,19 @@ func _scene_arg(args: PackedStringArray) -> String:
 		if a.begins_with("scene="):
 			return a.substr(6)
 	return ProjectSettings.get_setting("application/run/main_scene")
+
+
+func _swap_floor(scene: Node, spec: String) -> void:
+	var parts: PackedStringArray = spec.split(":")
+	var mi: MeshInstance3D = scene.find_child(parts[0], true, false) as MeshInstance3D
+	if mi == null:
+		push_warning("capture: no floor named " + parts[0])
+		return
+	var old: ShaderMaterial = mi.mesh.surface_get_material(0) as ShaderMaterial
+	var mat: ShaderMaterial = ShaderMaterial.new()
+	mat.shader = load("res://shaders/neon_paving.gdshader")
+	for param: String in ["line_color_a", "line_color_b", "gradient_start_x", "gradient_end_x", "line_energy"]:
+		if old != null and old.get_shader_parameter(param) != null:
+			mat.set_shader_parameter(param, old.get_shader_parameter(param))
+	mat.set_shader_parameter("pattern", int(parts[1]) if parts.size() > 1 else 0)
+	mi.material_override = mat

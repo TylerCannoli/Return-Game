@@ -100,12 +100,14 @@ class Scene:
 
 S = None
 BOX = FLOOR_SHADER = WATER_SHADER = NAV = BATCH = MOVER = CYCLER = WAVES = ZONE = KIT = None
+PAVING_SHADER = None  # registered on first use, so scenes without it keep stable ids
 
 
 def init(seed=2026):
     """Fresh scene + the shared ext resources (order is stable, so output is stable)."""
-    global S, BOX, FLOOR_SHADER, WATER_SHADER, NAV, BATCH, MOVER, CYCLER, WAVES, ZONE, KIT
+    global S, BOX, FLOOR_SHADER, WATER_SHADER, NAV, BATCH, MOVER, CYCLER, WAVES, ZONE, KIT, PAVING_SHADER
     rng.seed(seed)
+    PAVING_SHADER = None
     COUNT["boxes"] = 0
     COUNT["kit"] = 0
     S = Scene()
@@ -343,11 +345,22 @@ def shell(parent, x0, x1, z0, z1, height, color, door=None, glass_side=None, thi
         box(parent, "Ceiling", ((x0 + x1) / 2, y0 + height, (z0 + z1) / 2), (x1 - x0, 0.4, z1 - z0), color, panel=0.5)
 
 
-def floor_plane(name, x0, x1, z0, z1, col_a, col_b, y=0.004, energy=0.7, cell=2.0, surface=None):
+def floor_plane(name, x0, x1, z0, z1, col_a, col_b, y=0.004, energy=0.7, cell=2.0, surface=None, paving=None):
     """Visual floor. surface: footstep surface for this rect (group floor_surface; spec 18).
-    Floor rects win over the ground collider's own surface when the feet are at their height."""
+    Floor rects win over the ground collider's own surface when the feet are at their height.
+    paving: None = the glowing grid (neon_floor); 0 flagstones, 1 wet asphalt (no lines,
+    DECISIONS #27), 2 hex tiles (neon_paving)."""
+    global PAVING_SHADER
+    shader = FLOOR_SHADER
+    extra = {}
+    if paving is not None:
+        if PAVING_SHADER is None:
+            PAVING_SHADER = S.ext_res("Shader", "res://shaders/neon_paving.gdshader")
+        shader = PAVING_SHADER
+        extra = {"shader_parameter/pattern": paving}
     mat = S.sub_res("ShaderMaterial", {
-        "shader": f'ExtResource("{FLOOR_SHADER}")',
+        "shader": f'ExtResource("{shader}")',
+        **extra,
         "shader_parameter/line_color_a": f"Color({fmt(col_a)}, 1)",
         "shader_parameter/line_color_b": f"Color({fmt(col_b)}, 1)",
         "shader_parameter/gradient_start_x": x0,

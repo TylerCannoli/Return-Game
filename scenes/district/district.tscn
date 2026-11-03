@@ -14,8 +14,9 @@
 [ext_resource type="Shader" path="res://shaders/dance_floor.gdshader" id="12_r"]
 [ext_resource type="Material" path="res://assets/materials/neon_line.tres" id="13_r"]
 [ext_resource type="Script" path="res://scripts/props/vehicle_prop.gd" id="14_r"]
-[ext_resource type="PackedScene" path="res://scenes/props/neon_prop.tscn" id="15_r"]
-[ext_resource type="Script" path="res://scripts/audio/loop_emitter.gd" id="16_r"]
+[ext_resource type="Shader" path="res://shaders/neon_paving.gdshader" id="15_r"]
+[ext_resource type="PackedScene" path="res://scenes/props/neon_prop.tscn" id="16_r"]
+[ext_resource type="Script" path="res://scripts/audio/loop_emitter.gd" id="17_r"]
 
 [sub_resource type="ShaderMaterial" id="S1"]
 shader = ExtResource("2_r")
@@ -79,7 +80,8 @@ material = SubResource("S10")
 size = Vector2(42, 42)
 
 [sub_resource type="ShaderMaterial" id="S12"]
-shader = ExtResource("2_r")
+shader = ExtResource("15_r")
+shader_parameter/pattern = 1
 shader_parameter/line_color_a = Color(1, 0.309804, 0.639216, 1)
 shader_parameter/line_color_b = Color(1, 0.694118, 0.231373, 1)
 shader_parameter/gradient_start_x = 30
@@ -1239,67 +1241,67 @@ panel_lines = 0.15
 accent_color = Color(1, 0.435294, 0.709804, 1)
 lit_ratio = 0.3
 
-[node name="VendingMachine" parent="Alley" instance=ExtResource("15_r")]
+[node name="VendingMachine" parent="Alley" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -55.5, 0, 1.5)
 prop = "vending_machine"
 line_color = Color(1, 0.14902, 0.85098, 1)
 glow_color = Color(1, 0.435294, 0.709804, 1)
 
-[node name="StreetBin" parent="Alley" instance=ExtResource("15_r")]
+[node name="StreetBin" parent="Alley" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -55.55, 0, 11)
 prop = "street_bin"
 line_color = Color(1, 0.14902, 0.85098, 1)
 
-[node name="StreetBin2" parent="Alley" instance=ExtResource("15_r")]
+[node name="StreetBin2" parent="Alley" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -55.55, 0, -3.6)
 prop = "street_bin"
 line_color = Color(0.6, 0.2, 1, 1)
 
-[node name="CrateStack" parent="Alley" instance=ExtResource("15_r")]
+[node name="CrateStack" parent="Alley" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -55.3, 0, -15)
 prop = "crate_stack"
 line_color = Color(0.6, 0.2, 1, 1)
 
-[node name="ProduceCrate" parent="Alley" instance=ExtResource("15_r")]
+[node name="ProduceCrate" parent="Alley" instance=ExtResource("16_r")]
 transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -54.2, 0, -16.5)
 prop = "produce_crate"
 line_color = Color(0.6, 0.2, 1, 1)
 collide = false
 
-[node name="Hydrant" parent="Alley" instance=ExtResource("15_r")]
+[node name="Hydrant" parent="Alley" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.45, 0, 9.6)
 prop = "hydrant"
 line_color = Color(0.101961, 0.8, 1, 1)
 
-[node name="StreetBin3" parent="Alley" instance=ExtResource("15_r")]
+[node name="StreetBin3" parent="Alley" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -46.5, 0, -9.2)
 prop = "street_bin"
 line_color = Color(0.101961, 0.8, 1, 1)
 
-[node name="TrafficCone" parent="Alley" instance=ExtResource("15_r")]
+[node name="TrafficCone" parent="Alley" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.6, 0, 10.2)
 prop = "traffic_cone"
 line_color = Color(1, 0.435294, 0.709804, 1)
 collide = false
 
-[node name="TrafficCone2" parent="Alley" instance=ExtResource("15_r")]
+[node name="TrafficCone2" parent="Alley" instance=ExtResource("16_r")]
 transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, -47.9, 0, 10.9)
 prop = "traffic_cone"
 line_color = Color(1, 0.435294, 0.709804, 1)
 collide = false
 
-[node name="TrafficCone3" parent="Alley" instance=ExtResource("15_r")]
+[node name="TrafficCone3" parent="Alley" instance=ExtResource("16_r")]
 transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -47, 0, -10.6)
 prop = "traffic_cone"
 line_color = Color(1, 0.435294, 0.709804, 1)
 collide = false
 
-[node name="StreetSign" parent="Alley" instance=ExtResource("15_r")]
+[node name="StreetSign" parent="Alley" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -46.5, 0, 14.5)
 prop = "street_sign"
 line_color = Color(0.101961, 0.8, 1, 1)
 
-[node name="StreetSign2" parent="Alley" instance=ExtResource("15_r")]
+[node name="StreetSign2" parent="Alley" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -55.5, 0, -19.5)
 prop = "street_sign"
 line_color = Color(1, 0.14902, 0.85098, 1)
@@ -1319,7 +1321,7 @@ collide = false
 
 [node name="SignBuzz" type="Node3D" parent="Alley"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.6, 2.4, -20)
-script = ExtResource("16_r")
+script = ExtResource("17_r")
 sound = "buzz_neon"
 volume_db = -14.0
 unit_size = 1.5
@@ -1378,17 +1380,17 @@ transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 6, 0, 0)
 size = Vector3(4.9, 0.6, 0.6)
 line_color = Color(0.180392, 0.901961, 1, 1)
 
-[node name="Bench" parent="Plaza" instance=ExtResource("15_r")]
+[node name="Bench" parent="Plaza" instance=ExtResource("16_r")]
 transform = Transform3D(0.382683, 0, 0.92388, 0, 1, 0, -0.92388, 0, 0.382683, 12.0104, 0, 4.97488)
 prop = "bench"
 line_color = Color(1, 0.956863, 0.839216, 1)
 
-[node name="LampPost" parent="Plaza" instance=ExtResource("15_r")]
+[node name="LampPost" parent="Plaza" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 13, 0, 0)
 prop = "lamp_post"
 line_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="Planter" parent="Plaza" instance=ExtResource("15_r")]
+[node name="Planter" parent="Plaza" instance=ExtResource("16_r")]
 transform = Transform3D(0.497535, 0, 0.867444, 0, 1, 0, -0.867444, 0, 0.497535, 17.5, 0, 0)
 prop = "planter"
 line_color = Color(0.180392, 0.901961, 1, 1)
@@ -1398,17 +1400,17 @@ transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107
 size = Vector3(4.9, 0.6, 0.6)
 line_color = Color(0.180392, 0.901961, 1, 1)
 
-[node name="Bench2" parent="Plaza" instance=ExtResource("15_r")]
+[node name="Bench2" parent="Plaza" instance=ExtResource("16_r")]
 transform = Transform3D(0.92388, 0, 0.382683, 0, 1, 0, -0.382683, 0, 0.92388, 4.97488, 0, 12.0104)
 prop = "bench"
 line_color = Color(1, 0.956863, 0.839216, 1)
 
-[node name="LampPost2" parent="Plaza" instance=ExtResource("15_r")]
+[node name="LampPost2" parent="Plaza" instance=ExtResource("16_r")]
 transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 9.19239, 0, 9.19239)
 prop = "lamp_post"
 line_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="Planter2" parent="Plaza" instance=ExtResource("15_r")]
+[node name="Planter2" parent="Plaza" instance=ExtResource("16_r")]
 transform = Transform3D(0.541902, 0, 0.840441, 0, 1, 0, -0.840441, 0, 0.541902, 12.3744, 0, 12.3744)
 prop = "planter"
 line_color = Color(1, 0.827451, 0.419608, 1)
@@ -1418,17 +1420,17 @@ transform = Transform3D(-1, 0, -1.22465e-16, 0, 1, 0, 1.22465e-16, 0, -1, 3.6739
 size = Vector3(4.9, 0.6, 0.6)
 line_color = Color(0.180392, 0.901961, 1, 1)
 
-[node name="Bench3" parent="Plaza" instance=ExtResource("15_r")]
+[node name="Bench3" parent="Plaza" instance=ExtResource("16_r")]
 transform = Transform3D(0.92388, 0, -0.382683, 0, 1, 0, 0.382683, 0, 0.92388, -4.97488, 0, 12.0104)
 prop = "bench"
 line_color = Color(1, 0.956863, 0.839216, 1)
 
-[node name="LampPost3" parent="Plaza" instance=ExtResource("15_r")]
+[node name="LampPost3" parent="Plaza" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9602e-16, 0, 13)
 prop = "lamp_post"
 line_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="Planter3" parent="Plaza" instance=ExtResource("15_r")]
+[node name="Planter3" parent="Plaza" instance=ExtResource("16_r")]
 transform = Transform3D(0.970597, 0, 0.240711, 0, 1, 0, -0.240711, 0, 0.970597, 1.07157e-15, 0, 17.5)
 prop = "planter"
 line_color = Color(0.180392, 0.901961, 1, 1)
@@ -1438,17 +1440,17 @@ transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107
 size = Vector3(4.9, 0.6, 0.6)
 line_color = Color(0.180392, 0.901961, 1, 1)
 
-[node name="Bench4" parent="Plaza" instance=ExtResource("15_r")]
+[node name="Bench4" parent="Plaza" instance=ExtResource("16_r")]
 transform = Transform3D(0.382683, 0, -0.92388, 0, 1, 0, 0.92388, 0, 0.382683, -12.0104, 0, 4.97488)
 prop = "bench"
 line_color = Color(1, 0.956863, 0.839216, 1)
 
-[node name="LampPost4" parent="Plaza" instance=ExtResource("15_r")]
+[node name="LampPost4" parent="Plaza" instance=ExtResource("16_r")]
 transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -9.19239, 0, 9.19239)
 prop = "lamp_post"
 line_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="Planter4" parent="Plaza" instance=ExtResource("15_r")]
+[node name="Planter4" parent="Plaza" instance=ExtResource("16_r")]
 transform = Transform3D(0.881222, 0, 0.472702, 0, 1, 0, -0.472702, 0, 0.881222, -12.3744, 0, 12.3744)
 prop = "planter"
 line_color = Color(1, 0.827451, 0.419608, 1)
@@ -1458,17 +1460,17 @@ transform = Transform3D(-1.83697e-16, 0, 1, 0, 1, 0, -1, 0, -1.83697e-16, -6, 0,
 size = Vector3(4.9, 0.6, 0.6)
 line_color = Color(0.180392, 0.901961, 1, 1)
 
-[node name="Bench5" parent="Plaza" instance=ExtResource("15_r")]
+[node name="Bench5" parent="Plaza" instance=ExtResource("16_r")]
 transform = Transform3D(-0.382683, 0, -0.92388, 0, 1, 0, 0.92388, 0, -0.382683, -12.0104, 0, -4.97488)
 prop = "bench"
 line_color = Color(1, 0.956863, 0.839216, 1)
 
-[node name="LampPost5" parent="Plaza" instance=ExtResource("15_r")]
+[node name="LampPost5" parent="Plaza" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -13, 0, 1.59204e-15)
 prop = "lamp_post"
 line_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="Planter5" parent="Plaza" instance=ExtResource("15_r")]
+[node name="Planter5" parent="Plaza" instance=ExtResource("16_r")]
 transform = Transform3D(0.609095, 0, 0.793097, 0, 1, 0, -0.793097, 0, 0.609095, -17.5, 0, 2.14313e-15)
 prop = "planter"
 line_color = Color(0.180392, 0.901961, 1, 1)
@@ -1478,17 +1480,17 @@ transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 
 size = Vector3(4.9, 0.6, 0.6)
 line_color = Color(0.180392, 0.901961, 1, 1)
 
-[node name="Bench6" parent="Plaza" instance=ExtResource("15_r")]
+[node name="Bench6" parent="Plaza" instance=ExtResource("16_r")]
 transform = Transform3D(-0.92388, 0, -0.382683, 0, 1, 0, 0.382683, 0, -0.92388, -4.97488, 0, -12.0104)
 prop = "bench"
 line_color = Color(1, 0.956863, 0.839216, 1)
 
-[node name="LampPost6" parent="Plaza" instance=ExtResource("15_r")]
+[node name="LampPost6" parent="Plaza" instance=ExtResource("16_r")]
 transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, -9.19239, 0, -9.19239)
 prop = "lamp_post"
 line_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="Planter6" parent="Plaza" instance=ExtResource("15_r")]
+[node name="Planter6" parent="Plaza" instance=ExtResource("16_r")]
 transform = Transform3D(0.354169, 0, 0.935182, 0, 1, 0, -0.935182, 0, 0.354169, -12.3744, 0, -12.3744)
 prop = "planter"
 line_color = Color(1, 0.827451, 0.419608, 1)
@@ -1498,17 +1500,17 @@ transform = Transform3D(1, 0, 2.44929e-16, 0, 1, 0, -2.44929e-16, 0, 1, -1.10218
 size = Vector3(4.9, 0.6, 0.6)
 line_color = Color(0.180392, 0.901961, 1, 1)
 
-[node name="Bench7" parent="Plaza" instance=ExtResource("15_r")]
+[node name="Bench7" parent="Plaza" instance=ExtResource("16_r")]
 transform = Transform3D(-0.92388, 0, 0.382683, 0, 1, 0, -0.382683, 0, -0.92388, 4.97488, 0, -12.0104)
 prop = "bench"
 line_color = Color(1, 0.956863, 0.839216, 1)
 
-[node name="LampPost7" parent="Plaza" instance=ExtResource("15_r")]
+[node name="LampPost7" parent="Plaza" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, -1.22465e-16, 0, 1, 0, 1.22465e-16, 0, -1, -2.38806e-15, 0, -13)
 prop = "lamp_post"
 line_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="Planter7" parent="Plaza" instance=ExtResource("15_r")]
+[node name="Planter7" parent="Plaza" instance=ExtResource("16_r")]
 transform = Transform3D(0.07856, 0, 0.996909, 0, 1, 0, -0.996909, 0, 0.07856, -3.2147e-15, 0, -17.5)
 prop = "planter"
 line_color = Color(0.180392, 0.901961, 1, 1)
@@ -1518,17 +1520,17 @@ transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 
 size = Vector3(4.9, 0.6, 0.6)
 line_color = Color(0.180392, 0.901961, 1, 1)
 
-[node name="Bench8" parent="Plaza" instance=ExtResource("15_r")]
+[node name="Bench8" parent="Plaza" instance=ExtResource("16_r")]
 transform = Transform3D(-0.382683, 0, 0.92388, 0, 1, 0, -0.92388, 0, -0.382683, 12.0104, 0, -4.97488)
 prop = "bench"
 line_color = Color(1, 0.956863, 0.839216, 1)
 
-[node name="LampPost8" parent="Plaza" instance=ExtResource("15_r")]
+[node name="LampPost8" parent="Plaza" instance=ExtResource("16_r")]
 transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, 9.19239, 0, -9.19239)
 prop = "lamp_post"
 line_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="Planter8" parent="Plaza" instance=ExtResource("15_r")]
+[node name="Planter8" parent="Plaza" instance=ExtResource("16_r")]
 transform = Transform3D(0.715949, 0, 0.698153, 0, 1, 0, -0.698153, 0, 0.715949, 12.3744, 0, -12.3744)
 prop = "planter"
 line_color = Color(1, 0.827451, 0.419608, 1)
@@ -1691,550 +1693,550 @@ panel_lines = 0.15
 accent_color = Color(1, 0.827451, 0.419608, 1)
 lit_ratio = 0.35
 
-[node name="MarketStall" parent="Market" instance=ExtResource("15_r")]
+[node name="MarketStall" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 38.5, 0, -10.5)
 prop = "market_stall"
 line_color = Color(1, 0.309804, 0.639216, 1)
 
-[node name="ProduceMelons" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceMelons" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 0.000678673, 0, 1, 0, -0.000678673, 0, -1, 37.85, 1.06, -10.28)
 prop = "produce_melons"
 line_color = Color(1, 0.694118, 0.231373, 1)
 collide = false
 
-[node name="ProduceMelons2" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceMelons2" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-0.999452, 0, -0.033115, 0, 1, 0, 0.033115, 0, -0.999452, 39.15, 1.06, -10.28)
 prop = "produce_melons"
 line_color = Color(1, 0.882353, 0.301961, 1)
 collide = false
 
-[node name="ProduceCrate" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceCrate" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 37.9, 1.38, -10.9)
 prop = "produce_crate"
 line_color = Color(1, 0.478431, 0.239216, 1)
 collide = false
 
-[node name="MarketStall2" parent="Market" instance=ExtResource("15_r")]
+[node name="MarketStall2" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 43.5, 0, -10.5)
 prop = "market_stall"
 line_color = Color(1, 0.309804, 0.639216, 1)
 
-[node name="ProduceMelons3" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceMelons3" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-0.997228, 0, 0.0744005, 0, 1, 0, -0.0744005, 0, -0.997228, 42.85, 1.06, -10.28)
 prop = "produce_melons"
 line_color = Color(1, 0.882353, 0.301961, 1)
 collide = false
 
-[node name="ProduceCrate2" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceCrate2" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-0.999604, 0, 0.0281569, 0, 1, 0, -0.0281569, 0, -0.999604, 44.15, 1.06, -10.28)
 prop = "produce_crate"
 line_color = Color(1, 0.882353, 0.301961, 1)
 collide = false
 
-[node name="ProduceCrate3" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceCrate3" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 42.9, 1.38, -10.9)
 prop = "produce_crate"
 line_color = Color(1, 0.694118, 0.231373, 1)
 collide = false
 
-[node name="MarketStall3" parent="Market" instance=ExtResource("15_r")]
+[node name="MarketStall3" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 48.5, 0, -10.5)
 prop = "market_stall"
 line_color = Color(1, 0.309804, 0.639216, 1)
 
-[node name="ProduceCrate4" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceCrate4" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-0.994722, 0, -0.102611, 0, 1, 0, 0.102611, 0, -0.994722, 47.85, 1.06, -10.28)
 prop = "produce_crate"
 line_color = Color(1, 0.478431, 0.239216, 1)
 collide = false
 
-[node name="ProduceCrate5" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceCrate5" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-0.998265, 0, -0.058873, 0, 1, 0, 0.058873, 0, -0.998265, 49.15, 1.06, -10.28)
 prop = "produce_crate"
 line_color = Color(1, 0.478431, 0.239216, 1)
 collide = false
 
-[node name="ProducePile" parent="Market" instance=ExtResource("15_r")]
+[node name="ProducePile" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 51, 0, -10.8)
 prop = "produce_pile"
 line_color = Color(1, 0.694118, 0.231373, 1)
 
-[node name="MarketStall4" parent="Market" instance=ExtResource("15_r")]
+[node name="MarketStall4" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 53.5, 0, -10.5)
 prop = "market_stall"
 line_color = Color(1, 0.309804, 0.639216, 1)
 
-[node name="ProduceCrate6" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceCrate6" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-0.998987, 0, -0.0450067, 0, 1, 0, 0.0450067, 0, -0.998987, 52.85, 1.06, -10.28)
 prop = "produce_crate"
 line_color = Color(1, 0.694118, 0.231373, 1)
 collide = false
 
-[node name="ProduceCrate7" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceCrate7" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-0.997988, 0, 0.0634017, 0, 1, 0, -0.0634017, 0, -0.997988, 54.15, 1.06, -10.28)
 prop = "produce_crate"
 line_color = Color(1, 0.478431, 0.239216, 1)
 collide = false
 
-[node name="MarketStall5" parent="Market" instance=ExtResource("15_r")]
+[node name="MarketStall5" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 58.5, 0, -10.5)
 prop = "market_stall"
 line_color = Color(1, 0.309804, 0.639216, 1)
 
-[node name="ProduceMelons4" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceMelons4" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-0.996187, 0, 0.0872395, 0, 1, 0, -0.0872395, 0, -0.996187, 57.85, 1.06, -10.28)
 prop = "produce_melons"
 line_color = Color(1, 0.478431, 0.239216, 1)
 collide = false
 
-[node name="ProduceCrate8" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceCrate8" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-0.999949, 0, 0.0100766, 0, 1, 0, -0.0100766, 0, -0.999949, 59.15, 1.06, -10.28)
 prop = "produce_crate"
 line_color = Color(1, 0.478431, 0.239216, 1)
 collide = false
 
-[node name="MarketStall6" parent="Market" instance=ExtResource("15_r")]
+[node name="MarketStall6" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 63.5, 0, -10.5)
 prop = "market_stall"
 line_color = Color(1, 0.309804, 0.639216, 1)
 
-[node name="ProduceMelons5" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceMelons5" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-0.995934, 0, 0.0900868, 0, 1, 0, -0.0900868, 0, -0.995934, 62.85, 1.06, -10.28)
 prop = "produce_melons"
 line_color = Color(1, 0.478431, 0.239216, 1)
 collide = false
 
-[node name="ProduceMelons6" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceMelons6" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-0.994378, 0, 0.105888, 0, 1, 0, -0.105888, 0, -0.994378, 64.15, 1.06, -10.28)
 prop = "produce_melons"
 line_color = Color(1, 0.478431, 0.239216, 1)
 collide = false
 
-[node name="MarketStall7" parent="Market" instance=ExtResource("15_r")]
+[node name="MarketStall7" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.5, 0, 10.5)
 prop = "market_stall"
 line_color = Color(1, 0.309804, 0.639216, 1)
 
-[node name="ProduceCrate9" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceCrate9" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(0.997187, 0, -0.0749551, 0, 1, 0, 0.0749551, 0, 0.997187, 37.85, 1.06, 10.28)
 prop = "produce_crate"
 line_color = Color(1, 0.694118, 0.231373, 1)
 collide = false
 
-[node name="ProduceCrate10" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceCrate10" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(0.999173, 0, 0.0406701, 0, 1, 0, -0.0406701, 0, 0.999173, 39.15, 1.06, 10.28)
 prop = "produce_crate"
 line_color = Color(1, 0.478431, 0.239216, 1)
 collide = false
 
-[node name="MarketStall8" parent="Market" instance=ExtResource("15_r")]
+[node name="MarketStall8" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.5, 0, 10.5)
 prop = "market_stall"
 line_color = Color(1, 0.309804, 0.639216, 1)
 
-[node name="ProduceCrate11" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceCrate11" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(0.999145, 0, -0.0413315, 0, 1, 0, 0.0413315, 0, 0.999145, 42.85, 1.06, 10.28)
 prop = "produce_crate"
 line_color = Color(1, 0.694118, 0.231373, 1)
 collide = false
 
-[node name="ProduceCrate12" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceCrate12" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(0.99985, 0, 0.0173135, 0, 1, 0, -0.0173135, 0, 0.99985, 44.15, 1.06, 10.28)
 prop = "produce_crate"
 line_color = Color(1, 0.478431, 0.239216, 1)
 collide = false
 
-[node name="MarketStall9" parent="Market" instance=ExtResource("15_r")]
+[node name="MarketStall9" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.5, 0, 10.5)
 prop = "market_stall"
 line_color = Color(1, 0.309804, 0.639216, 1)
 
-[node name="ProduceCrate13" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceCrate13" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(0.998181, 0, 0.0602855, 0, 1, 0, -0.0602855, 0, 0.998181, 47.85, 1.06, 10.28)
 prop = "produce_crate"
 line_color = Color(1, 0.882353, 0.301961, 1)
 collide = false
 
-[node name="ProduceCrate14" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceCrate14" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(0.998357, 0, -0.0572991, 0, 1, 0, 0.0572991, 0, 0.998357, 49.15, 1.06, 10.28)
 prop = "produce_crate"
 line_color = Color(1, 0.882353, 0.301961, 1)
 collide = false
 
-[node name="ProduceCrate15" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceCrate15" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.9, 1.38, 10.9)
 prop = "produce_crate"
 line_color = Color(1, 0.694118, 0.231373, 1)
 collide = false
 
-[node name="MarketStall10" parent="Market" instance=ExtResource("15_r")]
+[node name="MarketStall10" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.5, 0, 10.5)
 prop = "market_stall"
 line_color = Color(1, 0.309804, 0.639216, 1)
 
-[node name="ProduceCrate16" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceCrate16" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(0.99579, 0, -0.0916684, 0, 1, 0, 0.0916684, 0, 0.99579, 52.85, 1.06, 10.28)
 prop = "produce_crate"
 line_color = Color(1, 0.478431, 0.239216, 1)
 collide = false
 
-[node name="ProduceCrate17" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceCrate17" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(0.998073, 0, 0.0620543, 0, 1, 0, -0.0620543, 0, 0.998073, 54.15, 1.06, 10.28)
 prop = "produce_crate"
 line_color = Color(1, 0.478431, 0.239216, 1)
 collide = false
 
-[node name="ProduceCrate18" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceCrate18" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.9, 1.38, 10.9)
 prop = "produce_crate"
 line_color = Color(1, 0.478431, 0.239216, 1)
 collide = false
 
-[node name="ProducePile2" parent="Market" instance=ExtResource("15_r")]
+[node name="ProducePile2" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56, 0, 10.8)
 prop = "produce_pile"
 line_color = Color(1, 0.694118, 0.231373, 1)
 
-[node name="MarketStall11" parent="Market" instance=ExtResource("15_r")]
+[node name="MarketStall11" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.5, 0, 10.5)
 prop = "market_stall"
 line_color = Color(1, 0.309804, 0.639216, 1)
 
-[node name="ProduceMelons7" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceMelons7" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(0.995533, 0, -0.0944167, 0, 1, 0, 0.0944167, 0, 0.995533, 57.85, 1.06, 10.28)
 prop = "produce_melons"
 line_color = Color(1, 0.478431, 0.239216, 1)
 collide = false
 
-[node name="ProduceMelons8" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceMelons8" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(0.9908, 0, -0.135336, 0, 1, 0, 0.135336, 0, 0.9908, 59.15, 1.06, 10.28)
 prop = "produce_melons"
 line_color = Color(1, 0.694118, 0.231373, 1)
 collide = false
 
-[node name="MarketStall12" parent="Market" instance=ExtResource("15_r")]
+[node name="MarketStall12" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63.5, 0, 10.5)
 prop = "market_stall"
 line_color = Color(1, 0.309804, 0.639216, 1)
 
-[node name="ProduceMelons9" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceMelons9" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(0.991565, 0, 0.129608, 0, 1, 0, -0.129608, 0, 0.991565, 62.85, 1.06, 10.28)
 prop = "produce_melons"
 line_color = Color(1, 0.478431, 0.239216, 1)
 collide = false
 
-[node name="ProduceCrate19" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceCrate19" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(0.997268, 0, -0.0738717, 0, 1, 0, 0.0738717, 0, 0.997268, 64.15, 1.06, 10.28)
 prop = "produce_crate"
 line_color = Color(1, 0.694118, 0.231373, 1)
 collide = false
 
-[node name="ProducePile3" parent="Market" instance=ExtResource("15_r")]
+[node name="ProducePile3" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 0, 10.8)
 prop = "produce_pile"
 line_color = Color(1, 0.882353, 0.301961, 1)
 
-[node name="MarketStall13" parent="Market" instance=ExtResource("15_r")]
+[node name="MarketStall13" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 45.5, 0, 0)
 prop = "market_stall"
 line_color = Color(1, 0.309804, 0.639216, 1)
 
-[node name="ProduceMelons10" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceMelons10" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-0.999551, 0, -0.0299468, 0, 1, 0, 0.0299468, 0, -0.999551, 44.85, 1.06, 0.22)
 prop = "produce_melons"
 line_color = Color(1, 0.478431, 0.239216, 1)
 collide = false
 
-[node name="ProduceCrate20" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceCrate20" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-0.998681, 0, 0.0513421, 0, 1, 0, -0.0513421, 0, -0.998681, 46.15, 1.06, 0.22)
 prop = "produce_crate"
 line_color = Color(1, 0.478431, 0.239216, 1)
 collide = false
 
-[node name="ProduceCrate21" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceCrate21" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 46.1, 1.38, -0.4)
 prop = "produce_crate"
 line_color = Color(1, 0.478431, 0.239216, 1)
 collide = false
 
-[node name="MarketStall14" parent="Market" instance=ExtResource("15_r")]
+[node name="MarketStall14" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 50.5, 0, 0)
 prop = "market_stall"
 line_color = Color(1, 0.309804, 0.639216, 1)
 
-[node name="ProduceCrate22" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceCrate22" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-0.999382, 0, 0.0351376, 0, 1, 0, -0.0351376, 0, -0.999382, 49.85, 1.06, 0.22)
 prop = "produce_crate"
 line_color = Color(1, 0.882353, 0.301961, 1)
 collide = false
 
-[node name="ProduceMelons11" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceMelons11" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-0.998312, 0, 0.058085, 0, 1, 0, -0.058085, 0, -0.998312, 51.15, 1.06, 0.22)
 prop = "produce_melons"
 line_color = Color(1, 0.478431, 0.239216, 1)
 collide = false
 
-[node name="ProducePile4" parent="Market" instance=ExtResource("15_r")]
+[node name="ProducePile4" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 53, 0, -0.3)
 prop = "produce_pile"
 line_color = Color(1, 0.882353, 0.301961, 1)
 
-[node name="MarketStall15" parent="Market" instance=ExtResource("15_r")]
+[node name="MarketStall15" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 55.5, 0, 0)
 prop = "market_stall"
 line_color = Color(1, 0.309804, 0.639216, 1)
 
-[node name="ProduceCrate23" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceCrate23" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-0.998513, 0, -0.0545112, 0, 1, 0, 0.0545112, 0, -0.998513, 54.85, 1.06, 0.22)
 prop = "produce_crate"
 line_color = Color(1, 0.478431, 0.239216, 1)
 collide = false
 
-[node name="ProduceMelons12" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceMelons12" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-0.991822, 0, -0.127628, 0, 1, 0, 0.127628, 0, -0.991822, 56.15, 1.06, 0.22)
 prop = "produce_melons"
 line_color = Color(1, 0.882353, 0.301961, 1)
 collide = false
 
-[node name="ProducePile5" parent="Market" instance=ExtResource("15_r")]
+[node name="ProducePile5" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 58, 0, -0.3)
 prop = "produce_pile"
 line_color = Color(1, 0.882353, 0.301961, 1)
 
-[node name="MarketStall16" parent="Market" instance=ExtResource("15_r")]
+[node name="MarketStall16" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 60.5, 0, 0)
 prop = "market_stall"
 line_color = Color(1, 0.309804, 0.639216, 1)
 
-[node name="ProduceMelons13" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceMelons13" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-0.993675, 0, -0.11229, 0, 1, 0, 0.11229, 0, -0.993675, 59.85, 1.06, 0.22)
 prop = "produce_melons"
 line_color = Color(1, 0.882353, 0.301961, 1)
 collide = false
 
-[node name="ProduceMelons14" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceMelons14" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-0.999856, 0, -0.0169953, 0, 1, 0, 0.0169953, 0, -0.999856, 61.15, 1.06, 0.22)
 prop = "produce_melons"
 line_color = Color(1, 0.694118, 0.231373, 1)
 collide = false
 
-[node name="ProducePile6" parent="Market" instance=ExtResource("15_r")]
+[node name="ProducePile6" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 63, 0, -0.3)
 prop = "produce_pile"
 line_color = Color(1, 0.694118, 0.231373, 1)
 
-[node name="ToriiGate" parent="Market" instance=ExtResource("15_r")]
+[node name="ToriiGate" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 32.5, 0, 0)
 prop = "torii_gate"
 line_color = Color(1, 0.694118, 0.231373, 1)
 
-[node name="Lantern" parent="Market" instance=ExtResource("15_r")]
+[node name="Lantern" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 4.55, -1.6)
 prop = "lantern"
 line_color = Color(1, 0.309804, 0.639216, 1)
 glow_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="Lantern2" parent="Market" instance=ExtResource("15_r")]
+[node name="Lantern2" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 4.55, 1.6)
 prop = "lantern"
 line_color = Color(1, 0.309804, 0.639216, 1)
 glow_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="StringLights" parent="Market" instance=ExtResource("15_r")]
+[node name="StringLights" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39, 4.4, -5.5)
 prop = "string_lights"
 line_color = Color(1, 0.478431, 0.239216, 1)
 glow_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="StringLights2" parent="Market" instance=ExtResource("15_r")]
+[node name="StringLights2" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43, 4.4, -5.5)
 prop = "string_lights"
 line_color = Color(1, 0.478431, 0.239216, 1)
 glow_color = Color(1, 0.694118, 0.231373, 1)
 
-[node name="StringLights3" parent="Market" instance=ExtResource("15_r")]
+[node name="StringLights3" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47, 4.4, -5.5)
 prop = "string_lights"
 line_color = Color(1, 0.478431, 0.239216, 1)
 glow_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="StringLights4" parent="Market" instance=ExtResource("15_r")]
+[node name="StringLights4" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 4.4, -5.5)
 prop = "string_lights"
 line_color = Color(1, 0.478431, 0.239216, 1)
 glow_color = Color(1, 0.694118, 0.231373, 1)
 
-[node name="StringLights5" parent="Market" instance=ExtResource("15_r")]
+[node name="StringLights5" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55, 4.4, -5.5)
 prop = "string_lights"
 line_color = Color(1, 0.478431, 0.239216, 1)
 glow_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="StringLights6" parent="Market" instance=ExtResource("15_r")]
+[node name="StringLights6" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59, 4.4, -5.5)
 prop = "string_lights"
 line_color = Color(1, 0.478431, 0.239216, 1)
 glow_color = Color(1, 0.694118, 0.231373, 1)
 
-[node name="StringLights7" parent="Market" instance=ExtResource("15_r")]
+[node name="StringLights7" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63, 4.4, -5.5)
 prop = "string_lights"
 line_color = Color(1, 0.478431, 0.239216, 1)
 glow_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="StringLights8" parent="Market" instance=ExtResource("15_r")]
+[node name="StringLights8" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39, 4.4, 5.5)
 prop = "string_lights"
 line_color = Color(1, 0.478431, 0.239216, 1)
 glow_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="StringLights9" parent="Market" instance=ExtResource("15_r")]
+[node name="StringLights9" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43, 4.4, 5.5)
 prop = "string_lights"
 line_color = Color(1, 0.478431, 0.239216, 1)
 glow_color = Color(1, 0.694118, 0.231373, 1)
 
-[node name="StringLights10" parent="Market" instance=ExtResource("15_r")]
+[node name="StringLights10" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47, 4.4, 5.5)
 prop = "string_lights"
 line_color = Color(1, 0.478431, 0.239216, 1)
 glow_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="StringLights11" parent="Market" instance=ExtResource("15_r")]
+[node name="StringLights11" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 4.4, 5.5)
 prop = "string_lights"
 line_color = Color(1, 0.478431, 0.239216, 1)
 glow_color = Color(1, 0.694118, 0.231373, 1)
 
-[node name="StringLights12" parent="Market" instance=ExtResource("15_r")]
+[node name="StringLights12" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55, 4.4, 5.5)
 prop = "string_lights"
 line_color = Color(1, 0.478431, 0.239216, 1)
 glow_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="StringLights13" parent="Market" instance=ExtResource("15_r")]
+[node name="StringLights13" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59, 4.4, 5.5)
 prop = "string_lights"
 line_color = Color(1, 0.478431, 0.239216, 1)
 glow_color = Color(1, 0.694118, 0.231373, 1)
 
-[node name="StringLights14" parent="Market" instance=ExtResource("15_r")]
+[node name="StringLights14" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63, 4.4, 5.5)
 prop = "string_lights"
 line_color = Color(1, 0.478431, 0.239216, 1)
 glow_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="NoodleCart" parent="Market" instance=ExtResource("15_r")]
+[node name="NoodleCart" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 64.8, 0, 0)
 prop = "noodle_cart"
 line_color = Color(1, 0.694118, 0.231373, 1)
 
-[node name="NoodleCart2" parent="Market" instance=ExtResource("15_r")]
+[node name="NoodleCart2" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 40, 0, 0)
 prop = "noodle_cart"
 line_color = Color(1, 0.478431, 0.239216, 1)
 
-[node name="VendingMachine" parent="Market" instance=ExtResource("15_r")]
+[node name="VendingMachine" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 39, 0, -14.3)
 prop = "vending_machine"
 line_color = Color(1, 0.309804, 0.639216, 1)
 glow_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="VendingMachine2" parent="Market" instance=ExtResource("15_r")]
+[node name="VendingMachine2" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 57.5, 0, -14.3)
 prop = "vending_machine"
 line_color = Color(1, 0.309804, 0.639216, 1)
 glow_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="VendingMachine3" parent="Market" instance=ExtResource("15_r")]
+[node name="VendingMachine3" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43, 0, 14.3)
 prop = "vending_machine"
 line_color = Color(1, 0.309804, 0.639216, 1)
 glow_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="VendingMachine4" parent="Market" instance=ExtResource("15_r")]
+[node name="VendingMachine4" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 0, 14.3)
 prop = "vending_machine"
 line_color = Color(1, 0.478431, 0.239216, 1)
 glow_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="StreetBin" parent="Market" instance=ExtResource("15_r")]
+[node name="StreetBin" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(0.998702, 0, -0.0509274, 0, 1, 0, 0.0509274, 0, 0.998702, 41, 0, -13.6)
 prop = "street_bin"
 line_color = Color(1, 0.309804, 0.639216, 1)
 
-[node name="StreetBin2" parent="Market" instance=ExtResource("15_r")]
+[node name="StreetBin2" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(0.998668, 0, 0.0516016, 0, 1, 0, -0.0516016, 0, 0.998668, 60, 0, -13.6)
 prop = "street_bin"
 line_color = Color(1, 0.309804, 0.639216, 1)
 
-[node name="StreetBin3" parent="Market" instance=ExtResource("15_r")]
+[node name="StreetBin3" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(0.998522, 0, 0.0543576, 0, 1, 0, -0.0543576, 0, 0.998522, 58.5, 0, 14)
 prop = "street_bin"
 line_color = Color(1, 0.309804, 0.639216, 1)
 
-[node name="StreetBin4" parent="Market" instance=ExtResource("15_r")]
+[node name="StreetBin4" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(0.986503, 0, -0.163741, 0, 1, 0, 0.163741, 0, 0.986503, 39.5, 0, 13.6)
 prop = "street_bin"
 line_color = Color(1, 0.309804, 0.639216, 1)
 
-[node name="CrateStack" parent="Market" instance=ExtResource("15_r")]
+[node name="CrateStack" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62.5, 0, -13.5)
 prop = "crate_stack"
 line_color = Color(1, 0.694118, 0.231373, 1)
 
-[node name="CrateStack2" parent="Market" instance=ExtResource("15_r")]
+[node name="CrateStack2" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.5, 0, 12.8)
 prop = "crate_stack"
 line_color = Color(1, 0.694118, 0.231373, 1)
 
-[node name="CrateStack3" parent="Market" instance=ExtResource("15_r")]
+[node name="CrateStack3" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 65, 0, 13)
 prop = "crate_stack"
 line_color = Color(1, 0.694118, 0.231373, 1)
 
-[node name="ProduceCrate24" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceCrate24" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(0.847702, 0, 0.530473, 0, 1, 0, -0.530473, 0, 0.847702, 44.5, 0, -13.8)
 prop = "produce_crate"
 line_color = Color(1, 0.478431, 0.239216, 1)
 collide = false
 
-[node name="ProduceMelons15" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceMelons15" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(0.930177, 0, 0.367111, 0, 1, 0, -0.367111, 0, 0.930177, 64.4, 0, -12)
 prop = "produce_melons"
 line_color = Color(1, 0.478431, 0.239216, 1)
 collide = false
 
-[node name="ProduceCrate25" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceCrate25" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(0.346253, 0, 0.938141, 0, 1, 0, -0.938141, 0, 0.346253, 36.8, 0, -13)
 prop = "produce_crate"
 line_color = Color(1, 0.694118, 0.231373, 1)
 collide = false
 
-[node name="ProduceCrate26" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceCrate26" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(0.506927, 0, 0.861989, 0, 1, 0, -0.861989, 0, 0.506927, 45.5, 0, 13.9)
 prop = "produce_crate"
 line_color = Color(1, 0.478431, 0.239216, 1)
 collide = false
 
-[node name="ProduceMelons16" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceMelons16" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(0.328958, 0, 0.944345, 0, 1, 0, -0.944345, 0, 0.328958, 66, 0, 5)
 prop = "produce_melons"
 line_color = Color(1, 0.694118, 0.231373, 1)
 collide = false
 
-[node name="ProduceCrate27" parent="Market" instance=ExtResource("15_r")]
+[node name="ProduceCrate27" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(0.99966, 0, 0.0260657, 0, 1, 0, -0.0260657, 0, 0.99966, 66, 0, -5.6)
 prop = "produce_crate"
 line_color = Color(1, 0.478431, 0.239216, 1)
 collide = false
 
-[node name="BikeRack" parent="Market" instance=ExtResource("15_r")]
+[node name="BikeRack" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, 14.4)
 prop = "bike_rack"
 line_color = Color(1, 0.478431, 0.239216, 1)
 
-[node name="BikeRack2" parent="Market" instance=ExtResource("15_r")]
+[node name="BikeRack2" parent="Market" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.5, 0, -14.4)
 prop = "bike_rack"
 line_color = Color(1, 0.478431, 0.239216, 1)
@@ -2406,17 +2408,17 @@ line_color = Color(0.909804, 0.894118, 1, 1)
 solid_glow = true
 collide = false
 
-[node name="ReceptionDesk" parent="Hotel" instance=ExtResource("15_r")]
+[node name="ReceptionDesk" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -4.06, 0, -48.5)
 prop = "reception_desk"
 line_color = Color(0.54902, 0.301961, 1, 1)
 
-[node name="ReceptionDesk2" parent="Hotel" instance=ExtResource("15_r")]
+[node name="ReceptionDesk2" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 0, 0, -48.5)
 prop = "reception_desk"
 line_color = Color(0.54902, 0.301961, 1, 1)
 
-[node name="ReceptionDesk3" parent="Hotel" instance=ExtResource("15_r")]
+[node name="ReceptionDesk3" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 4.06, 0, -48.5)
 prop = "reception_desk"
 line_color = Color(0.54902, 0.301961, 1, 1)
@@ -2437,7 +2439,7 @@ collide = false
 
 [node name="LogoBuzz" type="Node3D" parent="Hotel"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9, -51.2)
-script = ExtResource("16_r")
+script = ExtResource("17_r")
 sound = "buzz_neon"
 volume_db = -16.0
 unit_size = 1.5
@@ -2448,153 +2450,153 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -43)
 metadata/surface = "tile"
 metadata/surface_size = Vector2(30, 18)
 
-[node name="PendantLamp" parent="Hotel" instance=ExtResource("15_r")]
+[node name="PendantLamp" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, -7, 8.8, -44)
 prop = "pendant_lamp"
 line_color = Color(0.54902, 0.301961, 1, 1)
 glow_color = Color(0.752941, 0.423529, 1, 1)
 
-[node name="PendantLamp2" parent="Hotel" instance=ExtResource("15_r")]
+[node name="PendantLamp2" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, -7, 8.8, -40)
 prop = "pendant_lamp"
 line_color = Color(0.54902, 0.301961, 1, 1)
 glow_color = Color(0.752941, 0.423529, 1, 1)
 
-[node name="PendantLamp3" parent="Hotel" instance=ExtResource("15_r")]
+[node name="PendantLamp3" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, -2.5, 8.8, -44)
 prop = "pendant_lamp"
 line_color = Color(0.54902, 0.301961, 1, 1)
 glow_color = Color(0.752941, 0.423529, 1, 1)
 
-[node name="PendantLamp4" parent="Hotel" instance=ExtResource("15_r")]
+[node name="PendantLamp4" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, -2.5, 8.8, -40)
 prop = "pendant_lamp"
 line_color = Color(0.54902, 0.301961, 1, 1)
 glow_color = Color(0.752941, 0.423529, 1, 1)
 
-[node name="PendantLamp5" parent="Hotel" instance=ExtResource("15_r")]
+[node name="PendantLamp5" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 2.5, 8.8, -44)
 prop = "pendant_lamp"
 line_color = Color(0.54902, 0.301961, 1, 1)
 glow_color = Color(0.752941, 0.423529, 1, 1)
 
-[node name="PendantLamp6" parent="Hotel" instance=ExtResource("15_r")]
+[node name="PendantLamp6" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 2.5, 8.8, -40)
 prop = "pendant_lamp"
 line_color = Color(0.54902, 0.301961, 1, 1)
 glow_color = Color(0.752941, 0.423529, 1, 1)
 
-[node name="PendantLamp7" parent="Hotel" instance=ExtResource("15_r")]
+[node name="PendantLamp7" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 7, 8.8, -44)
 prop = "pendant_lamp"
 line_color = Color(0.54902, 0.301961, 1, 1)
 glow_color = Color(0.752941, 0.423529, 1, 1)
 
-[node name="PendantLamp8" parent="Hotel" instance=ExtResource("15_r")]
+[node name="PendantLamp8" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 7, 8.8, -40)
 prop = "pendant_lamp"
 line_color = Color(0.54902, 0.301961, 1, 1)
 glow_color = Color(0.752941, 0.423529, 1, 1)
 
-[node name="Planter" parent="Hotel" instance=ExtResource("15_r")]
+[node name="Planter" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(0.792192, 0, 0.610272, 0, 1, 0, -0.610272, 0, 0.792192, -13, 0, -36.2)
 prop = "planter"
 line_color = Color(0.239216, 0.482353, 1, 1)
 
-[node name="Planter2" parent="Hotel" instance=ExtResource("15_r")]
+[node name="Planter2" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(0.0651749, 0, 0.997874, 0, 1, 0, -0.997874, 0, 0.0651749, 13, 0, -36.2)
 prop = "planter"
 line_color = Color(0.239216, 0.482353, 1, 1)
 
-[node name="PottedPlant" parent="Hotel" instance=ExtResource("15_r")]
+[node name="PottedPlant" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(0.976375, 0, 0.216085, 0, 1, 0, -0.216085, 0, 0.976375, -4.4, 0, -35.6)
 prop = "potted_plant"
 line_color = Color(0.607843, 0.482353, 1, 1)
 
-[node name="PottedPlant2" parent="Hotel" instance=ExtResource("15_r")]
+[node name="PottedPlant2" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(0.553246, 0, 0.833018, 0, 1, 0, -0.833018, 0, 0.553246, 4.4, 0, -35.6)
 prop = "potted_plant"
 line_color = Color(0.607843, 0.482353, 1, 1)
 
-[node name="PottedPlant3" parent="Hotel" instance=ExtResource("15_r")]
+[node name="PottedPlant3" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(0.990146, 0, 0.140041, 0, 1, 0, -0.140041, 0, 0.990146, -13.5, 0, -46.5)
 prop = "potted_plant"
 line_color = Color(0.607843, 0.482353, 1, 1)
 
-[node name="PottedPlant4" parent="Hotel" instance=ExtResource("15_r")]
+[node name="PottedPlant4" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(0.960599, 0, 0.277938, 0, 1, 0, -0.277938, 0, 0.960599, 13.8, 0, -50.6)
 prop = "potted_plant"
 line_color = Color(0.607843, 0.482353, 1, 1)
 
-[node name="PottedPlant5" parent="Hotel" instance=ExtResource("15_r")]
+[node name="PottedPlant5" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(0.998218, 0, 0.0596686, 0, 1, 0, -0.0596686, 0, 0.998218, 10.5, 0, -50.8)
 prop = "potted_plant"
 line_color = Color(0.607843, 0.482353, 1, 1)
 
-[node name="Planter3" parent="Hotel" instance=ExtResource("15_r")]
+[node name="Planter3" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(0.208742, 0, 0.977971, 0, 1, 0, -0.977971, 0, 0.208742, -7.6, 0, -50.4)
 prop = "planter"
 line_color = Color(0.239216, 0.482353, 1, 1)
 
-[node name="Planter4" parent="Hotel" instance=ExtResource("15_r")]
+[node name="Planter4" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(0.273278, 0, 0.961935, 0, 1, 0, -0.961935, 0, 0.273278, 7.6, 0, -50.4)
 prop = "planter"
 line_color = Color(0.239216, 0.482353, 1, 1)
 
-[node name="Sofa" parent="Hotel" instance=ExtResource("15_r")]
+[node name="Sofa" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 12, 0, -46)
 prop = "sofa"
 line_color = Color(0.239216, 0.482353, 1, 1)
 
-[node name="CoffeeTable" parent="Hotel" instance=ExtResource("15_r")]
+[node name="CoffeeTable" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 10.2, 0, -46)
 prop = "coffee_table"
 line_color = Color(0.909804, 0.894118, 1, 1)
 glow_color = Color(0.752941, 0.423529, 1, 1)
 
-[node name="Armchair" parent="Hotel" instance=ExtResource("15_r")]
+[node name="Armchair" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 8.4, 0, -46.75)
 prop = "armchair"
 line_color = Color(0.239216, 0.482353, 1, 1)
 
-[node name="Armchair2" parent="Hotel" instance=ExtResource("15_r")]
+[node name="Armchair2" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 8.4, 0, -45.25)
 prop = "armchair"
 line_color = Color(0.239216, 0.482353, 1, 1)
 
-[node name="Sofa2" parent="Hotel" instance=ExtResource("15_r")]
+[node name="Sofa2" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 12, 0, -40)
 prop = "sofa"
 line_color = Color(0.239216, 0.482353, 1, 1)
 
-[node name="CoffeeTable2" parent="Hotel" instance=ExtResource("15_r")]
+[node name="CoffeeTable2" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 10.2, 0, -40)
 prop = "coffee_table"
 line_color = Color(0.909804, 0.894118, 1, 1)
 glow_color = Color(0.752941, 0.423529, 1, 1)
 
-[node name="Armchair3" parent="Hotel" instance=ExtResource("15_r")]
+[node name="Armchair3" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 8.4, 0, -40.75)
 prop = "armchair"
 line_color = Color(0.239216, 0.482353, 1, 1)
 
-[node name="Armchair4" parent="Hotel" instance=ExtResource("15_r")]
+[node name="Armchair4" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 8.4, 0, -39.25)
 prop = "armchair"
 line_color = Color(0.239216, 0.482353, 1, 1)
 
-[node name="Sofa3" parent="Hotel" instance=ExtResource("15_r")]
+[node name="Sofa3" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -6, 0, -38.2)
 prop = "sofa"
 line_color = Color(0.239216, 0.482353, 1, 1)
 
-[node name="CoffeeTable3" parent="Hotel" instance=ExtResource("15_r")]
+[node name="CoffeeTable3" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -36.6)
 prop = "coffee_table"
 line_color = Color(0.909804, 0.894118, 1, 1)
 glow_color = Color(0.752941, 0.423529, 1, 1)
 
-[node name="Armchair5" parent="Hotel" instance=ExtResource("15_r")]
+[node name="Armchair5" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -7.9, 0, -36.4)
 prop = "armchair"
 line_color = Color(0.239216, 0.482353, 1, 1)
@@ -2686,18 +2688,18 @@ size = Vector3(0.05, 0.9, 7)
 line_color = Color(0.909804, 0.894118, 1, 1)
 line_thickness = 0.006
 
-[node name="Sofa4" parent="Hotel" instance=ExtResource("15_r")]
+[node name="Sofa4" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -13.6, 4.35, -49)
 prop = "sofa"
 line_color = Color(0.239216, 0.482353, 1, 1)
 
-[node name="CoffeeTable4" parent="Hotel" instance=ExtResource("15_r")]
+[node name="CoffeeTable4" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -12, 4.35, -49)
 prop = "coffee_table"
 line_color = Color(0.909804, 0.894118, 1, 1)
 glow_color = Color(0.752941, 0.423529, 1, 1)
 
-[node name="PottedPlant6" parent="Hotel" instance=ExtResource("15_r")]
+[node name="PottedPlant6" parent="Hotel" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.3, 4.35, -51.5)
 prop = "potted_plant"
 line_color = Color(0.607843, 0.482353, 1, 1)
@@ -2808,7 +2810,7 @@ collide = false
 
 [node name="Rumble" type="Node3D" parent="RailYard/Train"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.2, 1, 0)
-script = ExtResource("16_r")
+script = ExtResource("17_r")
 sound = "train_rumble"
 volume_db = -2.0
 unit_size = 10.0
@@ -2844,127 +2846,127 @@ line_color = Color(0.784314, 1, 0.239216, 1)
 solid_glow = true
 collide = false
 
-[node name="ShippingContainer" parent="RailYard" instance=ExtResource("15_r")]
+[node name="ShippingContainer" parent="RailYard" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -59.1482, 0, -66)
 prop = "shipping_container"
 line_color = Color(0.784314, 1, 0.239216, 1)
 metadata/surface = "metal"
 
-[node name="ShippingContainer2" parent="RailYard" instance=ExtResource("15_r")]
+[node name="ShippingContainer2" parent="RailYard" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -59.1482, 2.59, -66)
 prop = "shipping_container"
 line_color = Color(0.784314, 1, 0.239216, 1)
 metadata/surface = "metal"
 
-[node name="ShippingContainer3" parent="RailYard" instance=ExtResource("15_r")]
+[node name="ShippingContainer3" parent="RailYard" instance=ExtResource("16_r")]
 transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, -49.7029, 0, -66)
 prop = "shipping_container"
 line_color = Color(0.223529, 1, 0.478431, 1)
 metadata/surface = "metal"
 
-[node name="ShippingContainer4" parent="RailYard" instance=ExtResource("15_r")]
+[node name="ShippingContainer4" parent="RailYard" instance=ExtResource("16_r")]
 transform = Transform3D(-0.052336, 0, 0.99863, 0, 1, 0, -0.99863, 0, -0.052336, -57.6225, 0, -61.5)
 prop = "shipping_container"
 line_color = Color(0.223529, 1, 0.478431, 1)
 metadata/surface = "metal"
 
-[node name="ShippingContainer5" parent="RailYard" instance=ExtResource("15_r")]
+[node name="ShippingContainer5" parent="RailYard" instance=ExtResource("16_r")]
 transform = Transform3D(-0.052336, 0, 0.99863, 0, 1, 0, -0.99863, 0, -0.052336, -57.6225, 2.59, -61.5)
 prop = "shipping_container"
 line_color = Color(0.0784314, 0.85098, 0.768627, 1)
 metadata/surface = "metal"
 
-[node name="ShippingContainer6" parent="RailYard" instance=ExtResource("15_r")]
+[node name="ShippingContainer6" parent="RailYard" instance=ExtResource("16_r")]
 transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, -49.4743, 0, -61.5)
 prop = "shipping_container"
 line_color = Color(0.0784314, 0.85098, 0.768627, 1)
 metadata/surface = "metal"
 
-[node name="ShippingContainer7" parent="RailYard" instance=ExtResource("15_r")]
+[node name="ShippingContainer7" parent="RailYard" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -49.4743, 2.59, -61.5)
 prop = "shipping_container"
 line_color = Color(0.223529, 1, 0.478431, 1)
 metadata/surface = "metal"
 
-[node name="ShippingContainer8" parent="RailYard" instance=ExtResource("15_r")]
+[node name="ShippingContainer8" parent="RailYard" instance=ExtResource("16_r")]
 transform = Transform3D(-0.052336, 0, 0.99863, 0, 1, 0, -0.99863, 0, -0.052336, -40.9043, 0, -61.5)
 prop = "shipping_container"
 line_color = Color(0.784314, 1, 0.239216, 1)
 metadata/surface = "metal"
 
-[node name="ShippingContainer9" parent="RailYard" instance=ExtResource("15_r")]
+[node name="ShippingContainer9" parent="RailYard" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -67, 0, -40.5)
 prop = "shipping_container"
 line_color = Color(0.0784314, 0.85098, 0.768627, 1)
 metadata/surface = "metal"
 
-[node name="ShippingContainer10" parent="RailYard" instance=ExtResource("15_r")]
+[node name="ShippingContainer10" parent="RailYard" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -59.068, 0, -40.5)
 prop = "shipping_container"
 line_color = Color(0.223529, 1, 0.478431, 1)
 metadata/surface = "metal"
 
-[node name="ShippingContainer11" parent="RailYard" instance=ExtResource("15_r")]
+[node name="ShippingContainer11" parent="RailYard" instance=ExtResource("16_r")]
 transform = Transform3D(0.052336, 0, 0.99863, 0, 1, 0, -0.99863, 0, 0.052336, -41.9955, 0, -40.5)
 prop = "shipping_container"
 line_color = Color(0.0784314, 0.85098, 0.768627, 1)
 metadata/surface = "metal"
 
-[node name="ShippingContainer12" parent="RailYard" instance=ExtResource("15_r")]
+[node name="ShippingContainer12" parent="RailYard" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -67, 0, -36)
 prop = "shipping_container"
 line_color = Color(0.223529, 1, 0.478431, 1)
 metadata/surface = "metal"
 
-[node name="ShippingContainer13" parent="RailYard" instance=ExtResource("15_r")]
+[node name="ShippingContainer13" parent="RailYard" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -67, 2.59, -36)
 prop = "shipping_container"
 line_color = Color(0.784314, 1, 0.239216, 1)
 metadata/surface = "metal"
 
-[node name="ShippingContainer14" parent="RailYard" instance=ExtResource("15_r")]
+[node name="ShippingContainer14" parent="RailYard" instance=ExtResource("16_r")]
 transform = Transform3D(0.052336, 0, 0.99863, 0, 1, 0, -0.99863, 0, 0.052336, -67, 5.18, -36)
 prop = "shipping_container"
 line_color = Color(0.0784314, 0.85098, 0.768627, 1)
 metadata/surface = "metal"
 
-[node name="ShippingContainer15" parent="RailYard" instance=ExtResource("15_r")]
+[node name="ShippingContainer15" parent="RailYard" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -58.6313, 0, -36)
 prop = "shipping_container"
 line_color = Color(0.223529, 1, 0.478431, 1)
 metadata/surface = "metal"
 
-[node name="ShippingContainer16" parent="RailYard" instance=ExtResource("15_r")]
+[node name="ShippingContainer16" parent="RailYard" instance=ExtResource("16_r")]
 transform = Transform3D(-0.052336, 0, 0.99863, 0, 1, 0, -0.99863, 0, -0.052336, -58.6313, 2.59, -36)
 prop = "shipping_container"
 line_color = Color(0.0784314, 0.85098, 0.768627, 1)
 metadata/surface = "metal"
 
-[node name="ShippingContainer17" parent="RailYard" instance=ExtResource("15_r")]
+[node name="ShippingContainer17" parent="RailYard" instance=ExtResource("16_r")]
 transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, -58.6313, 5.18, -36)
 prop = "shipping_container"
 line_color = Color(0.0784314, 0.85098, 0.768627, 1)
 metadata/surface = "metal"
 
-[node name="ShippingContainer18" parent="RailYard" instance=ExtResource("15_r")]
+[node name="ShippingContainer18" parent="RailYard" instance=ExtResource("16_r")]
 transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, -43.2665, 0, -36)
 prop = "shipping_container"
 line_color = Color(0.784314, 1, 0.239216, 1)
 metadata/surface = "metal"
 
-[node name="ShippingContainer19" parent="RailYard" instance=ExtResource("15_r")]
+[node name="ShippingContainer19" parent="RailYard" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -35.0664, 0, -36)
 prop = "shipping_container"
 line_color = Color(0.784314, 1, 0.239216, 1)
 metadata/surface = "metal"
 
-[node name="ShippingContainer20" parent="RailYard" instance=ExtResource("15_r")]
+[node name="ShippingContainer20" parent="RailYard" instance=ExtResource("16_r")]
 transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, -35.0664, 2.59, -36)
 prop = "shipping_container"
 line_color = Color(0.223529, 1, 0.478431, 1)
 metadata/surface = "metal"
 
-[node name="ShippingContainer21" parent="RailYard" instance=ExtResource("15_r")]
+[node name="ShippingContainer21" parent="RailYard" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -35.0664, 5.18, -36)
 prop = "shipping_container"
 line_color = Color(0.0784314, 0.85098, 0.768627, 1)
@@ -3091,7 +3093,7 @@ collide = false
 
 [node name="SignBuzz" type="Node3D" parent="Nightclub"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 2.5, -36.8)
-script = ExtResource("16_r")
+script = ExtResource("17_r")
 sound = "buzz_neon"
 volume_db = -14.0
 unit_size = 1.5
@@ -3162,7 +3164,7 @@ line_color = Color(0.690196, 0.14902, 1, 1)
 panel_lines = 0.4
 metadata/surface = "metal"
 
-[node name="DjBooth" parent="Nightclub" instance=ExtResource("15_r")]
+[node name="DjBooth" parent="Nightclub" instance=ExtResource("16_r")]
 transform = Transform3D(-1.3, 0, 1.59204e-16, 0, 1.3, 0, -1.59204e-16, 0, -1.3, 51, 0.9, -62.2)
 prop = "dj_booth"
 line_color = Color(1, 0.180392, 0.603922, 1)
@@ -3297,7 +3299,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
 size = Vector3(33, 10, 27)
 material = SubResource("S33")
 
-[node name="SpeakerStack" parent="Nightclub" instance=ExtResource("15_r")]
+[node name="SpeakerStack" parent="Nightclub" instance=ExtResource("16_r")]
 transform = Transform3D(-1.5, 0, 1.83697e-16, 0, 1.5, 0, -1.83697e-16, 0, -1.5, 44.8, 0.9, -63.2)
 prop = "speaker_stack"
 line_color = Color(0.690196, 0.14902, 1, 1)
@@ -3317,7 +3319,7 @@ line_color = Color(1, 0.180392, 0.603922, 1)
 collide = false
 line_thickness = 0.012
 
-[node name="SpeakerStack2" parent="Nightclub" instance=ExtResource("15_r")]
+[node name="SpeakerStack2" parent="Nightclub" instance=ExtResource("16_r")]
 transform = Transform3D(-1.5, 0, 1.83697e-16, 0, 1.5, 0, -1.83697e-16, 0, -1.5, 57.2, 0.9, -63.2)
 prop = "speaker_stack"
 line_color = Color(0.690196, 0.14902, 1, 1)
@@ -3337,109 +3339,109 @@ line_color = Color(1, 0.180392, 0.603922, 1)
 collide = false
 line_thickness = 0.012
 
-[node name="BarCounter" parent="Nightclub" instance=ExtResource("15_r")]
+[node name="BarCounter" parent="Nightclub" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 63.5, 0, -58.2)
 prop = "bar_counter"
 line_color = Color(1, 0.180392, 0.603922, 1)
 
-[node name="BarCounter2" parent="Nightclub" instance=ExtResource("15_r")]
+[node name="BarCounter2" parent="Nightclub" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 63.5, 0, -55.1)
 prop = "bar_counter"
 line_color = Color(1, 0.180392, 0.603922, 1)
 
-[node name="BarCounter3" parent="Nightclub" instance=ExtResource("15_r")]
+[node name="BarCounter3" parent="Nightclub" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 63.5, 0, -52)
 prop = "bar_counter"
 line_color = Color(1, 0.180392, 0.603922, 1)
 
-[node name="BarCounter4" parent="Nightclub" instance=ExtResource("15_r")]
+[node name="BarCounter4" parent="Nightclub" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 63.5, 0, -48.9)
 prop = "bar_counter"
 line_color = Color(1, 0.180392, 0.603922, 1)
 
-[node name="BarCounter5" parent="Nightclub" instance=ExtResource("15_r")]
+[node name="BarCounter5" parent="Nightclub" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 63.5, 0, -45.8)
 prop = "bar_counter"
 line_color = Color(1, 0.180392, 0.603922, 1)
 
-[node name="BarStool" parent="Nightclub" instance=ExtResource("15_r")]
+[node name="BarStool" parent="Nightclub" instance=ExtResource("16_r")]
 transform = Transform3D(0.967026, 0, 0.254677, 0, 1, 0, -0.254677, 0, 0.967026, 62.3, 0, -57.5)
 prop = "bar_stool"
 line_color = Color(0.301961, 1, 0.415686, 1)
 
-[node name="BarStool2" parent="Nightclub" instance=ExtResource("15_r")]
+[node name="BarStool2" parent="Nightclub" instance=ExtResource("16_r")]
 transform = Transform3D(0.176272, 0, 0.984342, 0, 1, 0, -0.984342, 0, 0.176272, 62.3, 0, -55.5)
 prop = "bar_stool"
 line_color = Color(0.301961, 1, 0.415686, 1)
 
-[node name="BarStool3" parent="Nightclub" instance=ExtResource("15_r")]
+[node name="BarStool3" parent="Nightclub" instance=ExtResource("16_r")]
 transform = Transform3D(0.69026, 0, 0.723561, 0, 1, 0, -0.723561, 0, 0.69026, 62.3, 0, -53.5)
 prop = "bar_stool"
 line_color = Color(0.301961, 1, 0.415686, 1)
 
-[node name="BarStool4" parent="Nightclub" instance=ExtResource("15_r")]
+[node name="BarStool4" parent="Nightclub" instance=ExtResource("16_r")]
 transform = Transform3D(0.183794, 0, 0.982965, 0, 1, 0, -0.982965, 0, 0.183794, 62.3, 0, -51.5)
 prop = "bar_stool"
 line_color = Color(0.301961, 1, 0.415686, 1)
 
-[node name="BarStool5" parent="Nightclub" instance=ExtResource("15_r")]
+[node name="BarStool5" parent="Nightclub" instance=ExtResource("16_r")]
 transform = Transform3D(0.531303, 0, 0.847182, 0, 1, 0, -0.847182, 0, 0.531303, 62.3, 0, -49.5)
 prop = "bar_stool"
 line_color = Color(0.301961, 1, 0.415686, 1)
 
-[node name="BarStool6" parent="Nightclub" instance=ExtResource("15_r")]
+[node name="BarStool6" parent="Nightclub" instance=ExtResource("16_r")]
 transform = Transform3D(0.999995, 0, 0.00313012, 0, 1, 0, -0.00313012, 0, 0.999995, 62.3, 0, -47.5)
 prop = "bar_stool"
 line_color = Color(0.301961, 1, 0.415686, 1)
 
-[node name="BarStool7" parent="Nightclub" instance=ExtResource("15_r")]
+[node name="BarStool7" parent="Nightclub" instance=ExtResource("16_r")]
 transform = Transform3D(0.831856, 0, 0.554992, 0, 1, 0, -0.554992, 0, 0.831856, 62.3, 0, -45.5)
 prop = "bar_stool"
 line_color = Color(0.301961, 1, 0.415686, 1)
 
-[node name="BottleShelf" parent="Nightclub" instance=ExtResource("15_r")]
+[node name="BottleShelf" parent="Nightclub" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 67.25, 0, -59.14)
 prop = "bottle_shelf"
 line_color = Color(0.690196, 0.14902, 1, 1)
 glow_color = Color(1, 0.180392, 0.603922, 1)
 
-[node name="BottleShelf2" parent="Nightclub" instance=ExtResource("15_r")]
+[node name="BottleShelf2" parent="Nightclub" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 67.25, 0, -57.1)
 prop = "bottle_shelf"
 line_color = Color(0.690196, 0.14902, 1, 1)
 glow_color = Color(0.301961, 1, 0.415686, 1)
 
-[node name="BottleShelf3" parent="Nightclub" instance=ExtResource("15_r")]
+[node name="BottleShelf3" parent="Nightclub" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 67.25, 0, -55.06)
 prop = "bottle_shelf"
 line_color = Color(0.690196, 0.14902, 1, 1)
 glow_color = Color(1, 0.180392, 0.603922, 1)
 
-[node name="BottleShelf4" parent="Nightclub" instance=ExtResource("15_r")]
+[node name="BottleShelf4" parent="Nightclub" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 67.25, 0, -53.02)
 prop = "bottle_shelf"
 line_color = Color(0.690196, 0.14902, 1, 1)
 glow_color = Color(0.301961, 1, 0.415686, 1)
 
-[node name="BottleShelf5" parent="Nightclub" instance=ExtResource("15_r")]
+[node name="BottleShelf5" parent="Nightclub" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 67.25, 0, -50.98)
 prop = "bottle_shelf"
 line_color = Color(0.690196, 0.14902, 1, 1)
 glow_color = Color(1, 0.180392, 0.603922, 1)
 
-[node name="BottleShelf6" parent="Nightclub" instance=ExtResource("15_r")]
+[node name="BottleShelf6" parent="Nightclub" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 67.25, 0, -48.94)
 prop = "bottle_shelf"
 line_color = Color(0.690196, 0.14902, 1, 1)
 glow_color = Color(0.301961, 1, 0.415686, 1)
 
-[node name="BottleShelf7" parent="Nightclub" instance=ExtResource("15_r")]
+[node name="BottleShelf7" parent="Nightclub" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 67.25, 0, -46.9)
 prop = "bottle_shelf"
 line_color = Color(0.690196, 0.14902, 1, 1)
 glow_color = Color(1, 0.180392, 0.603922, 1)
 
-[node name="BottleShelf8" parent="Nightclub" instance=ExtResource("15_r")]
+[node name="BottleShelf8" parent="Nightclub" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 67.25, 0, -44.86)
 prop = "bottle_shelf"
 line_color = Color(0.690196, 0.14902, 1, 1)
@@ -3537,32 +3539,32 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.5, 0, -51.5)
 metadata/surface = "wood"
 metadata/surface_size = Vector2(7, 15)
 
-[node name="Sofa" parent="Nightclub" instance=ExtResource("15_r")]
+[node name="Sofa" parent="Nightclub" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 35.4, 4.35, -60)
 prop = "sofa"
 line_color = Color(1, 0.180392, 0.603922, 1)
 
-[node name="CoffeeTable" parent="Nightclub" instance=ExtResource("15_r")]
+[node name="CoffeeTable" parent="Nightclub" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 36.9, 4.35, -60)
 prop = "coffee_table"
 line_color = Color(0.301961, 1, 0.415686, 1)
 
-[node name="Sofa2" parent="Nightclub" instance=ExtResource("15_r")]
+[node name="Sofa2" parent="Nightclub" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 35.4, 4.35, -52)
 prop = "sofa"
 line_color = Color(1, 0.180392, 0.603922, 1)
 
-[node name="CoffeeTable2" parent="Nightclub" instance=ExtResource("15_r")]
+[node name="CoffeeTable2" parent="Nightclub" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 36.9, 4.35, -52)
 prop = "coffee_table"
 line_color = Color(0.301961, 1, 0.415686, 1)
 
-[node name="Sofa3" parent="Nightclub" instance=ExtResource("15_r")]
+[node name="Sofa3" parent="Nightclub" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 35.4, 4.35, -44)
 prop = "sofa"
 line_color = Color(1, 0.180392, 0.603922, 1)
 
-[node name="CoffeeTable3" parent="Nightclub" instance=ExtResource("15_r")]
+[node name="CoffeeTable3" parent="Nightclub" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 36.9, 4.35, -44)
 prop = "coffee_table"
 line_color = Color(0.301961, 1, 0.415686, 1)
@@ -3752,242 +3754,242 @@ size = Vector3(5, 5, 0.1)
 line_color = Color(1, 0.541176, 0.117647, 1)
 panel_lines = 0.3
 
-[node name="Bollard" parent="Docks" instance=ExtResource("15_r")]
+[node name="Bollard" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 0, 56.8)
 prop = "bollard"
 line_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="Bollard2" parent="Docks" instance=ExtResource("15_r")]
+[node name="Bollard2" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64, 0, 56.8)
 prop = "bollard"
 line_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="Bollard3" parent="Docks" instance=ExtResource("15_r")]
+[node name="Bollard3" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58, 0, 56.8)
 prop = "bollard"
 line_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="Bollard4" parent="Docks" instance=ExtResource("15_r")]
+[node name="Bollard4" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52, 0, 56.8)
 prop = "bollard"
 line_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="Bollard5" parent="Docks" instance=ExtResource("15_r")]
+[node name="Bollard5" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46, 0, 56.8)
 prop = "bollard"
 line_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="Bollard6" parent="Docks" instance=ExtResource("15_r")]
+[node name="Bollard6" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, 56.8)
 prop = "bollard"
 line_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="Bollard7" parent="Docks" instance=ExtResource("15_r")]
+[node name="Bollard7" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 0, 56.8)
 prop = "bollard"
 line_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="Bollard8" parent="Docks" instance=ExtResource("15_r")]
+[node name="Bollard8" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0, 56.8)
 prop = "bollard"
 line_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="Bollard9" parent="Docks" instance=ExtResource("15_r")]
+[node name="Bollard9" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, 56.8)
 prop = "bollard"
 line_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="Bollard10" parent="Docks" instance=ExtResource("15_r")]
+[node name="Bollard10" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, 56.8)
 prop = "bollard"
 line_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="Bollard11" parent="Docks" instance=ExtResource("15_r")]
+[node name="Bollard11" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 56.8)
 prop = "bollard"
 line_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="Bollard12" parent="Docks" instance=ExtResource("15_r")]
+[node name="Bollard12" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 56.8)
 prop = "bollard"
 line_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="Bollard13" parent="Docks" instance=ExtResource("15_r")]
+[node name="Bollard13" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 56.8)
 prop = "bollard"
 line_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="Bollard14" parent="Docks" instance=ExtResource("15_r")]
+[node name="Bollard14" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 56.8)
 prop = "bollard"
 line_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="Bollard15" parent="Docks" instance=ExtResource("15_r")]
+[node name="Bollard15" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 56.8)
 prop = "bollard"
 line_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="Bollard16" parent="Docks" instance=ExtResource("15_r")]
+[node name="Bollard16" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, 56.8)
 prop = "bollard"
 line_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="Bollard17" parent="Docks" instance=ExtResource("15_r")]
+[node name="Bollard17" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 0, 56.8)
 prop = "bollard"
 line_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="Bollard18" parent="Docks" instance=ExtResource("15_r")]
+[node name="Bollard18" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 0, 56.8)
 prop = "bollard"
 line_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="Bollard19" parent="Docks" instance=ExtResource("15_r")]
+[node name="Bollard19" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 0, 56.8)
 prop = "bollard"
 line_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="Bollard20" parent="Docks" instance=ExtResource("15_r")]
+[node name="Bollard20" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, 56.8)
 prop = "bollard"
 line_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="Bollard21" parent="Docks" instance=ExtResource("15_r")]
+[node name="Bollard21" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56, 0, 56.8)
 prop = "bollard"
 line_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="Bollard22" parent="Docks" instance=ExtResource("15_r")]
+[node name="Bollard22" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 0, 56.8)
 prop = "bollard"
 line_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="Bollard23" parent="Docks" instance=ExtResource("15_r")]
+[node name="Bollard23" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68, 0, 56.8)
 prop = "bollard"
 line_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="CrateStack" parent="Docks" instance=ExtResource("15_r")]
+[node name="CrateStack" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52, 0, 44.6)
 prop = "crate_stack"
 line_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="StreetBin" parent="Docks" instance=ExtResource("15_r")]
+[node name="StreetBin" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.4, 0, 43.6)
 prop = "street_bin"
 line_color = Color(0.498039, 0.913725, 1, 1)
 
-[node name="CrateStack2" parent="Docks" instance=ExtResource("15_r")]
+[node name="CrateStack2" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -36, 0, 44.6)
 prop = "crate_stack"
 line_color = Color(0.498039, 0.913725, 1, 1)
 
-[node name="CrateStack3" parent="Docks" instance=ExtResource("15_r")]
+[node name="CrateStack3" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -24, 0, 44.6)
 prop = "crate_stack"
 line_color = Color(0.498039, 0.913725, 1, 1)
 
-[node name="StreetBin2" parent="Docks" instance=ExtResource("15_r")]
+[node name="StreetBin2" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.4, 0, 43.6)
 prop = "street_bin"
 line_color = Color(0.498039, 0.913725, 1, 1)
 
-[node name="CrateStack4" parent="Docks" instance=ExtResource("15_r")]
+[node name="CrateStack4" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -8, 0, 44.6)
 prop = "crate_stack"
 line_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="CrateStack5" parent="Docks" instance=ExtResource("15_r")]
+[node name="CrateStack5" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 44.6)
 prop = "crate_stack"
 line_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="StreetBin3" parent="Docks" instance=ExtResource("15_r")]
+[node name="StreetBin3" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0, 43.6)
 prop = "street_bin"
 line_color = Color(0.498039, 0.913725, 1, 1)
 
-[node name="CrateStack6" parent="Docks" instance=ExtResource("15_r")]
+[node name="CrateStack6" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 32, 0, 44.6)
 prop = "crate_stack"
 line_color = Color(0.498039, 0.913725, 1, 1)
 
-[node name="StreetBin4" parent="Docks" instance=ExtResource("15_r")]
+[node name="StreetBin4" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.6, 0, 43.6)
 prop = "street_bin"
 line_color = Color(0.498039, 0.913725, 1, 1)
 
-[node name="CrateStack7" parent="Docks" instance=ExtResource("15_r")]
+[node name="CrateStack7" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, 44.6)
 prop = "crate_stack"
 line_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="StreetBin5" parent="Docks" instance=ExtResource("15_r")]
+[node name="StreetBin5" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.6, 0, 43.6)
 prop = "street_bin"
 line_color = Color(0.498039, 0.913725, 1, 1)
 
-[node name="ShippingContainer" parent="Docks" instance=ExtResource("15_r")]
+[node name="ShippingContainer" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -68, 0, 46)
 prop = "shipping_container"
 line_color = Color(1, 0.541176, 0.117647, 1)
 metadata/surface = "metal"
 
-[node name="ShippingContainer2" parent="Docks" instance=ExtResource("15_r")]
+[node name="ShippingContainer2" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(-0.0697565, 0, 0.997564, 0, 1, 0, -0.997564, 0, -0.0697565, 68, 0, 46)
 prop = "shipping_container"
 line_color = Color(1, 0.541176, 0.117647, 1)
 metadata/surface = "metal"
 
-[node name="ShippingContainer3" parent="Docks" instance=ExtResource("15_r")]
+[node name="ShippingContainer3" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(0.0697565, 0, 0.997564, 0, 1, 0, -0.997564, 0, 0.0697565, -16, 0, 46.2)
 prop = "shipping_container"
 line_color = Color(0.117647, 0.356863, 1, 1)
 metadata/surface = "metal"
 
-[node name="ShippingContainer4" parent="Docks" instance=ExtResource("15_r")]
+[node name="ShippingContainer4" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 40, 0, 46.2)
 prop = "shipping_container"
 line_color = Color(1, 0.541176, 0.117647, 1)
 metadata/surface = "metal"
 
-[node name="LampPost" parent="Docks" instance=ExtResource("15_r")]
+[node name="LampPost" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -66, 0, 56)
 prop = "lamp_post"
 line_color = Color(0.498039, 0.913725, 1, 1)
 glow_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="LampPost2" parent="Docks" instance=ExtResource("15_r")]
+[node name="LampPost2" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -44, 0, 56)
 prop = "lamp_post"
 line_color = Color(0.498039, 0.913725, 1, 1)
 glow_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="LampPost3" parent="Docks" instance=ExtResource("15_r")]
+[node name="LampPost3" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -22, 0, 56)
 prop = "lamp_post"
 line_color = Color(0.498039, 0.913725, 1, 1)
 glow_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="LampPost4" parent="Docks" instance=ExtResource("15_r")]
+[node name="LampPost4" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 0, 0, 56)
 prop = "lamp_post"
 line_color = Color(0.498039, 0.913725, 1, 1)
 glow_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="LampPost5" parent="Docks" instance=ExtResource("15_r")]
+[node name="LampPost5" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 22, 0, 56)
 prop = "lamp_post"
 line_color = Color(0.498039, 0.913725, 1, 1)
 glow_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="LampPost6" parent="Docks" instance=ExtResource("15_r")]
+[node name="LampPost6" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 44, 0, 56)
 prop = "lamp_post"
 line_color = Color(0.498039, 0.913725, 1, 1)
 glow_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="LampPost7" parent="Docks" instance=ExtResource("15_r")]
+[node name="LampPost7" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 66, 0, 56)
 prop = "lamp_post"
 line_color = Color(0.498039, 0.913725, 1, 1)
@@ -4273,7 +4275,7 @@ shape = SubResource("S35")
 
 [node name="WaterLap" type="Node3D" parent="Docks"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52, -0.6, 59.2)
-script = ExtResource("16_r")
+script = ExtResource("17_r")
 sound = "water_lap"
 volume_db = -8.0
 unit_size = 5.0
@@ -4281,7 +4283,7 @@ max_distance = 40.0
 
 [node name="WaterLap2" type="Node3D" parent="Docks"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, -0.6, 59.2)
-script = ExtResource("16_r")
+script = ExtResource("17_r")
 sound = "water_lap"
 volume_db = -8.0
 unit_size = 5.0
@@ -4289,7 +4291,7 @@ max_distance = 40.0
 
 [node name="WaterLap3" type="Node3D" parent="Docks"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, -0.6, 59.2)
-script = ExtResource("16_r")
+script = ExtResource("17_r")
 sound = "water_lap"
 volume_db = -8.0
 unit_size = 5.0
@@ -4297,40 +4299,40 @@ max_distance = 40.0
 
 [node name="WaterLap4" type="Node3D" parent="Docks"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, -0.6, 59.2)
-script = ExtResource("16_r")
+script = ExtResource("17_r")
 sound = "water_lap"
 volume_db = -8.0
 unit_size = 5.0
 max_distance = 40.0
 
-[node name="GantryCrane" parent="Docks" instance=ExtResource("15_r")]
+[node name="GantryCrane" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(9.18485e-17, 0, 1.5, 0, 1.5, 0, -1.5, 0, 9.18485e-17, 8, 0, 66.5)
 prop = "gantry_crane"
 line_color = Color(1, 0.541176, 0.117647, 1)
 glow_color = Color(0.498039, 0.913725, 1, 1)
 
-[node name="SmallBoat" parent="Docks" instance=ExtResource("15_r")]
+[node name="SmallBoat" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(8.57253e-17, 0, 1.4, 0, 1.4, 0, -1.4, 0, 8.57253e-17, -40, -1.55, 64)
 prop = "small_boat"
 line_color = Color(0.117647, 0.356863, 1, 1)
 glow_color = Color(1, 0.541176, 0.117647, 1)
 collide = false
 
-[node name="SmallBoat2" parent="Docks" instance=ExtResource("15_r")]
+[node name="SmallBoat2" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(8.57253e-17, 0, -1.4, 0, 1.4, 0, 1.4, 0, 8.57253e-17, -15, -1.55, 68)
 prop = "small_boat"
 line_color = Color(0.117647, 0.356863, 1, 1)
 glow_color = Color(1, 0.541176, 0.117647, 1)
 collide = false
 
-[node name="SmallBoat3" parent="Docks" instance=ExtResource("15_r")]
+[node name="SmallBoat3" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(8.57253e-17, 0, 1.4, 0, 1.4, 0, -1.4, 0, 8.57253e-17, 35, -1.55, 65)
 prop = "small_boat"
 line_color = Color(0.117647, 0.356863, 1, 1)
 glow_color = Color(1, 0.541176, 0.117647, 1)
 collide = false
 
-[node name="SmallBoat4" parent="Docks" instance=ExtResource("15_r")]
+[node name="SmallBoat4" parent="Docks" instance=ExtResource("16_r")]
 transform = Transform3D(8.57253e-17, 0, -1.4, 0, 1.4, 0, 1.4, 0, 8.57253e-17, -58, -1.55, 70)
 prop = "small_boat"
 line_color = Color(0.117647, 0.356863, 1, 1)
@@ -4339,332 +4341,332 @@ collide = false
 
 [node name="Street" type="Node3D" parent="."]
 
-[node name="LampPost" parent="Street" instance=ExtResource("15_r")]
+[node name="LampPost" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -66, 0, -22.4)
 prop = "lamp_post"
 line_color = Color(0.6, 0.2, 1, 1)
 glow_color = Color(1, 0.435294, 0.709804, 1)
 
-[node name="StreetBin" parent="Street" instance=ExtResource("15_r")]
+[node name="StreetBin" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63.8, 0, -22.4)
 prop = "street_bin"
 line_color = Color(1, 0.14902, 0.85098, 1)
 
-[node name="LampPost2" parent="Street" instance=ExtResource("15_r")]
+[node name="LampPost2" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -52, 0, -28.6)
 prop = "lamp_post"
 line_color = Color(0.0784314, 0.85098, 0.768627, 1)
 glow_color = Color(0.784314, 1, 0.239216, 1)
 
-[node name="Hydrant" parent="Street" instance=ExtResource("15_r")]
+[node name="Hydrant" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -49.8, 0, -28.6)
 prop = "hydrant"
 line_color = Color(0.223529, 1, 0.478431, 1)
 
-[node name="LampPost3" parent="Street" instance=ExtResource("15_r")]
+[node name="LampPost3" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 0, -22.4)
 prop = "lamp_post"
 line_color = Color(0.6, 0.2, 1, 1)
 glow_color = Color(1, 0.435294, 0.709804, 1)
 
-[node name="BikeRack" parent="Street" instance=ExtResource("15_r")]
+[node name="BikeRack" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.8, 0, -22.4)
 prop = "bike_rack"
 line_color = Color(1, 0.14902, 0.85098, 1)
 
-[node name="LampPost4" parent="Street" instance=ExtResource("15_r")]
+[node name="LampPost4" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -22.4)
 prop = "lamp_post"
 line_color = Color(1, 0.956863, 0.839216, 1)
 glow_color = Color(1, 0.956863, 0.839216, 1)
 
-[node name="StreetSign" parent="Street" instance=ExtResource("15_r")]
+[node name="StreetSign" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8, 0, -22.4)
 prop = "street_sign"
 line_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="LampPost5" parent="Street" instance=ExtResource("15_r")]
+[node name="LampPost5" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 4, 0, -28.6)
 prop = "lamp_post"
 line_color = Color(0.239216, 0.482353, 1, 1)
 glow_color = Color(0.784314, 0.721569, 1, 1)
 
-[node name="StreetBin2" parent="Street" instance=ExtResource("15_r")]
+[node name="StreetBin2" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 6.2, 0, -28.6)
 prop = "street_bin"
 line_color = Color(0.54902, 0.301961, 1, 1)
 
-[node name="LampPost6" parent="Street" instance=ExtResource("15_r")]
+[node name="LampPost6" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, -22.4)
 prop = "lamp_post"
 line_color = Color(1, 0.956863, 0.839216, 1)
 glow_color = Color(1, 0.956863, 0.839216, 1)
 
-[node name="BikeRack2" parent="Street" instance=ExtResource("15_r")]
+[node name="BikeRack2" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.2, 0, -22.4)
 prop = "bike_rack"
 line_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="LampPost7" parent="Street" instance=ExtResource("15_r")]
+[node name="LampPost7" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 32, 0, -28.6)
 prop = "lamp_post"
 line_color = Color(1, 0.180392, 0.603922, 1)
 glow_color = Color(0.301961, 1, 0.415686, 1)
 
-[node name="StreetBin3" parent="Street" instance=ExtResource("15_r")]
+[node name="StreetBin3" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 34.2, 0, -28.6)
 prop = "street_bin"
 line_color = Color(0.690196, 0.14902, 1, 1)
 
-[node name="LampPost8" parent="Street" instance=ExtResource("15_r")]
+[node name="LampPost8" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 0, -22.4)
 prop = "lamp_post"
 line_color = Color(1, 0.694118, 0.231373, 1)
 glow_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="Hydrant2" parent="Street" instance=ExtResource("15_r")]
+[node name="Hydrant2" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.2, 0, -22.4)
 prop = "hydrant"
 line_color = Color(1, 0.309804, 0.639216, 1)
 
-[node name="LampPost9" parent="Street" instance=ExtResource("15_r")]
+[node name="LampPost9" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 60, 0, -28.6)
 prop = "lamp_post"
 line_color = Color(1, 0.180392, 0.603922, 1)
 glow_color = Color(0.301961, 1, 0.415686, 1)
 
-[node name="BikeRack3" parent="Street" instance=ExtResource("15_r")]
+[node name="BikeRack3" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 62.2, 0, -28.6)
 prop = "bike_rack"
 line_color = Color(0.690196, 0.14902, 1, 1)
 
-[node name="LampPost10" parent="Street" instance=ExtResource("15_r")]
+[node name="LampPost10" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -66, 0, 28.6)
 prop = "lamp_post"
 line_color = Color(1, 0.541176, 0.117647, 1)
 glow_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="StreetSign2" parent="Street" instance=ExtResource("15_r")]
+[node name="StreetSign2" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63.8, 0, 28.6)
 prop = "street_sign"
 line_color = Color(0.117647, 0.356863, 1, 1)
 
-[node name="LampPost11" parent="Street" instance=ExtResource("15_r")]
+[node name="LampPost11" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -52, 0, 22.4)
 prop = "lamp_post"
 line_color = Color(0.6, 0.2, 1, 1)
 glow_color = Color(1, 0.435294, 0.709804, 1)
 
-[node name="StreetBin4" parent="Street" instance=ExtResource("15_r")]
+[node name="StreetBin4" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -49.8, 0, 22.4)
 prop = "street_bin"
 line_color = Color(1, 0.14902, 0.85098, 1)
 
-[node name="LampPost12" parent="Street" instance=ExtResource("15_r")]
+[node name="LampPost12" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 0, 28.6)
 prop = "lamp_post"
 line_color = Color(1, 0.541176, 0.117647, 1)
 glow_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="BikeRack4" parent="Street" instance=ExtResource("15_r")]
+[node name="BikeRack4" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.8, 0, 28.6)
 prop = "bike_rack"
 line_color = Color(0.117647, 0.356863, 1, 1)
 
-[node name="LampPost13" parent="Street" instance=ExtResource("15_r")]
+[node name="LampPost13" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 28.6)
 prop = "lamp_post"
 line_color = Color(1, 0.541176, 0.117647, 1)
 glow_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="StreetBin5" parent="Street" instance=ExtResource("15_r")]
+[node name="StreetBin5" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8, 0, 28.6)
 prop = "street_bin"
 line_color = Color(0.117647, 0.356863, 1, 1)
 
-[node name="LampPost14" parent="Street" instance=ExtResource("15_r")]
+[node name="LampPost14" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 4, 0, 22.4)
 prop = "lamp_post"
 line_color = Color(1, 0.956863, 0.839216, 1)
 glow_color = Color(1, 0.956863, 0.839216, 1)
 
-[node name="Hydrant3" parent="Street" instance=ExtResource("15_r")]
+[node name="Hydrant3" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 6.2, 0, 22.4)
 prop = "hydrant"
 line_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="LampPost15" parent="Street" instance=ExtResource("15_r")]
+[node name="LampPost15" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 28.6)
 prop = "lamp_post"
 line_color = Color(1, 0.541176, 0.117647, 1)
 glow_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="BikeRack5" parent="Street" instance=ExtResource("15_r")]
+[node name="BikeRack5" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.2, 0, 28.6)
 prop = "bike_rack"
 line_color = Color(0.117647, 0.356863, 1, 1)
 
-[node name="LampPost16" parent="Street" instance=ExtResource("15_r")]
+[node name="LampPost16" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 32, 0, 22.4)
 prop = "lamp_post"
 line_color = Color(1, 0.694118, 0.231373, 1)
 glow_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="StreetSign3" parent="Street" instance=ExtResource("15_r")]
+[node name="StreetSign3" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 34.2, 0, 22.4)
 prop = "street_sign"
 line_color = Color(1, 0.309804, 0.639216, 1)
 
-[node name="LampPost17" parent="Street" instance=ExtResource("15_r")]
+[node name="LampPost17" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 0, 28.6)
 prop = "lamp_post"
 line_color = Color(1, 0.541176, 0.117647, 1)
 glow_color = Color(1, 0.541176, 0.117647, 1)
 
-[node name="StreetBin6" parent="Street" instance=ExtResource("15_r")]
+[node name="StreetBin6" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.2, 0, 28.6)
 prop = "street_bin"
 line_color = Color(0.117647, 0.356863, 1, 1)
 
-[node name="LampPost18" parent="Street" instance=ExtResource("15_r")]
+[node name="LampPost18" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 60, 0, 22.4)
 prop = "lamp_post"
 line_color = Color(1, 0.694118, 0.231373, 1)
 glow_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="BikeRack6" parent="Street" instance=ExtResource("15_r")]
+[node name="BikeRack6" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 62.2, 0, 22.4)
 prop = "bike_rack"
 line_color = Color(1, 0.309804, 0.639216, 1)
 
-[node name="LampPost19" parent="Street" instance=ExtResource("15_r")]
+[node name="LampPost19" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -22.4, 0, -66)
 prop = "lamp_post"
 line_color = Color(0.239216, 0.482353, 1, 1)
 glow_color = Color(0.784314, 0.721569, 1, 1)
 
-[node name="StreetBin7" parent="Street" instance=ExtResource("15_r")]
+[node name="StreetBin7" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -22.4, 0, -63.8)
 prop = "street_bin"
 line_color = Color(0.54902, 0.301961, 1, 1)
 
-[node name="LampPost20" parent="Street" instance=ExtResource("15_r")]
+[node name="LampPost20" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -28.6, 0, -52)
 prop = "lamp_post"
 line_color = Color(0.0784314, 0.85098, 0.768627, 1)
 glow_color = Color(0.784314, 1, 0.239216, 1)
 
-[node name="Hydrant4" parent="Street" instance=ExtResource("15_r")]
+[node name="Hydrant4" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -28.6, 0, -49.8)
 prop = "hydrant"
 line_color = Color(0.223529, 1, 0.478431, 1)
 
-[node name="LampPost21" parent="Street" instance=ExtResource("15_r")]
+[node name="LampPost21" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -22.4, 0, -38)
 prop = "lamp_post"
 line_color = Color(0.239216, 0.482353, 1, 1)
 glow_color = Color(0.784314, 0.721569, 1, 1)
 
-[node name="BikeRack7" parent="Street" instance=ExtResource("15_r")]
+[node name="BikeRack7" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -22.4, 0, -35.8)
 prop = "bike_rack"
 line_color = Color(0.54902, 0.301961, 1, 1)
 
-[node name="LampPost22" parent="Street" instance=ExtResource("15_r")]
+[node name="LampPost22" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -22.4, 0, -10)
 prop = "lamp_post"
 line_color = Color(1, 0.956863, 0.839216, 1)
 glow_color = Color(1, 0.956863, 0.839216, 1)
 
-[node name="StreetSign4" parent="Street" instance=ExtResource("15_r")]
+[node name="StreetSign4" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -22.4, 0, -7.8)
 prop = "street_sign"
 line_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="LampPost23" parent="Street" instance=ExtResource("15_r")]
+[node name="LampPost23" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -28.6, 0, 4)
 prop = "lamp_post"
 line_color = Color(0.6, 0.2, 1, 1)
 glow_color = Color(1, 0.435294, 0.709804, 1)
 
-[node name="StreetBin8" parent="Street" instance=ExtResource("15_r")]
+[node name="StreetBin8" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -28.6, 0, 6.2)
 prop = "street_bin"
 line_color = Color(1, 0.14902, 0.85098, 1)
 
-[node name="LampPost24" parent="Street" instance=ExtResource("15_r")]
+[node name="LampPost24" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -22.4, 0, 18)
 prop = "lamp_post"
 line_color = Color(1, 0.956863, 0.839216, 1)
 glow_color = Color(1, 0.956863, 0.839216, 1)
 
-[node name="BikeRack8" parent="Street" instance=ExtResource("15_r")]
+[node name="BikeRack8" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -22.4, 0, 20.2)
 prop = "bike_rack"
 line_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="LampPost25" parent="Street" instance=ExtResource("15_r")]
+[node name="LampPost25" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 28.6, 0, -66)
 prop = "lamp_post"
 line_color = Color(1, 0.180392, 0.603922, 1)
 glow_color = Color(0.301961, 1, 0.415686, 1)
 
-[node name="StreetBin9" parent="Street" instance=ExtResource("15_r")]
+[node name="StreetBin9" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 28.6, 0, -63.8)
 prop = "street_bin"
 line_color = Color(0.690196, 0.14902, 1, 1)
 
-[node name="LampPost26" parent="Street" instance=ExtResource("15_r")]
+[node name="LampPost26" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 22.4, 0, -52)
 prop = "lamp_post"
 line_color = Color(0.239216, 0.482353, 1, 1)
 glow_color = Color(0.784314, 0.721569, 1, 1)
 
-[node name="Hydrant5" parent="Street" instance=ExtResource("15_r")]
+[node name="Hydrant5" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 22.4, 0, -49.8)
 prop = "hydrant"
 line_color = Color(0.54902, 0.301961, 1, 1)
 
-[node name="LampPost27" parent="Street" instance=ExtResource("15_r")]
+[node name="LampPost27" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 28.6, 0, -38)
 prop = "lamp_post"
 line_color = Color(1, 0.180392, 0.603922, 1)
 glow_color = Color(0.301961, 1, 0.415686, 1)
 
-[node name="BikeRack9" parent="Street" instance=ExtResource("15_r")]
+[node name="BikeRack9" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 28.6, 0, -35.8)
 prop = "bike_rack"
 line_color = Color(0.690196, 0.14902, 1, 1)
 
-[node name="LampPost28" parent="Street" instance=ExtResource("15_r")]
+[node name="LampPost28" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 28.6, 0, -10)
 prop = "lamp_post"
 line_color = Color(1, 0.694118, 0.231373, 1)
 glow_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="StreetSign5" parent="Street" instance=ExtResource("15_r")]
+[node name="StreetSign5" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 28.6, 0, -7.8)
 prop = "street_sign"
 line_color = Color(1, 0.309804, 0.639216, 1)
 
-[node name="LampPost29" parent="Street" instance=ExtResource("15_r")]
+[node name="LampPost29" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 22.4, 0, 4)
 prop = "lamp_post"
 line_color = Color(1, 0.956863, 0.839216, 1)
 glow_color = Color(1, 0.956863, 0.839216, 1)
 
-[node name="StreetBin10" parent="Street" instance=ExtResource("15_r")]
+[node name="StreetBin10" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 22.4, 0, 6.2)
 prop = "street_bin"
 line_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="LampPost30" parent="Street" instance=ExtResource("15_r")]
+[node name="LampPost30" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 28.6, 0, 18)
 prop = "lamp_post"
 line_color = Color(1, 0.694118, 0.231373, 1)
 glow_color = Color(1, 0.827451, 0.419608, 1)
 
-[node name="BikeRack10" parent="Street" instance=ExtResource("15_r")]
+[node name="BikeRack10" parent="Street" instance=ExtResource("16_r")]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 28.6, 0, 20.2)
 prop = "bike_rack"
 line_color = Color(1, 0.309804, 0.639216, 1)

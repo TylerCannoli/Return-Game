@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rhett Turn Her — Visual Sprint Brief</title>
+<style>
+  :root { --bg:#0b0710; --card:#150d1d; --ink:#ece4f4; --dim:#a898b8; --pink:#ff4fd8; --cyan:#4fe3ff; --line:#2c1f3a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:24px 18px 60px; }
+  h1 { font-size:1.6rem; margin:0 0 4px; color:var(--pink); letter-spacing:.02em; }
+  .sub { color:var(--dim); margin:0 0 24px; }
+  h2 { font-size:1.15rem; color:var(--cyan); margin:32px 0 10px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+  h3 { font-size:1rem; margin:0 0 6px; }
+  .task { background:var(--card); border:1px solid var(--line); border-left:3px solid var(--pink); border-radius:8px; padding:14px 16px; margin:12px 0; }
+  .task.main { border-left-color:var(--cyan); }
+  .done { color:var(--dim); font-size:.92rem; margin-top:8px; }
+  ul { padding-left:20px; margin:6px 0; } li { margin:4px 0; }
+  code { background:#22162e; padding:1px 5px; border-radius:4px; font-size:.88em; }
+  table { width:100%; border-collapse:collapse; font-size:.93rem; }
+  td, th { text-align:left; padding:8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--dim); font-weight:600; }
+  .q { background:#1d1026; border:1px solid var(--pink); border-radius:8px; padding:14px 16px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Visual Sprint: rigged characters + detail pass</h1>
+  <p class="sub">Spec 19 · draft for approval · 2026-11-02 · nothing built yet</p>
+
+  <h2>Goal</h2>
+  <p>Give the characters a skeleton so they can be properly animated, reach the detail of the receptionist in the Zenith Hotel reference, and add the few effects we don't have yet. The locked look stays: edges are generated geometry, every area keeps its own palette, and characters stay "angular clean" unless the detail test changes that.</p>
+
+  <h2>Where we are</h2>
+  <ul>
+    <li><b>Characters:</b> 9 rigid parts on 9 pivots, swung by code. No skeleton, no elbows, hands or feet.</li>
+    <li><b>Shaders we have:</b> lines, outline, body fill, floor, water, shards, story grade, Surge screen, damage vignette.</li>
+    <li><b>Shaders we don't have:</b> hologram, flicker/pulse, combat glitch.</li>
+    <li><b>Line modes:</b> A (feature edges), B (every edge) and C (hybrid) already exist. Characters use every edge.</li>
+    <li><b>Performance bar:</b> ≥200 fps at 1080p.</li>
+  </ul>
+
+  <h2>Tasks, in order</h2>
+  <p>Each task is tested in the game and screenshotted before the next one starts.</p>
+
+  <div class="task"><h3>1 · Rendering inventory</h3>
+    One doc listing every scene's environment (fog, glow, reflections), lights and palette, plus a table of area palettes and enemy colours. Benchmark every scene for a baseline.
+    <div class="done">Done when: <code>docs/rendering.md</code> and the baseline numbers exist.</div></div>
+
+  <div class="task main"><h3>2 · Skeleton for characters (main task)</h3>
+    <ul>
+      <li>Add a humanoid skeleton in Blender with Mixamo bone names. Split the arms into upper arm, forearm and hand, and add feet, spine and neck.</li>
+      <li>Keep each part rigid, 100% attached to one bone. Facets and glowing edges never stretch, and the shatter death still works.</li>
+      <li>Use Mixamo animations: idle, walk, run, aim, fire, reload, hit, death, plus talk and idle poses for NPCs. An AnimationTree replaces the hand-coded swinging.</li>
+    </ul>
+    <div class="done">Done when: a grunt walks, aims, fires, flinches and dies in the alley, with no gaps at the joints, and still shatters.</div></div>
+
+  <div class="task"><h3>3 · Detail test: "the suit"</h3>
+    Build one detailed character: a Silva-family suit with lapels, collar, tie, cuffs, hands and a faceted face. Show it three ways side by side:
+    <ul>
+      <li><b>B:</b> every edge (today's style)</li>
+      <li><b>A:</b> feature edges + silhouette outline (the look in the reference)</li>
+      <li><b>C:</b> bright feature edges + a faint full wireframe</li>
+    </ul>
+    <div class="done">You pick one. It becomes the template for Garett, the guards and NPCs.</div></div>
+
+  <div class="task"><h3>4 · Flicker and pulse</h3>
+    Per-object settings so signs and lights can buzz or breathe without new materials. They run on world time, so Surge slows them too.</div>
+
+  <div class="task"><h3>5 · Hologram shader</h3>
+    Scanlines, flicker and small jitter, for signs, adverts, objective markers and Garett's video messages. Kept small on screen, because big transparent surfaces cost frame rate.</div>
+
+  <div class="task"><h3>6 · Combat glitch</h3>
+    A 0.1–0.4 s screen burst (colour split, tearing) on boss phase changes, heavy hits and grenade blasts. It plays on top of the Surge effect, not instead of it.</div>
+
+  <div class="task"><h3>7 · Performance check</h3>
+    Benchmark everything again. Every scene must stay ≥200 fps at 1080p.</div>
+
+  <h2>Not in this sprint</h2>
+  <table>
+    <tr><th>Item</th><th>Why</th></tr>
+    <tr><td>Trellis / AI meshes for main characters</td><td>They come with no skeleton, and their messy triangles would all glow as noise. Maybe later for statues or crowds.</td></tr>
+    <tr><td>Wireframe shader</td><td>Generated edge geometry already does this better: it blooms and reflects.</td></tr>
+    <tr><td>One game-wide palette</td><td>Each area keeps its own palette.</td></tr>
+    <tr><td>District route redesign + fix pass</td><td>Separate work.</td></tr>
+  </table>
+
+  <h2>Your call</h2>
+  <div class="q">
+    <p style="margin-top:0"><b>1.</b> Approve this sprint and its order.</p>
+    <p style="margin-bottom:0"><b>2.</b> After task 3: pick the line style for detailed characters.</p>
+  </div>
+</main>
+</body>
+</html>

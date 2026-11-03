@@ -74,7 +74,7 @@ collider("CanalBed", "Ground", (0, -1.7, 66.5), (164, 1, 17))
 # Area floors (visual only, slightly above the street floor).
 floor_plane("AlleyFloor", -72, -30, -21, 21, P["alley"][0], P["alley"][2])
 floor_plane("PlazaFloor", -21, 21, -21, 21, P["plaza"][0], P["plaza"][2])
-floor_plane("MarketFloor", 30, 72, -21, 21, P["market"][0], P["market"][1])
+floor_plane("MarketFloor", 30, 72, -21, 21, P["market"][0], P["market"][1], paving=1)
 floor_plane("HotelFloor", -21, 21, -72, -30, P["hotel"][0], P["hotel"][1])
 floor_plane("RailFloor", -72, -30, -72, -30, P["rail"][0], P["rail"][1])
 floor_plane("ClubFloor", 30, 72, -72, -30, P["club"][0], P["club"][1], energy=0.45)
