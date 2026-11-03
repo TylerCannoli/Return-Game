@@ -88,7 +88,7 @@ All night scenes (alley, wake, district, market, prologue: the prologue adds `al
 | Tonemap | ACES, white 6 | ACES, white 6 | ACES, white 6 |
 | Glow | levels 2–6, intensity 1.4, bloom 0.08, additive, HDR threshold 1 | 1.2 | 1.2 |
 | Fog | violet (0.1, 0.03, 0.18), density 0.025 | (0.32, 0.16, 0.3), 0.0028, aerial 0.6 | same as chase |
-| SSR | ★ 64 steps (was 128), fade in 0.15 / out 2.0, depth tolerance 0.4 | ★ on, 48 steps, only inside `SsrZone` (side street + cross street: the turn, the crash, the wake) | ★ 64 steps (was 96), tolerance 0.5 |
+| SSR | ★ 64 steps (was 128), fade in 0.15 / out 2.0, depth tolerance 0.4 | ★ on everywhere, 48 steps (the chase's floor is 75 fps, DECISIONS #33; StaticBatcher prop 260 m / small 130 m / kit 360 m + 40 m fade, so detail no longer pops in late) | ★ 64 steps (was 96), tolerance 0.5 |
 | Volumetric fog | ★ off (was on at density 0: paid for, invisible) | off | off |
 | SSAO / SSIL / SDFGI | off (dark faces gain nothing; ~1 ms each) | off | off |
 

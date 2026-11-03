@@ -13,7 +13,6 @@
 [ext_resource type="Script" path="res://scripts/world/fire_fx.gd" id="11_r"]
 [ext_resource type="Shader" path="res://shaders/neon_paving.gdshader" id="12_r"]
 [ext_resource type="PackedScene" path="res://scenes/props/neon_prop.tscn" id="13_r"]
-[ext_resource type="Script" path="res://scripts/world/ssr_zone.gd" id="14_r"]
 
 [sub_resource type="ShaderMaterial" id="S1"]
 shader = ExtResource("12_r")
@@ -17563,11 +17562,8 @@ line_color = Color(1, 0.827451, 0.419608, 1)
 solid_glow = true
 collide = false
 
-[node name="SsrZone" type="Node" parent="."]
-script = ExtResource("14_r")
-region = Rect2(-140, -1060, 132, 300)
-
 [node name="StaticBatcher" parent="." instance=ExtResource("5_r")]
-prop_range = 60.0
-small_prop_range = 35.0
-kit_range = 65.0
+prop_range = 260.0
+small_prop_range = 130.0
+kit_range = 360.0
+kit_range_margin = 40.0

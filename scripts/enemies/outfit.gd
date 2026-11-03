@@ -25,7 +25,7 @@ const SLOTS: Dictionary = {
 	"Cap": ["hat"], "Beanie": ["hat"], "Fedora": ["hat"], "Bow": ["hat"], "Headphones": ["hat"],
 	"Hood": ["hat", "neck"], "Helmet": ["hat", "eyes"], "Shades": ["eyes"], "Visor": ["eyes"],
 	"Backpack": ["back"], "Bag": ["back"], "BackPlate": ["back"], "Scarf": ["neck"], "Collar": ["neck"],
-	"Tie": ["tie"], "Skirt": ["legs"],
+	"Tie": ["tie"], "Skirt": ["legs"], "Duster": ["coat", "legs"], "TallCollar": ["neck"],
 }
 
 ## Hit volumes reach out to cover the body hitboxes behind each plate (grunt.tscn:

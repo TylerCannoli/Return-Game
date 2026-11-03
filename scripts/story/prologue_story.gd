@@ -59,8 +59,10 @@ var _strips: Array[NeonBox] = []
 var _strip_color: Dictionary = {}
 ## Rhett's body for the third-person shots (the player has none).
 var _double: Node3D
-## Rhett's look in the cutscene shots: a pale coat (open question for the user).
-const RHETT_COLOR: Color = Color(0.86, 0.9, 1.0)
+## Rhett's look (user, DECISIONS #32): a long duster with a tall collar and a fedora. Body in the
+## viewmodel's hand cyan, coat and hat in its sleeve violet, so first and third person match.
+const RHETT_COLOR: Color = Color(0.45, 0.85, 1.0)
+const RHETT_COAT: Color = Color(0.55, 0.48, 0.78)
 
 
 ## MissionStep condition (step 1): the lobby fight has started.
@@ -340,7 +342,8 @@ func _show_double(on: bool) -> void:
 		_double.add_to_group("dynamic")
 		add_child(_double)
 		var piv: Dictionary = NeonMannequin.build(_double, RHETT_COLOR)
-		Outfit.attach(piv, "Collar", Color(0.5, 0.6, 0.85), 0.8)
+		for piece: String in ["Duster", "TallCollar", "Fedora"]:
+			Outfit.attach(piv, piece, RHETT_COAT, 0.8)
 		var rig: NeonRig = NeonMannequin.rig_of(piv)
 		if rig != null:
 			rig.set_base(&"idle_guard", 0.0)

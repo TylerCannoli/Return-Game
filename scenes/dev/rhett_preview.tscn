@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/dev/rhett_preview.gd" id="1"]
+[ext_resource type="Environment" path="res://scenes/world/neon_environment.tres" id="2"]
+
+[node name="RhettPreview" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("2")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 3)
+light_energy = 1.5
+omni_range = 12.0
+
+[node name="Rhetts" type="Node3D" parent="."]
+script = ExtResource("1")

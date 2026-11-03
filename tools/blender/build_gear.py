@@ -22,6 +22,7 @@ JOINTS = {
     "Pelvis": (0, 0, 0.98), "HipL": (-0.11, 0, 0.94), "HipR": (0.11, 0, 0.94),
     "KneeL": (-0.11, 0, 0.49), "KneeR": (0.11, 0, 0.49), "Chest": (0, 0, 1.32),
     "ShoulderL": (-0.26, 0, 1.50), "ShoulderR": (0.26, 0, 1.50), "Head": (0, 0, 1.74),
+    "ElbowL": (-0.248, 0, 1.225), "ElbowR": (0.248, 0, 1.225),  # rig pivots (tools/blender/build_rig.py)
 }
 DEG = math.pi / 180.0
 
@@ -449,12 +450,50 @@ def accessories():
     ], "Pelvis")
 
 
+def duster():
+    """Rhett's long duster (DECISIONS #32): a coat open at the front over the chest and hips, skirt
+    panels on each thigh down to mid-shin (they swing with the legs: rigid, on the HipL/R pivots),
+    sleeves on the upper arms and forearms, and a tall collar standing up to the ears."""
+    gap = (118, 422)  # open front: the arc skips 62..118 deg (90 = straight ahead)
+    upper = [(1.17, 0.152, 0.113, 0.0), (1.3, 0.19, 0.128, 0.01), (1.44, 0.25, 0.152, 0.016),
+             (1.53, 0.24, 0.132, 0.004), (1.575, 0.15, 0.108, 0.0)]
+    join("Acc_Chest_Duster", [shell("Coat", upper, *gap, segs=10, t=0.016)], "Chest")
+    lower = [(0.86, 0.205, 0.16, 0.0), (0.98, 0.18, 0.135, 0.0), (1.08, 0.165, 0.12, 0.0), (1.18, 0.153, 0.114, 0.0)]
+    join("Acc_Pelvis_Duster", [shell("Coat", lower, *gap, segs=10, t=0.016)], "Pelvis")
+    for side, x, arc in (("L", -0.11, (100, 300)), ("R", 0.11, (240, 440))):
+        # Skirt panel: front-outer, outer and back of the thigh, flaring toward the hem.
+        rings = [(0.3, 0.175, 0.17, -0.01), (0.55, 0.16, 0.155, -0.005), (0.78, 0.15, 0.145, 0.0),
+                 (0.96, 0.16, 0.15, 0.0)]
+        join(f"Acc_Hip{side}_Duster", [shell("Skirt", rings, *arc, segs=8, t=0.014, x0=x * 1.1)], f"Hip{side}")
+        sx = -0.26 if side == "L" else 0.26
+        ex = -0.248 if side == "L" else 0.248
+        join(f"Acc_Shoulder{side}_Duster", [
+            shell("Sleeve", [(1.21, 0.07, 0.07, 0.0), (1.38, 0.075, 0.075, 0.0), (1.53, 0.088, 0.085, 0.0)],
+                  segs=7, t=0.012, x0=sx),
+        ], f"Shoulder{side}")
+        join(f"Acc_Elbow{side}_Duster", [
+            shell("Sleeve", [(0.99, 0.068, 0.068, 0.0), (1.12, 0.064, 0.064, 0.0), (1.24, 0.07, 0.07, 0.0)],
+                  segs=7, t=0.012, x0=ex),
+            shell("Cuff", [(0.985, 0.076, 0.076, 0.0), (1.03, 0.075, 0.075, 0.0)], segs=7, t=0.012, x0=ex),
+        ], f"Elbow{side}")
+    # Tall collar: stands up round the back and sides of the head, flared lapels below it.
+    join("Acc_Chest_TallCollar", [
+        shell("Stand", [(1.53, 0.165, 0.128, -0.01), (1.62, 0.16, 0.128, -0.025), (1.695, 0.182, 0.15, -0.04)],
+              140, 400, segs=8, t=0.016),
+        slab("LapelL", on_chest([(-0.07, 1.42), (-0.09, 1.5), (-0.16, 1.56), (-0.12, 1.6), (-0.06, 1.58)], 0.03),
+             0.014, normal=(0, 1, 0.2)),
+        slab("LapelR", mirror(on_chest([(-0.07, 1.42), (-0.09, 1.5), (-0.16, 1.56), (-0.12, 1.6), (-0.06, 1.58)], 0.03)),
+             0.014, normal=(0, 1, 0.2)),
+    ], "Chest")
+
+
 def main():
     out = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else "gear.glb"
     clear()
     armour()
     hats()
     accessories()
+    duster()
     for o in sorted(bpy.data.objects, key=lambda o: o.name):
         if o.type == "MESH":
             print(f"{o.name:32s} {len(o.data.polygons):4d} faces")

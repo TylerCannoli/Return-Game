@@ -506,12 +506,10 @@ for z in (-830, -860, -900, -960, -1000):
 for z in range(-800, -1040, -60):
     billboard((CE - 0.4, R.uniform(12, 20), z), -90, 7.0, 3.5, R.choice(SIGN_COLS))
 
-# SSR only in the side street and the cross street (the turn and the crash, where the car is slow;
-# docs/rendering.md): elsewhere it costs too much; there the road reflects the dusk sky and lamp streaks.
-SSR_ZONE = S.ext_res("Script", "res://scripts/world/ssr_zone.gd")
-S.node("SsrZone", "Node", parent=".", props={"script": f'ExtResource("{SSR_ZONE}")',
-                                              "region": "Rect2(-140, -1060, 132, 300)"})
-S.node("StaticBatcher", parent=".", instance=BATCH, props={"prop_range": 60.0, "small_prop_range": 35.0, "kit_range": 65.0})
+# The chase may run below 200 fps (user, 2026-11-03: floor 75 fps), so it gets reflections everywhere
+# and long detail ranges: facades and props show their detail well before the car reaches them.
+S.node("StaticBatcher", parent=".", instance=BATCH, props={"prop_range": 260.0, "small_prop_range": 130.0,
+                                                          "kit_range": 360.0, "kit_range_margin": 40.0})
 S.write("scenes/story/chase_level.tscn")
 print(f"wrote scenes/story/chase_level.tscn: {COUNT['boxes']} boxes ({COUNT['kit']} kit buildings), "
       f"{neon_props.COUNT['props']} props")
