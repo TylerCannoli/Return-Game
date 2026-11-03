@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/neon_gear.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/line_energy = 1.8
+shader_parameter/shell_energy = 3.6
+shader_parameter/fill_energy = 0.05
+shader_parameter/rim_energy = 0.12
+shader_parameter/rim_power = 3.0
+shader_parameter/width = 0.009
+shader_parameter/width_per_metre = 0.0011
+shader_parameter/max_width = 0.04

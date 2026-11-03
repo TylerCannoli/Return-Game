@@ -72,7 +72,8 @@ CART = (4.0, 0, -18.0)
 # Serving side (model front) faces the path to the south; the vendor stands behind.
 prop("Props", "icecream_cart", CART, rot=(0, 180, 0), color=CREAM, glow=hexc("ff8fb8"))
 prop("Props", "park_bin", (CART[0] + 2.4, 0, CART[2] + 0.4), color=GOLD)
-S.node("Vendor", parent="Props", instance=NPC, props={"transform": xf((CART[0], 0, CART[2] - 1.0)), "color": f"Color({fmt(LAVENDER)}, 1)"})
+S.node("Vendor", parent="Props", instance=NPC, props={"transform": xf((CART[0], 0, CART[2] - 1.0)), "color": f"Color({fmt(LAVENDER)}, 1)",
+                                                    "talking": "true"})
 # Benches with families along the paths.
 for x, z, yaw, colors in [(-26, -8, 90, [PEACH, MINT]), (-26, 8, 90, [LAVENDER]), (26, 4, -90, [GOLD, SKY]),
                           (8, 26, 180, [MINT, PEACH]), (-10, -26, 0, [SKY])]:

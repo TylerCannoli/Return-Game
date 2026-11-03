@@ -67,6 +67,9 @@ static func collect_triangles(visual_root: Node3D) -> PackedVector3Array:
 	while not stack.is_empty():
 		var n: Node = stack.pop_back()
 		stack.append_array(n.get_children())
+		if n is NeonRig:  # the rigged body: one skinned mesh, faces per bone at the current pose
+			(n as NeonRig).append_shatter_triangles(tris)
+			continue
 		if not (n is MeshInstance3D):
 			continue
 		var mi: MeshInstance3D = n
@@ -160,9 +163,12 @@ func _adopt(visual_root: Node3D, color: Color, spread_time: float) -> void:
 	visual_root.get_parent().remove_child(visual_root)
 	add_child(visual_root)
 	visual_root.global_transform = xf
-	for n: Node in visual_root.find_children("*", "MeshInstance3D", true, false):
+	for n: Node in visual_root.find_children("*", "", true, false):
 		if n.name == "Faces":
 			(n as MeshInstance3D).visible = false
+		elif n is NeonRig:
+			(n as NeonRig).freeze()  # hold the last pose while the facets crack
+	NeonParts.set_param_recursive(visual_root, "hide_faces", 1.0)
 	_adopted = visual_root
 	_adopt_fade = spread_time
 	_adopt_color = color

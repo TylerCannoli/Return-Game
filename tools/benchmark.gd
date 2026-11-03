@@ -2,7 +2,9 @@ extends SceneTree
 ## Dev tool: GPU/CPU benchmark of the main scene, optionally with N extra
 ## NeonBox "buildings" scattered over a 150x150 m district. Windows build only.
 ##   godot.exe --path <proj> --resolution 1920x1080 -s res://tools/benchmark.gd -- [extra_boxes] [nobatch] [nokit]
-##       [scene=res://...] [at=x,y,z,yaw] [chase_t=T]
+##       [scene=res://...] [at=x,y,z,yaw] [grunts=N] [chase_t=T]
+## "grunts=N" spawns N alert grunts 6-18 m in front of the player (who is made
+## invulnerable), to measure character cost (rig + animation) in isolation.
 ## "chase_t=T" (story scenes without a Player, e.g. the chase): seeks the scene's Director to
 ## world time T and holds it there (the seated camera keeps rendering from the car).
 ## The test room batches itself; extra boxes are batched too unless "nobatch" is passed.
@@ -44,6 +46,9 @@ func _initialize() -> void:
 			var pl: Node3D = main.get_node("Player")
 			pl.global_position = Vector3(v[0].to_float(), v[1].to_float(), v[2].to_float())
 			pl.rotation.y = deg_to_rad(v[3].to_float())
+	for a: String in args:
+		if a.begins_with("grunts="):
+			_spawn_grunts(main, a.substr(7).to_int())
 	var batch_district: bool = not args.has("nobatch")
 	if batch_district and extra > 0:
 		var batcher: Node3D = (load("res://scenes/world/static_batcher.tscn") as PackedScene).instantiate()
@@ -68,16 +73,19 @@ func _initialize() -> void:
 	var frames: int = 300
 	var cpu: float = 0.0
 	var gpu: float = 0.0
+	var phys: float = 0.0
 	var t0: int = Time.get_ticks_usec()
 	for i: int in frames:
 		await process_frame
 		cpu += RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu()
 		gpu += RenderingServer.viewport_get_measured_render_time_gpu(vp)
+		phys += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
 	var secs: float = (Time.get_ticks_usec() - t0) / 1_000_000.0
-	print("BENCH %s%s extra=%d  fps=%.0f  frame=%.2fms  render_cpu=%.2fms  gpu=%.2fms  draw_calls=%d  primitives=%d" % [
+	print("BENCH %s%s extra=%d  fps=%.0f  frame=%.2fms  render_cpu=%.2fms  gpu=%.2fms  draw_calls=%d  primitives=%d  physics=%.2fms  enemies=%d" % [
 		"batched" if batch_district else "unbatched", " nokit" if args.has("nokit") else "", extra, frames / secs, secs * 1000.0 / frames, cpu / frames, gpu / frames,
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
-		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
+		phys / frames, get_nodes_in_group("enemies").size()])
 	quit()
 
 
@@ -87,3 +95,19 @@ func _scene_arg(args: PackedStringArray) -> String:
 		if a.begins_with("scene="):
 			return a.substr(6)
 	return ProjectSettings.get_setting("application/run/main_scene")
+
+
+## Alert grunts in a fan 6-18 m ahead of the player; the player can't be hurt.
+func _spawn_grunts(main: Node, count: int) -> void:
+	var player: Node3D = main.get_node("Player")
+	player.set("invulnerable", true)
+	var scene: PackedScene = load("res://scenes/enemies/grunt.tscn")
+	var fwd: Vector3 = -player.global_basis.z
+	var right: Vector3 = player.global_basis.x
+	for i: int in count:
+		var g: Node3D = scene.instantiate()
+		g.set("weapon_kind", ["gun", "gun", "pipe", "knife"][i % 4])
+		g.set("variant", ["grunt", "armored", "heavy"][i % 3])
+		main.add_child(g)
+		var row: int = i / 6
+		g.global_position = player.global_position + fwd * (6.0 + row * 3.0) + right * ((i % 6) - 2.5) * 1.6

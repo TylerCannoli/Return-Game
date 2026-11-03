@@ -5,6 +5,8 @@ extends CharacterBody3D
 ## time, so Surge slows it. See docs/specs/05-enemies.md.
 ## Tiers ([member variant]) add hats or shoot-off armour: docs/specs/13-gear-armour.md.
 ## Melee thugs ([member weapon_kind]), unaware idlers, drops and executions: docs/specs/21-alley.md.
+## Animation: a [NeonRig] plays the [RigClips] (locomotion by speed, aim layer + pitch,
+## recoil, melee wind-up/swing timed to the telegraph, hit reacts): spec 20 task 2.
 
 signal died(grunt: Grunt)
 ## Broke and ran (see [method flee]); it no longer counts as a fighter.
@@ -92,6 +94,8 @@ var _shots_left: int = 0
 var _cooldown: float = 0.0
 var _target: Node3D = null
 var _flash: float = 0.0
+var _flash_sent: float = -1.0
+var _telegraph_sent: float = -1.0
 var _flinch: Vector3 = Vector3.ZERO
 var _walk_phase: float = 0.0
 var _telegraph: float = 0.0
@@ -101,6 +105,7 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 var _visual: Node3D
 var _pivots: Dictionary = {}  # name -> Node3D
+var _rig: NeonRig
 var _gun: Node3D
 var _muzzle: Marker3D
 var _armor: Array[ArmorPiece] = []
@@ -170,7 +175,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 	_update_facing(delta, horizontal)
-	_animate(delta, horizontal.length())
+	_animate(delta, horizontal)
 
 
 # --- Damage -----------------------------------------------------------------
@@ -187,6 +192,7 @@ func take_hit(damage: float, point: Vector3, direction: Vector3, _is_head: bool)
 		return true
 	if state == State.IMPALED:
 		return false
+	_rig.hit(_struck_from_front(direction))
 	if state == State.IDLE:
 		alert()
 	if state == State.FLEE:
@@ -205,6 +211,12 @@ func take_hit(damage: float, point: Vector3, direction: Vector3, _is_head: bool)
 func _on_armor_struck(_piece: ArmorPiece, _point: Vector3, direction: Vector3, _broke: bool) -> void:
 	_flash = maxf(_flash, 0.6)
 	_flinch = direction.normalized() * 0.15
+	_rig.hit(_struck_from_front(direction))
+
+
+## A shot travelling against the way he faces hit him from the front.
+func _struck_from_front(direction: Vector3) -> bool:
+	return direction.dot(-global_basis.z) <= 0.0
 
 
 ## Intact armour pieces.
@@ -335,6 +347,7 @@ func impale(_from: Vector3) -> void:
 	_enter(State.IMPALED)
 	velocity = Vector3.ZERO
 	_flash = 0.5
+	_rig.play_action(&"impaled", 0.06)
 
 
 ## Cracks apart around the blade at [param wound] (slow shatter) and dies.
@@ -345,14 +358,12 @@ func finish_execution(wound: Vector3, blade_dir: Vector3) -> void:
 	_die(wound, blade_dir, true)
 
 
+## The pose is the "impaled" clip (arms flung out, head back, trembling); the body
+## also tips back onto the blade.
 func _animate_impaled(delta: float) -> void:
 	var k: float = 1.0 - exp(-18.0 * delta)
-	for arm: String in ["ShoulderL", "ShoulderR"]:
-		var p: Node3D = _pivots[arm]
-		p.rotation.x = lerp_angle(p.rotation.x, deg_to_rad(55.0), k)
-		p.rotation.z = lerp_angle(p.rotation.z, deg_to_rad(38.0 if arm == "ShoulderL" else -38.0), k)
-	_visual.rotation.x = lerp_angle(_visual.rotation.x, deg_to_rad(-9.0), k)
-	_visual.position.y = lerpf(_visual.position.y, 0.08, k)
+	_visual.rotation.x = lerp_angle(_visual.rotation.x, deg_to_rad(-7.0), k)
+	_visual.position.y = lerpf(_visual.position.y, 0.02, k)
 	NeonParts.set_param_recursive(_visual, "flash", 0.04 + 0.04 * sin(_state_time * 40.0))
 
 
@@ -399,6 +410,7 @@ func _tick_recover(_delta: float) -> void:
 
 
 func _swing() -> void:
+	_rig.play_action(&"knife_stab" if weapon_kind == "knife" else &"melee_swing", 0.03)
 	Sfx.play_at("melee_swing", global_position + Vector3.UP * 1.3, -4.0, 0.1)
 	if _target == null or not _target.has_method("take_damage"):
 		return
@@ -486,11 +498,17 @@ func _enter(new_state: State) -> void:
 			_agent.target_position = _target.global_position if (is_melee() and _target != null) else _pick_position()
 		State.AIM:
 			Sfx.play_at("telegraph", global_position + Vector3.UP * 1.4, -8.0)
+			if is_melee():  # the wind-up fills the telegraph exactly
+				_rig.play_action(&"knife_windup" if weapon_kind == "knife" else &"melee_windup", 0.08, 1.0, telegraph_time)
 		State.COOLDOWN:
 			_cooldown = randf_range(cooldown_range.x, cooldown_range.y)
+			if String(_rig.current_action()).ends_with("windup"):
+				_rig.stop_action(0.12)  # staggered out of the wind-up
 		State.FLEE:
 			_hidden_time = 0.0
 			_agent.target_position = _flee_point()
+			_rig.run_clip = &"flee"
+			_rig.walk_clip = &"flee"
 
 
 func _tick_reposition() -> Vector3:
@@ -557,6 +575,7 @@ func _fire() -> void:
 	get_parent().add_child(bullet)
 	bullet.launch(from, dir, bullet_speed, bullet_damage, faction_color)
 	Sfx.play_at("enemy_shot", from, -2.0)
+	_rig.fire()
 
 
 func _has_los() -> bool:
@@ -595,70 +614,37 @@ func _update_facing(delta: float, horizontal: Vector3) -> void:
 	rotation.y = lerp_angle(rotation.y, yaw, 1.0 - exp(-turn_speed * delta))
 
 
-func _animate(delta: float, speed: float) -> void:
+func _animate(delta: float, horizontal: Vector3) -> void:
+	var speed: float = horizontal.length()
 	var stride: float = clampf(speed / move_speed, 0.0, 1.0)
+	# Footsteps land on the walk cycle's heel strikes (NeonRig.step_phase: one per PI).
 	var prev_phase: float = _walk_phase
-	_walk_phase += speed * delta * 2.4
+	_walk_phase = _rig.step_phase
 	if speed > 0.6 and is_on_floor() and Footsteps.phase_steps(prev_phase, _walk_phase) > 0:
 		var surface: String = Footsteps.resolve(Footsteps.floor_collider(self), global_position,
 				Footsteps.rects_for(get_tree()))
 		Sfx.play_at(Footsteps.step_sound(surface), global_position, -14.0 + 4.0 * stride, 0.08, 4.0)
-	var swing: float = sin(_walk_phase) * deg_to_rad(32.0) * stride
-	_pivots["HipL"].rotation.x = swing
-	_pivots["HipR"].rotation.x = -swing
-	# Knees bend backward (negative X).
-	_pivots["KneeL"].rotation.x = -maxf(0.0, -sin(_walk_phase)) * deg_to_rad(40.0) * stride
-	_pivots["KneeR"].rotation.x = -maxf(0.0, sin(_walk_phase)) * deg_to_rad(40.0) * stride
 
-	# Arms: raised to aim while aiming/cooling down, lowered while moving.
 	var aim_pitch: float = 0.0
 	if _target != null:
 		var to_t: Vector3 = _target_eye() - (global_position + Vector3.UP * 1.45)
 		aim_pitch = atan2(to_t.y, Vector2(to_t.x, to_t.z).length())
-	var raised: float = 1.0 if state != State.REPOSITION else 0.35
-	# Arms hang along -Y; +X rotation swings them forward (-Z). 90 deg = level.
-	var arm_x: float = lerpf(deg_to_rad(20.0), deg_to_rad(90.0) + aim_pitch, raised)
-	if state == State.FLEE:
-		arm_x = deg_to_rad(155.0)  # panic: hands over the head
-	var right_x: float = arm_x
-	var left_x: float = arm_x
-	var k: float = 1.0 - exp(-12.0 * delta)
-	if state == State.IDLE:
-		match idle_pose:
-			"warm":  # both hands held out low toward the fire, rubbing now and then
-				var rub: float = 4.0 * sin(_state_time * 5.0) * maxf(sin(_state_time * 0.6), 0.0)
-				left_x = deg_to_rad(52.0 + rub)
-				right_x = deg_to_rad(52.0 - rub)
-				_pivots["ShoulderL"].rotation.z = lerp_angle(_pivots["ShoulderL"].rotation.z, deg_to_rad(-12.0), k)
-				_pivots["ShoulderR"].rotation.z = lerp_angle(_pivots["ShoulderR"].rotation.z, deg_to_rad(12.0), k)
-			"guard":  # weapon low across the body, weight shifting
-				left_x = deg_to_rad(30.0)
-				right_x = deg_to_rad(38.0 + 3.0 * sin(_state_time * 0.5))
-			_:  # on the phone: left hand up at the ear, weapon hand hanging, a slow sway
-				left_x = deg_to_rad(150.0)
-				right_x = deg_to_rad(8.0 + 4.0 * sin(_state_time * 0.7))
-				_pivots["ShoulderL"].rotation.z = lerp_angle(_pivots["ShoulderL"].rotation.z, deg_to_rad(25.0), k)
-	elif is_melee():
-		left_x = deg_to_rad(35.0) if state == State.REPOSITION else deg_to_rad(55.0)
-		match state:
-			State.AIM:  # wind-up: weapon raised high behind the head
-				right_x = lerpf(deg_to_rad(60.0), deg_to_rad(200.0), _telegraph)
-				k = 1.0 - exp(-25.0 * delta)
-			State.COOLDOWN:  # follow-through: snapped down and across
-				right_x = deg_to_rad(20.0) if _state_time < 0.25 else deg_to_rad(45.0)
-				k = 1.0 - exp(-40.0 * delta) if _state_time < 0.12 else k
-			_:
-				right_x = deg_to_rad(45.0)
-		_pivots["ShoulderR"].rotation.z = lerp_angle(_pivots["ShoulderR"].rotation.z, 0.0, k)
-	else:
-		_pivots["ShoulderR"].rotation.z = lerp_angle(_pivots["ShoulderR"].rotation.z, 0.0, k)
-	_pivots["ShoulderR"].rotation.x = lerp_angle(_pivots["ShoulderR"].rotation.x, right_x, k)
-	_pivots["ShoulderL"].rotation.x = lerp_angle(_pivots["ShoulderL"].rotation.x, left_x, 1.0 - exp(-12.0 * delta))
+	var local_v: Vector3 = global_basis.inverse() * horizontal
+	var aiming: bool = not is_melee() and (state == State.AIM or state == State.COOLDOWN)
+	match state:
+		State.IDLE:
+			_rig.locomote(local_v, StringName("idle_" + idle_pose))
+		State.FLEE:
+			_rig.locomote(local_v, &"idle")
+		_:
+			if is_melee():
+				_rig.locomote(local_v, &"melee_ready")
+			else:
+				_rig.locomote(local_v, &"aim_pistol" if aiming else &"idle")
+	_rig.set_upper(&"aim_pistol", 1.0 if aiming else 0.0)
+	_rig.set_aim(aim_pitch, 1.0 if aiming else 0.0)
 	if state != State.IDLE:
-		_pivots["ShoulderL"].rotation.z = lerp_angle(_pivots["ShoulderL"].rotation.z, 0.0, k)
-		if not is_melee():
-			_pivots["ShoulderR"].rotation.z = lerp_angle(_pivots["ShoulderR"].rotation.z, 0.0, k)
-		var ember: Node3D = _pivots["ShoulderL"].get_node_or_null("Ember") as Node3D
+		var ember: Node3D = _pivots["HandL"].get_node_or_null("Ember") as Node3D
 		if ember != null:
 			ember.queue_free()  # phone away
 
@@ -666,41 +652,63 @@ func _animate(delta: float, speed: float) -> void:
 	_flash = maxf(_flash - delta / 0.12, 0.0)
 	_flinch = _flinch.move_toward(Vector3.ZERO, delta * 2.0)
 	_visual.position = global_basis.inverse() * _flinch * 0.4
-	NeonParts.set_param_recursive(_visual, "flash", _flash)
-	NeonParts.set_param_recursive(_gun, "line_color", faction_color.lerp(Color.WHITE, _telegraph) * (1.0 + _telegraph * 3.0))
+	if _flash != _flash_sent:  # the tree walk is not free: only on change
+		_flash_sent = _flash
+		NeonParts.set_param_recursive(_visual, "flash", _flash)
+	if _telegraph != _telegraph_sent:
+		_telegraph_sent = _telegraph
+		NeonParts.set_param_recursive(_gun, "line_color", faction_color.lerp(Color.WHITE, _telegraph) * (1.0 + _telegraph * 3.0))
 
 
 func _build_visual() -> void:
 	_pivots = NeonMannequin.build(self, faction_color)
 	_visual = _pivots["Visual"]
+	_rig = NeonMannequin.rig_of(_pivots)
+	_rig.set_base(StringName("idle_" + idle_pose) if unaware else (&"melee_ready" if is_melee() else &"idle"), 0.0)
 	_dress()
-	# Weapon held at the end of the right arm (arm hangs along -Y).
-	var gun_box: BoxMesh = BoxMesh.new()
-	match weapon_kind:
-		"pipe":  # a length of pipe sticking out past the fist
-			gun_box.size = Vector3(0.05, 0.85, 0.05)
-			_gun = NeonParts.create(gun_box, faction_color, 0.01)
-			_gun.position = Vector3(-0.1, -0.85, -0.03)
-		"knife":
-			gun_box.size = Vector3(0.02, 0.3, 0.05)
-			_gun = NeonParts.create(gun_box, faction_color.lerp(Color.WHITE, 0.4), 0.01)
-			_gun.position = Vector3(-0.1, -0.72, -0.03)
-		_:
-			gun_box.size = Vector3(0.05, 0.22, 0.09)
-			_gun = NeonParts.create(gun_box, faction_color, 0.01)
-			_gun.position = Vector3(-0.1, -0.62, -0.03)
-	_pivots["ShoulderR"].add_child(_gun)
+	# The weapon sits in the right fist (HandR: hand space, arm hanging = -Y; -Z is
+	# forward when the arm hangs, and down the barrel when he aims).
+	_gun = make_weapon(weapon_kind, faction_color)
+	_pivots["HandR"].add_child(_gun)
 	if unaware and idle_pose == "phone":
-		# The phone screen glowing at the raised left hand.
+		# The phone screen glowing in the raised left hand.
 		var phone: BoxMesh = BoxMesh.new()
 		phone.size = Vector3(0.015, 0.13, 0.07)
 		var e: Node3D = NeonParts.create(phone, Color(0.75, 0.9, 1.0) * 2.5, 0.004)
 		e.name = "Ember"
-		e.position = Vector3(0.06, -0.6, -0.02)
-		_pivots["ShoulderL"].add_child(e)
-	_muzzle = Marker3D.new()
-	_muzzle.position = Vector3(0, -0.13, 0)
-	_gun.add_child(_muzzle)
+		e.position = Vector3(0.03, -0.09, -0.02)
+		_pivots["HandL"].add_child(e)
+	_muzzle = _gun.get_node("Muzzle")
+
+
+## The weapon for the right fist (parent it to the "HandR" pivot): hand space, arm
+## hanging = -Y; -Z is forward when the arm hangs, and down the barrel when aiming.
+## Has a "Muzzle" Marker3D.
+static func make_weapon(kind: String, color: Color) -> Node3D:
+	var gun: Node3D = Node3D.new()
+	gun.name = "Weapon"
+	match kind:
+		"pipe":  # a length of pipe through the fist, pointing forward
+			gun.add_child(_box(Vector3(0.05, 0.05, 0.85), Vector3(0, -0.07, -0.3), color))
+		"knife":
+			gun.add_child(_box(Vector3(0.022, 0.034, 0.1), Vector3(0, -0.07, 0.0), color))
+			gun.add_child(_box(Vector3(0.012, 0.045, 0.26), Vector3(0, -0.07, -0.18), color.lerp(Color.WHITE, 0.4)))
+		_:  # pistol: grip in the fist, slide along the top of the hand toward the muzzle
+			gun.add_child(_box(Vector3(0.034, 0.05, 0.11), Vector3(0, -0.075, 0.025), color))
+			gun.add_child(_box(Vector3(0.042, 0.22, 0.06), Vector3(0, -0.12, -0.055), color))
+	var muzzle: Marker3D = Marker3D.new()
+	muzzle.name = "Muzzle"
+	muzzle.position = Vector3(0, -0.24, -0.06)
+	gun.add_child(muzzle)
+	return gun
+
+
+static func _box(size: Vector3, at: Vector3, color: Color) -> Node3D:
+	var m: BoxMesh = BoxMesh.new()
+	m.size = size
+	var n: Node3D = NeonParts.create(m, color, 0.01)
+	n.position = at
+	return n
 
 
 func _apply_tier() -> void:

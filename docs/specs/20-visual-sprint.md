@@ -1,6 +1,7 @@
 # 20 — Visual sprint: rigged characters + detail pass
 
-**Status:** draft for the user's approval (2026-11-02). Nothing here is built yet.
+**Status:** draft for the user's approval (2026-11-02). Task 2 (skeleton +
+animation) is **built** (2026-11-02, branch `feat/rig`); the rest is not started.
 
 ## Goal
 Characters that can do real animation, look as detailed as the receptionist in
@@ -23,20 +24,113 @@ changing the locked look (DECISIONS #5, #9, #22) or breaking gameplay.
 lights and palette; one table of area palettes and enemy colours. Run the
 benchmark on each scene and record the numbers. **Output:** the doc + baseline.
 
-### 2. Skeleton for characters (the main task)
-- Blender: add a humanoid armature with Mixamo-compatible bone names. Split the
-  arms into upper arm, forearm and hand, and add feet and a spine/neck bone.
-- Keep the parts **rigid**: each part is weighted 100 % to one bone, so facets
-  and glowing edges never stretch, and the shatter death still works (parts
-  just detach).
-- Godot: import with `SkeletonProfileHumanoid` retargeting; each part's line
-  geometry follows its bone (BoneAttachment3D per part, so `NeonParts` is
-  unchanged).
-- Animations from Mixamo: idle, walk, run, aim, fire, reload, hit react, death,
-  plus talk/idle variants for NPCs. Drive them with an AnimationTree in place
-  of the procedural code in `neon_mannequin.gd`.
-- **Done when:** a grunt walks, aims, fires, reacts and dies in the alley with
-  no visible seams at the joints, and the shatter still works.
+### 2. Skeleton for characters (the main task) — BUILT
+Plan as approved: a Mixamo-named armature, rigid parts, Godot-side skeleton,
+clips replacing the procedural code. What was built, and where it differs:
+
+**Model** (`tools/blender/build_rig.py` → `assets/models/characters/rig_clean.glb`).
+- The locked angular clean body (reuses `build_angular_character.py`'s facet builders,
+  jitter 0) cut into **19 rigid parts**: pelvis, abdomen, chest, neck, head, clavicle
+  (deltoid), upper arm, forearm (+ elbow bead), hand, thigh, shin (+ knee bead), foot.
+- **22 bones with Mixamo names** (`mixamorig:Hips, Spine, Spine1, Spine2, Neck, Head,
+  Left/RightShoulder, Arm, ForeArm, Hand, UpLeg, Leg, Foot, ToeBase`). Each part is a
+  vertex group weighted 100 % to its bone + an Armature modifier (a real rig in Blender).
+- The old pivots keep their exact joints as bones (Hips = Pelvis, Spine2 = Chest, Head,
+  LeftArm = ShoulderL, LeftUpLeg = HipL, LeftLeg = KneeL), so all gear still fits.
+- Joints overlap so bends never gap: beads at elbows and knees, the waist band where the
+  chest's lower ring hides in the abdomen, forearm/hand and shin/foot sleeves.
+
+**Godot** (`NeonMannequin.build()`, `scripts/enemies/neon_rig.gd`, `rig_clips.gd`).
+- `build()` reads bone heads and parts from the GLB once and builds a `Skeleton3D`
+  ("Skeleton", bone names `mixamorig_*`, **identity rest rotations**: a clip key is the
+  joint's rotation from the standing pose) and **one skinned mesh** for the whole body:
+  faces, every-edge line prisms and the outline shell merged into one surface with vertex
+  colour flags (the gear shader, `neon_body_rig.tres`). *Deviation:* not a
+  BoneAttachment3D per part. One draw call per body instead of ~57, rigid weights mean
+  nothing stretches, and it gave headroom for the CPU cost of animation.
+- The **pivots** dictionary keeps every old key ("Visual", "Pelvis", "Chest", "Head",
+  "ShoulderL/R", "HipL/R", "KneeL/R") plus "Spine", "Spine1", "Neck", "ClavicleL/R",
+  "ElbowL/R", "HandL/R", "FootL/R", "ToeL/R", and "Rig", "Skeleton", "Body", "Player".
+  Pivots are Node3Ds at the joints with identity rest, so `Outfit`, armour, weapons and
+  props attach exactly as before.
+  - *Manual mode* (no clip played yet): pivots form the old nested tree, code may rotate
+    them (the old API) and the rig copies them onto the bones.
+  - *Animated mode* (after the first clip): pivots move flat under the Visual and the ones
+    carrying something get their bone's pose each update (no cascading transforms).
+- **Shatter** reads the body's faces per bone at the current pose
+  (`NeonRig.append_shatter_triangles`); the slow execution shatter freezes the rig and
+  hides the body's faces with the gear shader's new `hide_faces` instance uniform.
+
+**Animation: authored in code** (`RigClips`, one shared `AnimationLibrary`). Mixamo needs
+the user's Adobe login and manual downloads; code clips can be tuned against captures in
+minutes, are shared by every character, and are bone tracks of the same kind a Mixamo
+clip becomes. Locomotion is **generated**: foot paths with heel strike, flat stance and
+toe-off, solved with two-bone leg IK, so the planted foot moves back at exactly the clip's
+reference speed (`RigClips.SPEED`); `NeonRig` plays it at speed / reference (÷ body scale
+for Rena and kids), so **feet don't slide** (tested). Hands are placed with arm IK.
+
+| Clip | Use |
+|---|---|
+| `idle`, `idle_phone`, `idle_warm`, `idle_guard`, `talk` | breathing, weight shift with planted feet; grunt `idle_pose`, NPCs (`StoryNPC.talking`) |
+| `walk`, `run`, `walk_back`, `strafe_left`, `strafe_right` | locomotion by speed and direction (walk/run switch at 2.3 m/s) |
+| `flee` | run with hands over the head |
+| `aim_pistol` | two-handed stance; also the upper-body layer; pitch is procedural |
+| `fire` | additive recoil, each shot |
+| `melee_ready`, `melee_windup`, `melee_swing`, `knife_windup`, `knife_stab` | thugs; the wind-up is fitted to the telegraph time, the swing plays on the strike |
+| `hit_front`, `hit_back` | additive hit reacts (take_hit, armour hits) |
+| `impaled` | claw execution: lifted, arms flung out, head back, trembling |
+| `sit`, `sit_desk`, `sit_swing`, `hands_up`, `reach` | seated NPCs, the target (hands up as a layer), Rena (car seat / swing, reaching) |
+| `ride`, `ride_aim`, `drive`, `sit_brace` | chase motorcycle riders (aim = clip + torso twist onto the target), truck driver, Garett |
+
+**`NeonRig` API.**
+- `locomote(local_velocity, base_clip)` picks the clip and stride rate.
+- `set_base(clip)`, `play_action(clip, blend, speed, fit_seconds)`, `stop_action()`.
+- `set_upper(clip, weight)` (upper-body layer), `set_aim(pitch, weight)`, `set_twist(yaw)`.
+- `fire()`, `hit(from_front)`, `root_offset` (seated heights), `step_phase` (footsteps),
+  `body_scale`, `freeze()`, `step(dt)`.
+- `NeonMannequin.pose_sit(pivots, pelvis_y, clip)` / `pose_stand()` still work: they play
+  the clip when animated, or pose the legs from the clip in manual mode.
+- Everything advances by the frame's `delta` in `_process` (**world time**: Surge slows it;
+  tested), via a manual-mode `AnimationPlayer` (no AnimationTree: the layers are a few
+  lines of code and cost less).
+- Off-screen characters update every 3rd frame and ones beyond 28 m every 2nd (time
+  carried over).
+
+**Mixamo drop-in.** `RigClips.retarget(anim, source_skeleton)` converts a clip from any
+skeleton with Mixamo bone names (T-pose rests, any bone rolls) onto this rig: per bone,
+the source's world rotation from rest after aligning rest directions; hips motion scaled
+by leg length. Tested on a synthetic T-pose skeleton. Import the Mixamo FBX/GLB in Godot
+without retargeting (bones stay `mixamorig_*`), then convert and add it to
+`RigClips.library()`.
+
+**Hooked up.**
+- `Grunt`: locomotion, aim layer + pitch, recoil per shot, melee wind-up/swing timed to
+  the telegraph/strike, idle poses, flee, hit reacts, impaled. Weapons sit in `HandR`
+  (`Grunt.make_weapon`). Footsteps follow `NeonRig.step_phase` (heel strikes). Gameplay
+  timing is unchanged.
+- `StoryNPC`: idle / talk / sit; `sway` is now the playback speed, 0 = frozen.
+- `MissionTarget`: `sit_desk` + `hands_up` layer.
+- `Daughter`: walk/run/idle, sit / sit_swing, reach.
+- `VehicleCrew`: ride / ride_aim / drive / sit_brace.
+
+**Checking.** `scenes/dev/anim_gallery.tscn` lays out one figure per clip at a telling
+frame (`only=`, `turn=`, `close`); `live` spawns real grunts on a navmesh around a dummy
+target, and `live people` adds Rena seated and NPCs. `tests/test_rig.gd` covers bones,
+rigid weights, pivots, clips, the shatter, seated poses, planted feet, stride matching,
+world time, grunt states and the retarget.
+
+**Performance** (RTX 2070, 1080p, `tools/benchmark.gd`, before → after):
+
+| Spot | Before | After |
+|---|---|---|
+| prologue courtyard (`at=0,0,52,0`, 4 enemies) | 227 fps | 232 fps |
+| prologue server hall (`at=0,0,-24,0`) | 199 fps | 205 fps |
+| alley fire escape (`at=31,0,-55,180`, 6 enemies) | 241 fps | 238 fps |
+| test room, 24 grunts fighting (`grunts=24`) | 175 fps | 243 fps |
+
+With 25 characters the rig costs ~0.7 ms of CPU per frame. The test room's gain also
+comes from grunts no longer re-setting the hit-flash and telegraph shader parameters on
+their whole tree every tick.
 
 ### 3. Detail test: "the suit"
 Build one detailed character in Blender (the hotel receptionist / a Silva

@@ -22,6 +22,7 @@ const SPARKS_SCENE: PackedScene = preload("res://scenes/combat/impact_sparks.tsc
 @export var suit_color: Color = Color(0.75, 0.85, 1.0)
 
 var _pivots: Dictionary = {}
+var _rig: NeonRig
 var _dead: bool = false
 var _hands_up: float = 0.0
 var _t: float = 0.0
@@ -34,7 +35,9 @@ func _ready() -> void:
 	_pivots = NeonMannequin.build(self, color)
 	for piece: String in outfit:
 		Outfit.attach(_pivots, piece, suit_color if piece != "Tie" else Color(1.0, 0.35, 0.3), 0.7)
-	_sit()
+	_rig = NeonMannequin.rig_of(_pivots)
+	_rig.set_base(&"sit_desk", 0.0)
+	NeonMannequin.pose_sit(_pivots, 0.55, &"sit_desk")  # forearms on the desk, reading
 
 
 func _process(delta: float) -> void:
@@ -48,15 +51,10 @@ func _process(delta: float) -> void:
 		Chatter.play(self, talk_lines, "TARGET")
 	var near: bool = dist < notice_distance
 	_hands_up = move_toward(_hands_up, 1.0 if near else 0.0, delta * 2.5)
-	# Arms: resting forward on the desk -> raised beside the head.
-	var arm_x: float = lerpf(deg_to_rad(70.0), deg_to_rad(165.0), _hands_up)
-	for arm: String in ["ShoulderL", "ShoulderR"]:
-		(_pivots[arm] as Node3D).rotation.x = arm_x
-	(_pivots["ShoulderL"] as Node3D).rotation.z = lerpf(0.0, deg_to_rad(-25.0), _hands_up)
-	(_pivots["ShoulderR"] as Node3D).rotation.z = lerpf(0.0, deg_to_rad(25.0), _hands_up)
-	# Head: looks down at the desk, up at the player; a nervous tremble when close.
-	(_pivots["Head"] as Node3D).rotation.x = lerpf(deg_to_rad(-12.0), deg_to_rad(6.0), _hands_up)
-	(_pivots["Chest"] as Node3D).rotation.z = sin(_t * 23.0) * deg_to_rad(1.2) * _hands_up
+	# Arms: resting on the desk (the base clip) -> raised beside the head (upper layer,
+	# head up at the player); a nervous tremble when close.
+	_rig.set_upper(&"hands_up", _hands_up)
+	(_pivots["Visual"] as Node3D).rotation.z = sin(_t * 23.0) * deg_to_rad(0.8) * _hands_up
 
 
 func take_hit(_damage: float, point: Vector3, direction: Vector3, _is_head: bool) -> bool:
@@ -79,11 +77,3 @@ func take_hit(_damage: float, point: Vector3, direction: Vector3, _is_head: bool
 func is_dead() -> bool:
 	return _dead
 
-
-func _sit() -> void:
-	# Seated pose: pelvis lowered onto the chair, thighs forward, shins down.
-	(_pivots["Pelvis"] as Node3D).position.y = 0.55
-	(_pivots["HipL"] as Node3D).rotation.x = deg_to_rad(90.0)
-	(_pivots["HipR"] as Node3D).rotation.x = deg_to_rad(90.0)
-	(_pivots["KneeL"] as Node3D).rotation.x = deg_to_rad(-90.0)
-	(_pivots["KneeR"] as Node3D).rotation.x = deg_to_rad(-90.0)

@@ -4,6 +4,15 @@ extends RefCounted
 ## Returns a Dictionary of pivots ("Visual", "Pelvis", "HipL", "HipR", "KneeL",
 ## "KneeR", "Chest", "ShoulderL", "ShoulderR", "Head"). Meshes are cached, so
 ## spawning many is cheap. See docs/specs/05-enemies.md.
+##
+## The default body is rigged (spec 20 task 2): a Skeleton3D with Mixamo bone names
+## (tools/blender/build_rig.py) drives ONE skinned mesh (faces + every-edge lines +
+## outline shell, rigid 100 % per bone, one draw call), animated by a [NeonRig] with
+## the clips in [RigClips]. The pivots are a Node3D tree mirroring the bones at the
+## old joint positions with identity rest rotations, so gear, weapons and old posing
+## code keep working; extra keys: "Spine", "Spine1", "Neck", "ClavicleL/R",
+## "ElbowL/R", "HandL/R", "FootL/R", "ToeL/R", plus "Rig" (NeonRig), "Skeleton",
+## "Body" and "Player" (AnimationPlayer).
 
 const BODY_MATERIAL: Material = preload("res://assets/materials/neon_enemy.tres")
 const MODEL_PATH: String = "res://assets/models/characters/body.glb"
@@ -15,7 +24,19 @@ const SMOOTH_MATERIAL: Material = preload("res://assets/materials/neon_smooth.tr
 const ANGULAR_PATH: String = "res://assets/models/characters/angular.glb"
 ## The chosen character body (user, 2026-11-02): angular, clean, even facets.
 const ANGULAR_CLEAN_PATH: String = "res://assets/models/characters/angular_clean.glb"
-const DEFAULT_MODEL: String = ANGULAR_CLEAN_PATH
+## The rigged angular clean body (spec 20 task 2): same look, 22 bones, 19 rigid parts.
+const RIG_PATH: String = "res://assets/models/characters/rig_clean.glb"
+const DEFAULT_MODEL: String = RIG_PATH
+const RIG_MATERIAL: Material = preload("res://assets/materials/neon_body_rig.tres")
+## Mixamo bone (without "mixamorig_") -> pivot key. The old keys sit on the old joints.
+const BONE_PIVOTS: Dictionary = {
+	"Hips": "Pelvis", "Spine": "Spine", "Spine1": "Spine1", "Spine2": "Chest", "Neck": "Neck", "Head": "Head",
+	"LeftShoulder": "ClavicleL", "LeftArm": "ShoulderL", "LeftForeArm": "ElbowL", "LeftHand": "HandL",
+	"RightShoulder": "ClavicleR", "RightArm": "ShoulderR", "RightForeArm": "ElbowR", "RightHand": "HandR",
+	"LeftUpLeg": "HipL", "LeftLeg": "KneeL", "LeftFoot": "FootL", "LeftToeBase": "ToeL",
+	"RightUpLeg": "HipR", "RightLeg": "KneeR", "RightFoot": "FootR", "RightToeBase": "ToeR",
+}
+const REST_PELVIS_Y: float = 0.98
 const ANGULAR_FILL: Material = preload("res://assets/materials/neon_body_fill.tres")
 const OUTLINE_MATERIAL: Material = preload("res://assets/materials/neon_outline.tres")
 ## Blender part name -> pivot (tools/blender/build_character.py).
@@ -51,12 +72,16 @@ const PARTS: Array = [
 
 static var _cache: Dictionary = {}  # key -> [face_mesh, line_mesh]
 static var _models: Dictionary = {}  # path -> Array of [name, pivot, kind ("body"/"gear"/"glow"), face_mesh, line_mesh]
+## Rigged model cache: {"bones": [[name, parent, local rest offset]], "mesh", "skin", "shatter"}.
+static var _rig: Dictionary = {}
 
 
 ## [param gear] adds the guard kit (vest, pads, belt, helmet + visor) when the
 ## Blender model is available.
 static func build(parent: Node3D, color: Color, body_material: Material = BODY_MATERIAL, gear: bool = false,
 		model: String = DEFAULT_MODEL) -> Dictionary:
+	if model == RIG_PATH and _load_rig():
+		return _build_rigged(parent, color)
 	var pivots: Dictionary = {}
 	var visual: Node3D = Node3D.new()
 	visual.name = "Visual"
@@ -110,19 +135,189 @@ static func build(parent: Node3D, color: Color, body_material: Material = BODY_M
 
 ## Seated pose: pelvis at `pelvis_y` (unscaled) above the origin, thighs
 ## forward, shins down. Origin on the floor: 0.55 (chair); on a seat: ~0.1.
-static func pose_sit(pivots: Dictionary, pelvis_y: float) -> void:
+## Rigged and animated (a clip was played): loops [param clip] ("sit", "sit_desk",
+## "sit_swing", "ride"...) as an action. Otherwise (manual mode) the clip's hips and
+## legs are set on the pivots and everything stays hand-posable (the old API).
+static func pose_sit(pivots: Dictionary, pelvis_y: float, clip: StringName = &"sit") -> void:
+	var rig: NeonRig = pivots.get("Rig") as NeonRig
+	if rig != null and rig.is_animated():
+		rig.root_offset = Vector3(0, pelvis_y - REST_PELVIS_Y, 0)
+		rig.play_action(clip, 0.25)
+		return
+	if rig != null:
+		rig.apply_pose(clip, 0.0, true)  # legs only, like the old pose: callers pose the arms
+	else:
+		for hip: String in ["HipL", "HipR"]:
+			(pivots[hip] as Node3D).rotation.x = deg_to_rad(90.0)
+		for knee: String in ["KneeL", "KneeR"]:
+			(pivots[knee] as Node3D).rotation.x = deg_to_rad(-90.0)
 	(pivots["Pelvis"] as Node3D).position.y = pelvis_y
-	for hip: String in ["HipL", "HipR"]:
-		(pivots[hip] as Node3D).rotation.x = deg_to_rad(90.0)
-	for knee: String in ["KneeL", "KneeR"]:
-		(pivots[knee] as Node3D).rotation.x = deg_to_rad(-90.0)
 
 
 ## Standing pose (undo pose_sit).
 static func pose_stand(pivots: Dictionary) -> void:
-	(pivots["Pelvis"] as Node3D).position.y = 0.98
+	var rig: NeonRig = pivots.get("Rig") as NeonRig
+	if rig != null and rig.is_animated():
+		rig.root_offset = Vector3.ZERO
+		rig.stop_action(0.25)
+		return
+	(pivots["Pelvis"] as Node3D).position.y = REST_PELVIS_Y
+	if rig != null:
+		for k: String in BONE_PIVOTS.values():
+			(pivots[k] as Node3D).quaternion = Quaternion.IDENTITY
+		return
 	for n: String in ["HipL", "HipR", "KneeL", "KneeR"]:
 		(pivots[n] as Node3D).rotation.x = 0.0
+
+
+## The rigged model's bones: [[short name, parent index, local rest offset, global rest
+## position]] (empty if the model is missing). Rest rotations are identity.
+static func rig_rest() -> Array:
+	return _rig.get("bones", []) if _load_rig() else []
+
+
+## The rig of a built character (null for unrigged models).
+static func rig_of(pivots: Dictionary) -> NeonRig:
+	return pivots.get("Rig") as NeonRig
+
+
+# --- Rigged body ------------------------------------------------------------------------
+
+static func _build_rigged(parent: Node3D, color: Color) -> Dictionary:
+	var pivots: Dictionary = {}
+	var visual: Node3D = Node3D.new()
+	visual.name = "Visual"
+	parent.add_child(visual)
+	pivots["Visual"] = visual
+	var skel: Skeleton3D = Skeleton3D.new()
+	skel.name = "Skeleton"
+	var bones: Array = _rig["bones"]
+	var nodes: Array[Node3D] = []
+	for i: int in bones.size():
+		var b: Array = bones[i]
+		skel.add_bone("mixamorig_" + String(b[0]))
+		if int(b[1]) >= 0:
+			skel.set_bone_parent(i, b[1])
+		skel.set_bone_rest(i, Transform3D(Basis(), b[2]))
+		var n: Node3D = Node3D.new()
+		var key: String = BONE_PIVOTS.get(b[0], b[0])
+		n.name = key
+		n.position = b[2]
+		n.set_meta("pivot", true)
+		(visual if int(b[1]) < 0 else nodes[b[1]]).add_child(n)
+		nodes.append(n)
+		pivots[key] = n
+	skel.reset_bone_poses()
+	visual.add_child(skel)
+	var body: MeshInstance3D = MeshInstance3D.new()
+	body.name = "Body"
+	body.mesh = _rig["mesh"]
+	body.skin = _rig["skin"]
+	body.material_override = RIG_MATERIAL
+	body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	body.set_instance_shader_parameter("line_color", color)
+	body.set_instance_shader_parameter("glow_color", color.lerp(Color.WHITE, 0.6))
+	body.set_instance_shader_parameter("fill", 1.0)
+	skel.add_child(body)
+	body.skeleton = NodePath("..")
+	var player: AnimationPlayer = AnimationPlayer.new()
+	player.name = "AnimationPlayer"
+	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	player.deterministic = false  # every clip keys the bones it moves; skip rest resets
+	player.add_animation_library(&"", RigClips.library())
+	visual.add_child(player)
+	player.root_node = NodePath("..")
+	var rig: NeonRig = NeonRig.new()
+	rig.name = "Rig"
+	visual.add_child(rig)
+	rig.setup(skel, player, nodes, _rig["shatter"])
+	pivots["Rig"] = rig
+	pivots["Skeleton"] = skel
+	pivots["Body"] = body
+	pivots["Player"] = player
+	return pivots
+
+
+## Loads the rigged model once: bones from its Skeleton3D, parts (Part_<Bone>) merged
+## into one skinned mesh (flags in vertex colour: faces 0, edge prisms R, outline shell G;
+## shaders/neon_gear.gdshader) plus per-bone faces for the shatter.
+static func _load_rig() -> bool:
+	if not _rig.is_empty():
+		return _rig.has("mesh")
+	_rig["failed"] = true
+	if not ResourceLoader.exists(RIG_PATH):
+		return false
+	var src: Node = (load(RIG_PATH) as PackedScene).instantiate()
+	var found: Array[Node] = src.find_children("*", "Skeleton3D", true, false)
+	if found.is_empty():
+		src.free()
+		return false
+	var sk: Skeleton3D = found[0]
+	var bones: Array = []
+	var index: Dictionary = {}
+	for i: int in sk.get_bone_count():
+		var nm: String = sk.get_bone_name(i).trim_prefix("mixamorig_").trim_prefix("mixamorig:")
+		var parent: int = sk.get_bone_parent(i)
+		var g: Vector3 = sk.get_bone_global_rest(i).origin
+		var local: Vector3 = g - (sk.get_bone_global_rest(parent).origin if parent >= 0 else Vector3.ZERO)
+		bones.append([nm, parent, local, g])
+		index[nm] = i
+	var st: SurfaceTool = SurfaceTool.new()
+	st.set_skin_weight_count(SurfaceTool.SKIN_4_WEIGHTS)
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var shatter: Array = []
+	for n: Node in src.find_children("Part_*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = n
+		var bone_name: String = String(mi.name).trim_prefix("Part_")
+		if not index.has(bone_name):
+			continue
+		var b: int = index[bone_name]
+		var plain: ArrayMesh = _strip(mi.mesh)
+		var face: ArrayMesh = NeonParts.flatten(plain)
+		_append_skinned(st, face, b, Color(0, 0, 0))
+		_append_skinned(st, EdgeLineBuilder.build_for_mesh(face, 0.0045, 10.0), b, Color(1, 0, 0))
+		_append_skinned(st, NeonParts.smooth_normals(plain), b, Color(0, 1, 0))
+		shatter.append([b, face.get_faces(), bones[b][3]])
+	src.free()
+	var skin: Skin = Skin.new()
+	for i: int in bones.size():
+		skin.add_named_bind("mixamorig_" + String(bones[i][0]), Transform3D(Basis(), -(bones[i][3] as Vector3)))
+	_rig = {"bones": bones, "mesh": st.commit(), "skin": skin, "shatter": shatter}
+	return true
+
+
+## Vertices, normals and indices only (drops the GLB's skin arrays).
+static func _strip(mesh: Mesh) -> ArrayMesh:
+	var out: ArrayMesh = ArrayMesh.new()
+	for si: int in mesh.get_surface_count():
+		var arrays: Array = mesh.surface_get_arrays(si)
+		var clean: Array = []
+		clean.resize(Mesh.ARRAY_MAX)
+		clean[Mesh.ARRAY_VERTEX] = arrays[Mesh.ARRAY_VERTEX]
+		clean[Mesh.ARRAY_NORMAL] = arrays[Mesh.ARRAY_NORMAL]
+		clean[Mesh.ARRAY_INDEX] = arrays[Mesh.ARRAY_INDEX]
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, clean)
+	return out
+
+
+static func _append_skinned(st: SurfaceTool, mesh: Mesh, bone: int, flags: Color) -> void:
+	var bones: PackedInt32Array = PackedInt32Array([bone, 0, 0, 0])
+	var weights: PackedFloat32Array = PackedFloat32Array([1.0, 0.0, 0.0, 0.0])
+	for si: int in mesh.get_surface_count():
+		var arrays: Array = mesh.surface_get_arrays(si)
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var norms: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var idx: PackedInt32Array = PackedInt32Array()
+		if arrays[Mesh.ARRAY_INDEX] != null:
+			idx = arrays[Mesh.ARRAY_INDEX]
+		var count: int = idx.size() if not idx.is_empty() else verts.size()
+		for k: int in count:
+			var i: int = idx[k] if not idx.is_empty() else k
+			st.set_color(flags)
+			st.set_normal(norms[i] if not norms.is_empty() else Vector3.UP)
+			st.set_bones(bones)
+			st.set_weights(weights)
+			st.add_vertex(verts[i])
 
 
 ## Loads and caches a Blender body's parts once. False if the model is missing.
