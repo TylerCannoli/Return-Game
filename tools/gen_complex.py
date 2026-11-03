@@ -460,8 +460,8 @@ S.node("CityTraffic", "Node3D", parent="City", props={
     "roads": "PackedVector4Array(" + ", ".join(fmt(r) for r in roads) + ")"})
 
 # --- The front avenue (seen through the lobby glass) ----------------------------------------
-floor_plane("FrontWalk", -200, 200, 30, 35, hexc("1f6f8a"), hexc("2a4a9a"), energy=0.35, cell=1.5)
-floor_plane("FarWalk", -200, 200, 51, 56, hexc("1f6f8a"), hexc("2a4a9a"), energy=0.35, cell=1.5)
+sidewalk("FrontWalk", -200, 200, 30, 35, hexc("1f6f8a"), hexc("2a4a9a"), kerb="s", energy=0.35, cell=1.5)  # docs/rendering.md
+sidewalk("FarWalk", -200, 200, 51, 56, hexc("1f6f8a"), hexc("2a4a9a"), kerb="n", energy=0.35, cell=1.5)
 floor_plane("FrontRoad", -200, 200, 35, 51, AMBER, WHITE, y=0.0, paving=1)
 for z in (35.0, 51.0):
     box("City/Street", "Kerb", (0, 0.0, z), (400, 0.14, 0.25), hexc("6a6a80"), collide=False, thickness=0.008)
@@ -514,7 +514,7 @@ for x in (-28, -6, 14, 32):
 # B: THE LOBBY (start)
 # =======================================================================================
 BP = "Rooms/" + group("Lobby", "Rooms")
-floor_plane("LobbyFloor", -20, 20, 0, 30, ICE, STEEL, energy=0.45, cell=2.5, surface="tile")
+interior_floor("LobbyFloor", -20, 20, 0, 30, ICE, STEEL, kind="lobby", energy=0.45, cell=2.5)
 room(BP, -20, 20, 0, 30, 12.0, STEEL, door=("n", -2, 2), glass="s", glass_color=WHITE, spacing=5.0,
      accent=ICE)
 # Entrance vestibule (behind Rhett): glass doors in a lit portal.
@@ -749,7 +749,7 @@ for sx, (r0, r1), (c0, c1) in ((-1, (-25.0, -33.0), (-33.0, -51.5)), (1, (-51.5,
 # E: OFFICE FLOOR
 # =======================================================================================
 EP = "Rooms/" + group("Offices", "Rooms")
-floor_plane("OfficeFloor", -52, -18, -52, -20, WHITE, STEEL, energy=0.4, cell=1.6, surface="tile")
+interior_floor("OfficeFloor", -52, -18, -52, -20, WHITE, STEEL, kind="office", energy=0.4, cell=3.2)
 shell(EP, -52, -18, -52, -20, 4.5, STEEL, door=[("e", -46, -42), ("n", -36, -32)], accent=ICE)
 
 
@@ -811,7 +811,7 @@ flicker_tube(EP, "AlarmTube", (-51.7, 3.2, -32), (0.06, 0.06, 3.0), ALARM, (0.5,
 # H: ELEVATOR LOBBY (the tower's ground floor)
 # =======================================================================================
 HP = "Rooms/" + group("ElevatorLobby", "Rooms")
-floor_plane("ElevatorLobbyFloor", -52, -16, -72, -52, GOLD, hexc("8a6a3a"), energy=0.45, cell=2.0, surface="tile")
+interior_floor("ElevatorLobbyFloor", -52, -16, -72, -52, GOLD, hexc("8a6a3a"), kind="lobby", energy=0.45, cell=2.0)
 shell(HP, -52, -16, -72, -52, 6.0, STEEL, door=("s", -36, -32), ceiling=False, accent=GOLD)
 for name, pos, size in (("Ceiling", (-44.5, 6, -62), (15, 0.4, 20)), ("Ceiling", (-23.5, 6, -62), (15, 0.4, 20)),
                         ("Ceiling", (SX, 6, -69), (6, 0.4, 6)), ("Ceiling", (SX, 6, -56), (6, 0.4, 8))):
@@ -941,8 +941,8 @@ for i, y in enumerate((0.0, TOP)):
 # U: SKY LOBBY (executive level)
 # =======================================================================================
 UP = "Rooms/" + group("SkyLobby", "Rooms")
-floor_plane("SkyLobbyFloor", -52, -16, -84, -66, GOLD, hexc("6a5030"), y=TOP + 0.004, energy=0.4, cell=1.5,
-            surface="wood")
+interior_floor("SkyLobbyFloor", -52, -16, -84, -66, GOLD, hexc("6a5030"), kind="plank", y=TOP + 0.004, energy=0.4,
+               surface="wood")
 room(UP, -52, -16, -84, -66, 6.0, STEEL, door=[("s", SX - 1.2, SX + 1.2), ("n", -36, -32)], glass="we",
      glass_color=GOLD, y0=TOP, accent=GOLD, spacing=4.4)
 prop(UP, "reception_desk", (SX - 1.02, TOP, -78.0), rot=(0, 180, 0), color=GOLD)
@@ -973,8 +973,8 @@ spot(UP, (SX, TOP + 5.6, -74), (-60, 0, 0), hexc("ffe2b0"), 2.0, 10, 40)
 # F: EXECUTIVE CORRIDOR
 # =======================================================================================
 FP = "Rooms/" + group("Executive", "Rooms")
-floor_plane("ExecFloor", -38, -30, -100, -84, GOLD, hexc("6a5030"), y=TOP + 0.004, energy=0.45, cell=1.0,
-            surface="wood")
+interior_floor("ExecFloor", -38, -30, -100, -84, GOLD, hexc("6a5030"), kind="plank", y=TOP + 0.004, energy=0.45,
+               surface="wood")
 shell(FP, -38, -30, -100, -84, 5.0, STEEL, door=[("s", -36, -32), ("n", -36, -32)], y0=TOP, accent=GOLD)
 box(FP, "Runner", (SX, TOP, -92), (2.2, 0.02, 15), hexc("8a3a2a"), collide=False)
 for sx in (-1.15, 1.15):
@@ -994,8 +994,8 @@ flicker_tube(FP, "DyingTube", (SX, TOP + 4.85, -94), (1.6, 0.05, 0.06), WHITE, (
 # G: TARGET OFFICE (top floor, glass on three sides)
 # =======================================================================================
 GP = "Rooms/" + group("Office", "Rooms")
-floor_plane("TargetFloor", -52, -16, -124, -100, GOLD, hexc("6a5030"), y=TOP + 0.004, energy=0.35, cell=2.0,
-            surface="wood")
+interior_floor("TargetFloor", -52, -16, -124, -100, GOLD, hexc("6a5030"), kind="panels", y=TOP + 0.004, energy=0.35,
+               cell=2.0, surface="wood")
 room(GP, -52, -16, -124, -100, 6.0, STEEL, door=("s", -36, -32), glass="nwe", glass_color=GOLD, y0=TOP,
      accent=GOLD, spacing=4.5)
 DZ = -117.0

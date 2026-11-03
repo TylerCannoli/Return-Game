@@ -46,6 +46,9 @@ size = Vector3(110, 1, 180)
 
 [sub_resource type="ShaderMaterial" id="S4"]
 shader = ExtResource("2_r")
+shader_parameter/line_width = 0.03
+shader_parameter/tile_variation = 0.35
+shader_parameter/surface_roughness = 0.07
 shader_parameter/line_color_a = Color(0.121569, 0.435294, 0.541176, 1)
 shader_parameter/line_color_b = Color(0.164706, 0.290196, 0.603922, 1)
 shader_parameter/gradient_start_x = -200
@@ -59,6 +62,9 @@ size = Vector2(400, 5)
 
 [sub_resource type="ShaderMaterial" id="S6"]
 shader = ExtResource("2_r")
+shader_parameter/line_width = 0.03
+shader_parameter/tile_variation = 0.35
+shader_parameter/surface_roughness = 0.07
 shader_parameter/line_color_a = Color(0.121569, 0.435294, 0.541176, 1)
 shader_parameter/line_color_b = Color(0.164706, 0.290196, 0.603922, 1)
 shader_parameter/gradient_start_x = -200
@@ -86,6 +92,9 @@ size = Vector2(400, 16)
 
 [sub_resource type="ShaderMaterial" id="S10"]
 shader = ExtResource("2_r")
+shader_parameter/variant = 2
+shader_parameter/line_width = 0.03
+shader_parameter/inset = 0.1
 shader_parameter/line_color_a = Color(0.45098, 0.85098, 1, 1)
 shader_parameter/line_color_b = Color(0.25098, 0.45098, 0.901961, 1)
 shader_parameter/gradient_start_x = -20
@@ -131,12 +140,15 @@ size = Vector2(36, 28)
 
 [sub_resource type="ShaderMaterial" id="S18"]
 shader = ExtResource("2_r")
+shader_parameter/variant = 4
+shader_parameter/line_width = 0.035
+shader_parameter/minor_div = 4.0
 shader_parameter/line_color_a = Color(0.901961, 0.94902, 1, 1)
 shader_parameter/line_color_b = Color(0.25098, 0.45098, 0.901961, 1)
 shader_parameter/gradient_start_x = -52
 shader_parameter/gradient_end_x = -18
 shader_parameter/line_energy = 0.4
-shader_parameter/cell_size = 1.6
+shader_parameter/cell_size = 3.2
 
 [sub_resource type="PlaneMesh" id="S19"]
 material = SubResource("S18")
@@ -144,6 +156,9 @@ size = Vector2(34, 32)
 
 [sub_resource type="ShaderMaterial" id="S20"]
 shader = ExtResource("2_r")
+shader_parameter/variant = 2
+shader_parameter/line_width = 0.03
+shader_parameter/inset = 0.1
 shader_parameter/line_color_a = Color(1, 0.85098, 0.54902, 1)
 shader_parameter/line_color_b = Color(0.541176, 0.415686, 0.227451, 1)
 shader_parameter/gradient_start_x = -52
@@ -202,12 +217,16 @@ size = Vector3(4.6, 2.2, 4.4)
 
 [sub_resource type="ShaderMaterial" id="S37"]
 shader = ExtResource("2_r")
+shader_parameter/variant = 1
+shader_parameter/line_width = 0.014
+shader_parameter/tile_aspect = 4.0
+shader_parameter/tile_variation = 0.5
 shader_parameter/line_color_a = Color(1, 0.85098, 0.54902, 1)
 shader_parameter/line_color_b = Color(0.415686, 0.313725, 0.188235, 1)
 shader_parameter/gradient_start_x = -52
 shader_parameter/gradient_end_x = -16
 shader_parameter/line_energy = 0.4
-shader_parameter/cell_size = 1.5
+shader_parameter/cell_size = 0.5
 
 [sub_resource type="PlaneMesh" id="S38"]
 material = SubResource("S37")
@@ -227,12 +246,16 @@ size = Vector3(0.12, 6, 17)
 
 [sub_resource type="ShaderMaterial" id="S43"]
 shader = ExtResource("2_r")
+shader_parameter/variant = 1
+shader_parameter/line_width = 0.014
+shader_parameter/tile_aspect = 4.0
+shader_parameter/tile_variation = 0.5
 shader_parameter/line_color_a = Color(1, 0.85098, 0.54902, 1)
 shader_parameter/line_color_b = Color(0.415686, 0.313725, 0.188235, 1)
 shader_parameter/gradient_start_x = -38
 shader_parameter/gradient_end_x = -30
 shader_parameter/line_energy = 0.45
-shader_parameter/cell_size = 1.0
+shader_parameter/cell_size = 0.5
 
 [sub_resource type="PlaneMesh" id="S44"]
 material = SubResource("S43")
@@ -240,6 +263,7 @@ size = Vector2(8, 16)
 
 [sub_resource type="ShaderMaterial" id="S45"]
 shader = ExtResource("2_r")
+shader_parameter/variant = 2
 shader_parameter/line_color_a = Color(1, 0.85098, 0.54902, 1)
 shader_parameter/line_color_b = Color(0.415686, 0.313725, 0.188235, 1)
 shader_parameter/gradient_start_x = -52
@@ -19268,15 +19292,31 @@ collide = false
 script = ExtResource("20_r")
 roads = PackedVector4Array(-264, -372, -264, 208, -200, -372, -200, 208, -136, -372, -136, 208, -72, -372, -72, 208, 37, -372, 37, 208, 101, -372, 101, 208, 165, -372, 165, 208, 229, -372, 229, 208, -300, -335, 265, -335, -300, -271, 265, -271, -300, -207, 265, -207, -300, -143, 265, -143, -300, -79, -72, -79, 37, -79, 265, -79, -300, -15, -72, -15, 37, -15, 265, -15, -300, 43, -205, 43, 205, 43, 265, 43, -300, 107, 265, 107, -300, 171, 265, 171)
 
-[node name="FrontWalk" type="MeshInstance3D" parent="City/South"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 32.5)
+[node name="FrontWalk" type="MeshInstance3D" parent="City/South" groups=["floor_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, 32.5)
 mesh = SubResource("S5")
 cast_shadow = 0
+metadata/surface = "concrete"
 
-[node name="FarWalk" type="MeshInstance3D" parent="City/South"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 53.5)
+[node name="Kerb" parent="Floors" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 35)
+size = Vector3(400, 0.14, 0.25)
+line_color = Color(0.085098, 0.304706, 0.378824, 1)
+collide = false
+line_thickness = 0.008
+
+[node name="FarWalk" type="MeshInstance3D" parent="City/South" groups=["floor_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, 53.5)
 mesh = SubResource("S7")
 cast_shadow = 0
+metadata/surface = "concrete"
+
+[node name="Kerb2" parent="Floors" instance=ExtResource("1_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 51)
+size = Vector3(400, 0.14, 0.25)
+line_color = Color(0.085098, 0.304706, 0.378824, 1)
+collide = false
+line_thickness = 0.008
 
 [node name="FrontRoad" type="MeshInstance3D" parent="City/South"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 43)
@@ -20346,7 +20386,7 @@ shadow_enabled = false
 [node name="Lobby" type="Node3D" parent="Rooms"]
 
 [node name="LobbyFloor" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 15)
 mesh = SubResource("S11")
 cast_shadow = 0
 metadata/surface = "tile"
@@ -23288,7 +23328,7 @@ collide = false
 [node name="Offices" type="Node3D" parent="Rooms"]
 
 [node name="OfficeFloor" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 0.004, -36)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 0.006, -36)
 mesh = SubResource("S19")
 cast_shadow = 0
 metadata/surface = "tile"
@@ -24635,7 +24675,7 @@ shadow_enabled = false
 [node name="ElevatorLobby" type="Node3D" parent="Rooms"]
 
 [node name="ElevatorLobbyFloor" type="MeshInstance3D" parent="Floors" groups=["floor_surface"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 0.004, -62)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 0.006, -62)
 mesh = SubResource("S21")
 cast_shadow = 0
 metadata/surface = "tile"

@@ -38,7 +38,9 @@ Interior presets (`INTERIOR`): `tile` 1 m grid (labs, bathrooms, server rooms) �
 with an inset border · `office` 4 m major grid with a faint 1 m minor grid · `plank` 0.5 × 2 m
 offset boards · `brick` 0.6 × 1.2 m running bond · `hex` 1.2 m hexagons · `service` 2 m panels,
 heavy inset (tunnels, back rooms). Examples: the Alley tunnel (`service`, teal), the district hotel
-lobby (`lobby`), the PRISM club (`major`).
+lobby (`lobby`), the PRISM club (`major`), the market (pachinko `tile`, clinic `lobby`, arms dealer `service`,
+bar `plank`, Neon Mile `sidewalk()`), the prologue (lobby and elevator lobby `lobby`, offices `office`, sky lobby
+and executive corridor `plank`, target office `panels`, street `sidewalk()`).
 
 Layering: ground asphalt at y 0–0.004, roads 0.006–0.008, sidewalks 0.012, interiors 0.006–0.01
 above any block floor. Overlapping planes must differ in `y` (the park paths are staggered by 2 mm).
@@ -76,7 +78,7 @@ above any block floor. Overlapping planes must differ in `y` (the park paths are
 
 ## 3. Environments
 
-All night scenes share `scenes/world/neon_environment.tres`; the chase and park have their own
+All night scenes (alley, wake, district, market, prologue: the prologue adds `altitude_fog.gd` height-thinning) share `scenes/world/neon_environment.tres`; the chase and park have their own
 (dusk sky). Changes in this pass are marked ★.
 
 | Setting | neon_environment (alley, wake, district, prologue) | chase_environment | park_environment |
@@ -109,7 +111,8 @@ Environment, so other scenes are unaffected).
 | Chase: shanty | shack pastels, gold `ffc861` | fires, work light | — |
 | Chase: downtown | magenta, violet, cyan | cream lamps `fff4d6` (alternating, 40 m) | — |
 | District: alley / club / market / hotel / rail / plaza / docks | per `gen_district.py` `P` (alley `ff26d9 9933ff 1accff`, club `b026ff ff2e9a 4dff6a`, market `ff4fa3 ffb13b ff7a3d`, hotel `8c4dff 3d7bff e8e4ff`, rail `39ff7a 14d9c4 c8ff3d`, plaza `ffd36b fff4d6 2ee6ff`, docks `1e5bff ff8a1e 7fe9ff`) | lamp-post lights in each area's accent | alley `ff5a1a`, club `ffe53d`, market `33e0ff`, hotel `ffb020`, rail `ff3da5`, plaza `ff2e3d`, docks `3dff8a` |
-| Prologue complex | white `e6f2ff`, ice `73d9ff`, steel `4073e6`, gold `ffd98c`, alarm `ff2633` | none yet (emissive only) | `ff7319`, elite `ffcc40` |
+| Prologue complex | white `e6f2ff`, ice `73d9ff`, steel `4073e6`, gold `ffd98c`, alarm `ff2633` | per-room key lights (ice, white, gold), amber street lamps, alarm omnis | `ff7319`, elite `ffcc40` |
+| Night Market | pink/amber/orange, paper lantern `LANTERN`; the Mile violet/hot pink/green | lantern omnis along the row, the lantern tree (2.5, 22 m), per-shop key lights | per spec 22 |
 | Park | gold, peach, mint, sky, cream, lavender | the Sun (directional, 0.5) | — |
 
 ## 5. What was wrong with the wet asphalt (diagnosis, 2026-11-03)
@@ -134,6 +137,36 @@ Environment, so other scenes are unaffected).
    cost 1.1–1.7 ms and dropped them below 200 fps).
 
 ## 6. Benchmarks (1080p, `tools/benchmark.gd`, RTX 2070)
+
+**Final run (quiet GPU, interleaved A/B against main 313bee3 with the market and prologue reworks)**.
+Spots: alley start (0,1.5), fire escape (31,-55), street (20,-95 yaw -60), street long (-30,-98 yaw -90),
+district plaza (0,25), chase t=33; market square entrance (0,-42 yaw 180), busiest square view (0,-44 yaw 0),
+Neon Mile (0,-90) and the Volt (0,-120); prologue lobby (spawn), lobby with 12 alert grunts (`grunts=12`),
+data hall (0,-26), sky lobby (-34,60,-70).
+
+| Spot | main (3 runs) | feat/lighting (3 runs) | median |
+|---|---|---|---|
+| alley_start | 216 / 217 / 216 | 226 / 225 / 225 | 216 → 225 |
+| alley_fireescape | 211 / 210 / 210 | 219 / 219 / 219 | 210 → 219 |
+| alley_street | 200 / 200 / 199 | 204 / 205 / 205 | 200 → 205 |
+| alley_street_long | 193 / 193 / 192 | 197 / 198 / 201 | 193 → 198 |
+| district_plaza | 242 / 242 / 242 | 233 / 233 / 233 | 242 → 233 |
+| chase_t33 | 301 / 302 / 301 | 267 / 269 / 273 | 301 → 269 |
+| market_square_entrance | 238 / 239 / 238 | 250 / 251 / 250 | 238 → 250 |
+| market_square_busy | 205 / 207 / 206 | 212 / 213 / 212 | 206 → 212 |
+| market_mile | 210 / 210 / 210 | 213 / 217 / 216 | 210 → 216 |
+| market_mile_volt | 215 / 215 / 211 | 224 / 223 / 223 | 215 → 223 |
+| prologue_lobby | 247 / 251 / 251 | 256 / 265 / 264 | 251 → 264 |
+| prologue_datahall | 210 / 213 / 214 | 221 / 225 / 226 | 213 → 225 |
+| prologue_skylobby | 243 / 241 / 241 | 252 / 251 / 252 | 241 → 252 |
+| prologue_lobby_12grunts | 207 / 207 / 208 | 216 / 218 / 217 | 207 → 217 |
+
+Everything is ≥ 200 fps except the alley street long view, which was 192 on main (geometry-bound; the change
+gains ~5). Costs: the district plaza (−9, the 15 lamp lights) and the chase downtown at t 33 (−32 from 301 to
+269, the alternating lamp lights): both far above the bar. The market and prologue gain 3–5 % from the cheaper
+floor shaders.
+
+**Earlier run (noisy GPU, other desktop load)**, kept for the scenes not re-run above:
 
 Interleaved A/B: each spot was run base, new, base, new, base, new (main checked out in a scratch
 worktree with the same import cache), so drift on the machine hits both sides equally. The GPU was
