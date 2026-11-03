@@ -922,6 +922,84 @@
    "glow": true,
    "collision": 2,
    "tris": 672
+  },
+  {
+   "name": "shanty_shack",
+   "category": "shanty",
+   "size": [
+    3.2,
+    3.15,
+    2.86
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 1284
+  },
+  {
+   "name": "shack_stack",
+   "category": "shanty",
+   "size": [
+    4.45,
+    3.844,
+    8.011
+   ],
+   "min_z": -0.001,
+   "glow": true,
+   "collision": 4,
+   "tris": 1476
+  },
+  {
+   "name": "water_tank",
+   "category": "shanty",
+   "size": [
+    1.519,
+    1.42,
+    2.274
+   ],
+   "min_z": -0.004,
+   "glow": false,
+   "collision": 1,
+   "tris": 638
+  },
+  {
+   "name": "satellite_dish",
+   "category": "shanty",
+   "size": [
+    0.776,
+    0.57,
+    1.277
+   ],
+   "min_z": 0.0,
+   "glow": false,
+   "collision": "none",
+   "tris": 236
+  },
+  {
+   "name": "tarp_awning",
+   "category": "shanty",
+   "size": [
+    3.602,
+    2.762,
+    2.641
+   ],
+   "min_z": -0.001,
+   "glow": true,
+   "collision": "none",
+   "tris": 644
+  },
+  {
+   "name": "corrugated_wall",
+   "category": "shanty",
+   "size": [
+    4.094,
+    0.168,
+    2.412
+   ],
+   "min_z": -0.012,
+   "glow": false,
+   "collision": 1,
+   "tris": 468
   }
  ]
 }

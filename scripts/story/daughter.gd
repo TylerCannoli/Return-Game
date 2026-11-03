@@ -19,6 +19,7 @@ enum Mode { IDLE, FOLLOW, GOTO, SEATED }
 var mode: Mode = Mode.IDLE
 var _goal: Vector3
 var _seat: Node3D
+var _home: Node  ## Where she lives when not seated (sit_on reparents her to the seat).
 var _pivots: Dictionary
 var _phase: float = 0.0
 var _t: float = 0.0
@@ -52,12 +53,33 @@ func run_to(point: Vector3) -> void:
 	mode = Mode.GOTO
 
 
-func sit_on(seat: Node3D) -> void:
+## Seats her on a marker. She is reparented under it, so she rides with the seat's
+## transform on the same frame (a car moved in _process, a swing): copying the seat's
+## transform from _physics_process lagged and stuttered, worst in Surge, where physics
+## ticks only ~6 times per real second.
+func sit_on(seat: Node3D, holding_chains: bool = false) -> void:
 	_seat = seat
 	mode = Mode.SEATED
+	if _home == null:
+		_home = get_parent()
+	if get_parent() == seat:
+		transform = Transform3D.IDENTITY
+	elif get_parent() != null and not get_parent().is_node_ready():
+		_move_to_seat.call_deferred(seat)  # the parent is still setting up its children
+		global_transform = seat.global_transform
+	else:
+		_move_to_seat(seat)
 	NeonMannequin.pose_sit(_pivots, 0.12)
 	for arm: String in ["ShoulderL", "ShoulderR"]:
-		(_pivots[arm] as Node3D).rotation.x = deg_to_rad(150.0)  # holding the chains
+		# Holding the swing's chains, or hands in her lap.
+		(_pivots[arm] as Node3D).rotation.x = deg_to_rad(150.0 if holding_chains else 35.0)
+
+
+func _move_to_seat(seat: Node3D) -> void:
+	if _seat != seat or not is_instance_valid(seat):
+		return
+	reparent(seat, false)
+	transform = Transform3D.IDENTITY
 
 
 ## Reaching forward for her dad (crash beat).
@@ -91,17 +113,25 @@ func give_ice_cream() -> void:
 func _unsit() -> void:
 	if mode == Mode.SEATED:
 		NeonMannequin.pose_stand(_pivots)
+		if _home != null and get_parent() != _home:
+			reparent(_home, true)
 		global_rotation = Vector3(0, global_rotation.y, 0)
 	_seat = null
 
 
-func _physics_process(delta: float) -> void:
-	_t += delta
-	if mode == Mode.SEATED and _seat != null:
-		global_transform = _seat.global_transform
-		(_pivots["HipL"] as Node3D).rotation.x = deg_to_rad(90.0) + sin(_t * 3.0) * 0.15  # kicking legs
-		(_pivots["HipR"] as Node3D).rotation.x = deg_to_rad(90.0) - sin(_t * 3.0) * 0.15
+## Seated: kicking legs, on the render frame (world time) like whatever she sits on.
+func _process(delta: float) -> void:
+	if mode != Mode.SEATED:
 		return
+	_t += delta
+	(_pivots["HipL"] as Node3D).rotation.x = deg_to_rad(90.0) + sin(_t * 3.0) * 0.15
+	(_pivots["HipR"] as Node3D).rotation.x = deg_to_rad(90.0) - sin(_t * 3.0) * 0.15
+
+
+func _physics_process(delta: float) -> void:
+	if mode == Mode.SEATED:
+		return
+	_t += delta
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
 	var desired: Vector3 = Vector3.ZERO

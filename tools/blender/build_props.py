@@ -1814,6 +1814,258 @@ def build_van():
 
 
 # =================================================================================
+# Shanty
+# =================================================================================
+def corr(w, h, ridges, loc, rot=(0, 0, 0), axis="Z", amp=None, thick=0.015, kind="b"):
+    """Corrugated sheet `w` wide with `ridges` trapezoid ridges running `h` long, centred on `loc`.
+    axis Z: upright sheet, ridges vertical, bulging toward +Y; axis Y: flat sheet, ridges along Y,
+    bulging up. Rotate with `rot` for other facings. The flanks are steep enough (> 40 deg) for
+    the edge filter to outline every ridge."""
+    p = w / ridges
+    a = amp if amp is not None else max(0.035, 0.11 * p)
+    outer = []
+    for k in range(ridges):
+        x0 = -w / 2 + k * p
+        for f, t in ((0.0, 0.0), (0.3, 0.0), (0.42, 1.0), (0.88, 1.0)):
+            outer.append((x0 + f * p, t * a))
+    outer.append((w / 2, 0.0))
+    prof = outer + [(u, t - thick) for u, t in reversed(outer)]
+    return prism(prof, h, loc=loc, axis=axis, rot=rot, kind=kind)
+
+
+def framed_window(x, y, z, w, h, glow=True, face=1):
+    """Window on a +Y (face=1) or -Y wall at plane y: frame bars, a cross mullion, a pane."""
+    zbox((w - 0.04, 0.02, h - 0.04), (x, y + face * 0.01, z + 0.02), kind="g" if glow else "b")
+    yy = y + face * 0.035
+    for zz in (z, z + h):
+        bar((x - w / 2 - 0.03, yy, zz), (x + w / 2 + 0.03, yy, zz), 0.05, 0.05, up=(0, 1, 0))
+    for xx in (x - w / 2, x + w / 2):
+        bar((xx, yy, z), (xx, yy, z + h), 0.05, 0.05, up=(0, 1, 0))
+    bar((x, yy, z), (x, yy, z + h), 0.025, 0.04, up=(0, 1, 0))
+    bar((x - w / 2, yy, z + h / 2), (x + w / 2, yy, z + h / 2), 0.025, 0.04, up=(0, 1, 0))
+
+
+def plank_door(x, y, z, w=0.8, h=1.95):
+    """Z-braced door on a +Y wall at plane y."""
+    zbox((w, 0.04, h), (x, y + 0.02, z))
+    for zz in (z + 0.25, z + h - 0.25):
+        bar((x - w / 2 + 0.05, y + 0.05, zz), (x + w / 2 - 0.05, y + 0.05, zz), 0.1, 0.03, up=(0, 1, 0))
+    bar((x - w / 2 + 0.08, y + 0.05, z + 0.3), (x + w / 2 - 0.08, y + 0.05, z + h - 0.3), 0.08, 0.03, up=(0, 1, 0))
+    zbox((0.04, 0.04, 0.14), (x + w / 2 - 0.1, y + 0.07, z + 0.95))
+    for xx in (x - w / 2 - 0.04, x + w / 2 + 0.04):
+        zbox((0.07, 0.07, h + 0.05), (xx, y + 0.02, z))
+    zbox((w + 0.15, 0.07, 0.07), (x, y + 0.02, z + h + 0.05))
+
+
+def ladder(a, b, n, width=0.42, r=0.025):
+    """Two rails from a to b (bottom to top points of the ladder's centre line), n rungs."""
+    a, b = Vector(a), Vector(b)
+    side = Vector((width / 2, 0, 0))
+    for s in (-1, 1):
+        bar(a + side * s, b + side * s, 0.05, 0.035, up=(0, 1, 0))
+    for k in range(n):
+        p = a.lerp(b, (k + 0.6) / (n + 0.2))
+        rod(p - side, p + side, r, 4)
+
+
+def build_shanty_shack():
+    """One-room shack. Front (door, window) faces +Y; the roof slopes down to the back."""
+    W, D, HF, HB = 2.9, 2.4, 2.45, 2.15
+    prism([(-D / 2, 0), (D / 2, 0), (D / 2, HF), (-D / 2, HB)], W, axis="X")
+    fy = D / 2 + 0.005
+    # Front: corrugated sheet right of the door, plain strips left of and over it.
+    corr(1.8, 2.3, 4, (0.55, fy, 0.08 + 1.15))
+    zbox((0.3, 0.02, 2.3), (-1.3, fy + 0.01, 0.08))
+    zbox((0.8, 0.02, 0.3), (-0.75, fy + 0.01, 2.08))
+    plank_door(-0.75, fy, 0.06)
+    framed_window(0.62, fy + 0.07, 1.22, 0.56, 0.42)
+    zbox((0.75, 0.3, 0.03), (0.62, fy + 0.15, 1.78), rot=(-12, 0, 0))  # tin hood over the window
+    # Sides and back.
+    for s in (-1, 1):
+        corr(2.3, 2.0, 5, (s * (W / 2 + 0.005), 0, 0.08 + 1.0), rot=(0, 0, -90 * s))
+    corr(2.8, 2.0, 6, (0, -D / 2 - 0.005, 0.08 + 1.0), rot=(0, 0, 180))
+    # Mono-pitch corrugated roof with overhang, held down by a tyre and a block.
+    pitch = math.degrees(math.atan2(HF - HB, D))
+    corr(3.2, 2.85, 7, (0, 0, (HF + HB) / 2 + 0.035), rot=(pitch, 0, 0), axis="Y", thick=0.02)
+    zcyl(0.28, 0.12, (-0.8, -0.3, 2.31), verts=8, spin=11)
+    zbox((0.4, 0.2, 0.18), (0.3, 0.6, 2.4), rot=(6.6, 0, 18))
+    # Stovepipe with a cone hat.
+    zcyl(0.07, 0.5, (0.95, -0.45, 2.2), verts=6)
+    zcyl(0.1, 0.06, (0.95, -0.45, 2.28), verts=6)
+    for k in range(3):
+        a = 2 * math.pi * k / 3
+        rod((0.95 + 0.06 * math.cos(a), -0.45 + 0.06 * math.sin(a), 2.7),
+            (0.95 + 0.06 * math.cos(a), -0.45 + 0.06 * math.sin(a), 2.76), 0.008, 4)
+    zcyl(0.16, 0.1, (0.95, -0.45, 2.76), verts=6, r2=0.02)
+    # Pallet step at the door.
+    zbox((0.95, 0.45, 0.04), (-0.75, fy + 0.3, 0.0))
+    zbox((0.95, 0.45, 0.04), (-0.75, fy + 0.3, 0.1))
+    for xx in (-1.15, -0.35):
+        zbox((0.08, 0.45, 0.06), (xx, fy + 0.3, 0.04))
+    zbox((W, D, HF), (0, 0, 0), kind="c")
+
+
+def build_shack_stack():
+    """Three mismatched shacks stacked up. Front (doors, balcony, ladder) faces +Y."""
+    # Ground floor.
+    zbox((4.0, 2.6, 2.6), (0, -0.3, 0))
+    corr(2.5, 2.4, 3, (2.005, -0.3, 0.1 + 1.2), rot=(0, 0, -90))
+    plank_door(-0.9, 1.0, 0.05)
+    framed_window(0.9, 1.07, 1.2, 0.7, 0.5)
+    # Deck over the ground floor: floor of the middle shack plus a balcony to the front.
+    zbox((4.4, 3.0, 0.15), (0, 0.3, 2.6))
+    for y in (1.3, 1.52, 1.74):
+        zbox((4.35, 0.18, 0.03), (0, y, 2.75))
+    bar((-2.2, 1.72, 2.52), (2.2, 1.72, 2.52), 0.12, 0.14, up=(0, 1, 0))
+    for x in (-2.1, 0.0, 2.1):
+        zbox((0.1, 0.1, 2.45), (x, 1.72, 0))
+    # Rail (open at the left end where the ladder arrives).
+    for x in (-1.6, -0.2, 1.0, 2.15):
+        zbox((0.06, 0.06, 1.0), (x, 1.78, 2.75))
+    for z in (3.25, 3.75):
+        bar((-1.6, 1.78, z), (2.15, 1.78, z), 0.06, 0.05, up=(0, 1, 0))
+    bar((2.15, 1.78, 3.75), (2.15, 1.25, 3.75), 0.06, 0.05)
+    ladder((-1.95, 1.98, 0.0), (-1.95, 1.84, 3.6), 8)
+    # Middle shack, set back right and overhanging the ground floor's right side.
+    zbox((3.2, 2.4, 2.3), (0.5, 0.0, 2.75))
+    corr(3.2, 2.2, 5, (0.5, 1.205, 2.8 + 1.1))
+    plank_door(-0.45, 1.27, 2.78, h=1.9)
+    framed_window(1.25, 1.33, 3.7, 0.6, 0.45)
+    corr(3.5, 2.7, 5, (0.5, 0.0, 5.12), rot=(4, 0, 0), axis="Y", thick=0.02)
+    ladder((1.85, 1.62, 2.78), (1.85, 1.42, 5.6), 5, width=0.36)
+    # Top shack, shifted left and overhanging the back on struts.
+    zbox((2.6, 2.4, 0.12), (-0.8, -0.6, 5.2))
+    for x in (-1.9, 0.3):
+        bar((x, -1.6, 5.2), (x, -1.15, 4.6), 0.07)
+    zbox((2.4, 2.2, 2.1), (-0.8, -0.6, 5.32))
+    zbox((1.0, 0.03, 1.6), (-0.2, 0.515, 5.4))  # patch panel
+    framed_window(-1.35, 0.57, 6.1, 0.5, 0.4)
+    corr(2.7, 2.5, 4, (-0.8, -0.6, 7.5), rot=(-5, 0, 0), axis="Y", thick=0.02)
+    zcyl(0.06, 0.55, (-1.6, -1.2, 7.4), verts=6)
+    zcyl(0.13, 0.06, (-1.6, -1.2, 7.95), verts=6, r2=0.02)
+    # Collision: ground shack, deck, middle shack, top shack.
+    zbox((4.0, 2.6, 2.6), (0, -0.3, 0), kind="c")
+    zbox((4.4, 3.0, 0.18), (0, 0.3, 2.6), kind="c")
+    zbox((3.2, 2.4, 2.4), (0.5, 0.0, 2.75), kind="c")
+    zbox((2.6, 2.4, 2.35), (-0.8, -0.6, 5.2), kind="c")
+
+
+def build_water_tank():
+    """Rooftop water tank on a four-leg steel stand; the inlet pipe runs down the +X side."""
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            bar((sx * 0.52, sy * 0.52, 0.0), (sx * 0.46, sy * 0.46, 1.0), 0.06)
+            zbox((0.16, 0.16, 0.02), (sx * 0.52, sy * 0.52, 0.0))
+    for z in (0.35, 0.98):
+        k = 0.5 if z < 0.5 else 0.46
+        for s in (-1, 1):
+            bar((-k, s * k, z), (k, s * k, z), 0.05)
+            bar((s * k, -k, z), (s * k, k, z), 0.05)
+    for s in (-1, 1):
+        bar((-0.49, s * 0.49, 0.38), (0.47, s * 0.47, 0.95), 0.03)
+        bar((s * 0.49, 0.49, 0.38), (s * 0.47, -0.47, 0.95), 0.03)
+    zbox((1.1, 1.1, 0.04), (0, 0, 1.0))
+    lathe([(0.62, 1.04), (0.68, 1.12), (0.68, 1.45), (0.71, 1.5), (0.68, 1.55), (0.68, 1.85), (0.71, 1.9),
+           (0.68, 1.95), (0.68, 2.1), (0.5, 2.2), (0.0, 2.24)], 10, spin=18)
+    zcyl(0.2, 0.06, (0, 0, 2.21), verts=8)
+    # Inlet over the shoulder and down the side; outlet and valve underneath.
+    rod((0.3, 0.0, 2.2), (0.8, 0.0, 2.2), 0.035, 6)
+    rod((0.8, 0.0, 2.2), (0.8, 0.0, 0.05), 0.035, 6)
+    zcyl(0.05, 0.08, (0.8, 0.0, 2.16), verts=6)
+    zbox((0.08, 0.08, 0.06), (0.8, 0.0, 0.0))
+    for z in (0.5, 1.4):
+        bar((0.5, 0.0, z), (0.8, 0.0, z), 0.03)
+    rod((0.0, 0.0, 1.04), (0.0, 0.0, 0.7), 0.035, 6)
+    rod((0.0, 0.0, 0.7), (0.0, 0.5, 0.7), 0.035, 6)
+    zbox((0.1, 0.08, 0.1), (0.0, 0.3, 0.65))
+    zbox((0.18, 0.02, 0.02), (0.0, 0.3, 0.76))
+    zbox((1.2, 1.2, 2.25), (0, 0, 0), kind="c")
+
+
+def build_satellite_dish():
+    """Small dish on a stub mast; it looks toward +Y, tilted 30 deg up. Base plate at z 0."""
+    zbox((0.3, 0.3, 0.02), (0, -0.1, 0))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            zcyl(0.015, 0.02, (sx * 0.11, -0.1 + sy * 0.11, 0.02), verts=6)
+    zcyl(0.03, 0.82, (0, -0.1, 0.02), verts=6)
+    tilt = Matrix.Translation((0, -0.05, 0.86)) @ Matrix.Rotation(math.radians(-60), 4, "X")
+    dish = lathe([(0.0, 0.0), (0.2, 0.02), (0.42, 0.11), (0.4, 0.125), (0.0, 0.025)], 8, spin=22.5)
+    dish.matrix_world = tilt
+    rod((0, -0.1, 0.84), tuple(tilt @ Vector((0, 0, 0.0))), 0.025, 6)
+    zbox((0.1, 0.08, 0.1), (0, -0.1, 0.78))
+    # Feed arm from the lower rim to the LNB at the focus.
+    rim = tilt @ Vector((0, -0.4, 0.12))
+    focus = tilt @ Vector((0, 0, 0.36))
+    rod(tuple(rim), tuple(focus), 0.012, 4)
+    box((0.06, 0.06, 0.1), tuple(focus), rot=(-60, 0, 0))
+    cyl(0.035, 0.05, tuple(tilt @ Vector((0, 0, 0.3))), rot=(-60, 0, 0), verts=6, r2=0.025)
+    no_collision()
+
+
+def build_tarp_awning():
+    """Market awning: four poles and a sagging tarp sloping down to the front (+Y), with a
+    string of bulbs under the front edge."""
+    X, Y, ZF, ZB = 1.7, 1.15, 2.1, 2.6
+    for sx in (-1, 1):
+        for sy, h in ((1, ZF), (-1, ZB)):
+            rod((sx * X, sy * Y, 0.0), (sx * X, sy * Y, h + 0.04), 0.03, 6)
+            zbox((0.14, 0.14, 0.03), (sx * X, sy * Y, 0.0))
+    # Tarp: a 6 x 4 grid over x +-1.8, y +-1.3, sagging in the middle.
+    nx, ny = 6, 4
+    vs = []
+    for j in range(ny + 1):
+        v = j / ny
+        for i in range(nx + 1):
+            u = i / nx
+            y = -1.3 + 2.6 * v
+            z = ZB + (ZF - ZB) * v - 0.16 * math.sin(math.pi * u) * math.sin(math.pi * v) * (0.7 + 0.3 * (i % 2))
+            vs.append((-1.8 + 3.6 * u, y, z + 0.02))
+    faces = [(j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i)
+             for j in range(ny) for i in range(nx)]
+    t = poly(vs, faces, name="Tarp")
+    m = t.modifiers.new("Solid", "SOLIDIFY")
+    m.thickness = 0.02
+    m.offset = 0.0
+    apply_mods(t)
+    # Front valance flap.
+    sheet([(-1.8, 1.31, ZF + 0.02), (1.8, 1.31, ZF + 0.02), (1.8, 1.33, ZF - 0.2), (-1.8, 1.33, ZF - 0.2)], 0.015)
+    # Ridge pole under the tarp, guy ropes at the back.
+    rod((-X, -Y, ZB), (X, -Y, ZB), 0.02, 6)
+    rod((-X, Y, ZF), (X, Y, ZF), 0.02, 6)
+    for sx in (-1, 1):
+        rod((sx * X, -Y, ZB - 0.05), (sx * (X + 0.05), -Y - 0.25, 0.0), 0.006, 4)
+        zbox((0.05, 0.05, 0.08), (sx * (X + 0.05), -Y - 0.25, 0.0))
+    # Bulb string sagging between the front poles.
+    n = 5
+    pts = []
+    for k in range(n * 2 + 1):
+        u = k / (n * 2)
+        pts.append((-X + 2 * X * u, Y + 0.02, ZF - 0.12 - 0.18 * 4 * u * (1 - u)))
+    for a, b in zip(pts, pts[1:]):
+        rod(a, b, 0.006, 4)
+    for k in range(n):
+        x, y, z = pts[2 * k + 1]
+        rod((x, y, z), (x, y, z - 0.06), 0.006, 4)
+        zcyl(0.02, 0.03, (x, y, z - 0.09), verts=6)
+        ico(0.05, (x, y, z - 0.14), scale=(1, 1, 1.25), kind="g", spin=(0, 0, 0))
+    no_collision()
+
+
+def build_corrugated_wall():
+    """A run of mismatched, overlapping corrugated sheets nailed to posts behind (-Y).
+    The ridged face is the front (+Y)."""
+    for x, w, h, z0, y, tilt, r in ((-1.25, 1.5, 2.2, 0.05, 0.0, -1.5, 4), (0.05, 1.4, 2.35, 0.0, 0.03, 1.0, 4),
+                                   (1.3, 1.5, 2.25, 0.1, 0.0, -0.8, 4)):
+        corr(w, h, r, (x, y, z0 + h / 2), rot=(0, tilt, 0))
+    for x in (-1.9, -0.6, 0.65, 1.95):
+        zbox((0.08, 0.08, 2.4), (x, -0.06, 0.0))
+    for z in (0.35, 1.95):
+        bar((-1.95, -0.06, z), (1.98, -0.06, z), 0.05, 0.08, up=(0, 1, 0))
+    zbox((4.0, 0.2, 2.4), (0, -0.02, 0), kind="c")
+
+
+# =================================================================================
 PROPS = [
     ("market", ["market_stall", "produce_crate", "produce_pile", "produce_melons", "lantern", "string_lights",
                 "torii_gate", "noodle_cart"]),
@@ -1829,6 +2081,7 @@ PROPS = [
     ("alley", ["dumpster", "trash_bags", "oil_drum", "ac_unit", "fire_escape", "neon_sign_vertical", "neon_sign_box",
                "wall_lamp", "pipe_cluster", "cardboard_boxes", "pallet", "chainlink_fence", "jersey_barrier",
                "traffic_light", "utility_box", "steam_vent", "laundry_line", "manhole", "tunnel_light", "van"]),
+    ("shanty", ["shanty_shack", "shack_stack", "water_tank", "satellite_dish", "tarp_awning", "corrugated_wall"]),
 ]
 
 

@@ -26,7 +26,7 @@ func run() -> void:
 	_daughter.run_to(_swing.global_position + Vector3(0, 0, 0.4))
 	objective("Push her on the swing", _swing.global_position + Vector3.UP * 1.2)
 	await _daughter.arrived
-	_daughter.sit_on(_swing.seat_marker)
+	_daughter.sit_on(_swing.seat_marker, true)
 	var lines: Array[String] = ["Higher!", "Higher, Dad!", "HIGHER!"]
 	for line: String in lines:
 		await interact(_swing.push_point, 2.4, "Push")

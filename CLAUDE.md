@@ -29,7 +29,7 @@ timeout 250 godot --headless --path . -s -d --remote-debug tcp://127.0.0.1:0 \
     'C:\Users\FreeGeek\AppData\Local\Temp\cap.png' 90 clean scene=res://scenes/district_main.tscn "at=x,y,z,yaw,pitch"
   "$EXE" --path 'C:\Users\FreeGeek\Documents\first-go' --resolution 1920x1080 -s res://tools/benchmark.gd -- 0 scene=... at=x,y,z,yaw
   ```
-  Capture options: `surge`, `fire`, `kill`, `clean`, `execute` (with `at=` next to an enemy: 4 frames of a claw execution), and repeatable `at=` (writes `_1.png`, `_2.png`, …). Read the PNG back via `/mnt/c/...`. Benchmark options: `nobatch`, `nokit`. The performance bar is **≥200 fps at 1080p**. The user may have the Godot editor open, which competes for the GPU, so rerun if numbers look low and never kill other Godot processes.
+  Capture options: `surge`, `fire`, `kill`, `clean` (also hides the Story overlay), `execute` (with `at=` next to an enemy: 4 frames of a claw execution), and repeatable `at=` (writes `_1.png`, `_2.png`, …). Story scenes without a Player: `chase_t=T` seeks the scene's `Director` to world time T (use few frames), repeatable `cam=x,y,z,tx,ty,tz` renders from a free camera (`_cam1.png`, …), and `follow=Node` makes `cam=` numbers local to that node (e.g. `follow=Car`). Read the PNG back via `/mnt/c/...`. Benchmark options: `nobatch`, `nokit`, `chase_t=T` (holds the chase at T). The performance bar is **≥200 fps at 1080p**. The user may have the Godot editor open, which competes for the GPU, so rerun if numbers look low and never kill other Godot processes.
 - **Generated scenes: edit the generator, never the `.tscn`.** Run with `PYTHONDONTWRITEBYTECODE=1 python3 tools/gen_<name>.py`:
   - `gen_district.py` → `scenes/district/district.tscn`
   - `gen_complex.py` → `scenes/missions/complex.tscn`
@@ -46,7 +46,7 @@ timeout 250 godot --headless --path . -s -d --remote-debug tcp://127.0.0.1:0 \
   - `audio-python tools/gen_music.py --check` verifies loop lengths; `--patch-imports` sets the loop flags.
 - **Models are scripted Blender**: `blender -b --factory-startup --python tools/blender/build_<x>.py -- <out>`, then `godot --headless --path . --import`.
   - `build_angular_character.py --jitter 0` → `angular_clean.glb`
-  - `build_weapons.py` (rifle, shotgun, blade; imports `build_pistol.py`), `build_gear.py`, `build_kit.py`, `build_props.py` (51 props plus `manifest.json`), `build_vehicles.py`, `build_pistol.py`
+  - `build_weapons.py` (rifle, shotgun, blade; imports `build_pistol.py`), `build_gear.py`, `build_kit.py`, `build_props.py` (77 props plus `manifest.json`), `build_vehicles.py`, `build_pistol.py`
   - `build_smooth_character.py` and `build_character.py` are kept alternatives.
   - Convention: Blender is Z-up facing +Y (Godot −Z); character parts have their origins on the `NeonMannequin` joints; `Glow_*` objects render as solid light.
 

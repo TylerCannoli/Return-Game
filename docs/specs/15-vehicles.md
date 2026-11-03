@@ -10,9 +10,9 @@
 | `family_car.glb` | Friendly estate/hatchback, 4.4 × 1.9 × 1.55 m, full interior | `Body`, `Int_*` (cabin), `Int_SteeringWheel`, `Int_ChildSeat`, `Glow_*`, `Glass_*`, `Pivot_FL/FR/RL/RR` → `Wheel_*`; empties `DriverEye`, `BackSeat`, `DoorPoint` |
 | `family_car_wrecked.glb` | Same car after the rollover: roof crushed, passenger side caved in, bonnet sprung, the passenger rear door torn off (so the empty child seat shows), no glass, a wheel gone, airbag out | same names (no `Glass_*`) |
 | `suv.glb` | Big boxy black SUV: push bar, tinted (recessed) windows, one red strip, blank emblem plate | `Body`, `Glow_Strip`, `Glow_Head`, `Glow_Tail`, wheels |
-| `motorcycle.glb` | Sport bike + a crouched rider shape | `Body`, `Rider`, `Glow_Strip`, `Glow_Visor`, `Glow_Head`, `Pivot_F/R` → `Wheel_*` |
+| `motorcycle.glb` | Sport bike + a crouched rider shape (hidden in the chase: `VehicleCrew` seats a real NeonMannequin at `RiderSeat`) | `Body`, `Rider`, `Glow_Strip`, `Glow_Visor`, `Glow_Head`, `Pivot_F/R` → `Wheel_*` |
 | `helicopter.glb` | Body, tail boom, fin, skids | `Body`, `MainRotor`, `TailRotor`, `Glow_Strip`, `Glow_Nav*`, empty `Spot` |
-| `armored_truck.glb` | Huge: armoured cab, plated box, ram bumper (front 5.95 m ahead of origin), headlight bar | `Body`, `Glow_HeadBar`, `Glow_Head`, `Glow_Strip`, 6 wheels |
+| `armored_truck.glb` | Huge: armoured cab (hollow, two-pane windscreen and side windows with glass, crew seats, dash, wheel), plated box, ram bumper (front 5.95 m ahead of origin), headlight bar | `Body`, `Int_Cab`, `Glass_Cab`, `Glow_HeadBar`, `Glow_Head`, `Glow_Strip`, 6 wheels; empties `DriverSeat`, `PassengerSeat` (seated crew, `VehicleCrew`) |
 
 Conventions (spec 11): forward +Y in Blender (= −Z in Godot), up +Z, metres, origin on the ground at the vehicle centre, no materials. The antagonists' vehicles carry a **blank** emblem plate (the organisation's logo is TBD, DECISIONS #18).
 
@@ -41,5 +41,5 @@ Line meshes are built once per mesh + thickness and cached (four parked cars cos
 
 ## Testing
 - `tests/test_vehicles.gd`: each GLB loads; the car exposes its markers at the expected positions; wheels exist; the wrecked car has no glass.
-- Headless chase run: impact at ~1101 m, three forced Surges.
+- Headless chase run: impact at ~928 m path distance (the cross street off the side street, spec 10), three forced Surges.
 - GPU captures: interior drive, bikes over the windscreen, helicopter, truck in the side window, an exterior beauty shot of each vehicle, the wreck (`docs/screenshots/2026-11-02-vehicles-*.png`).

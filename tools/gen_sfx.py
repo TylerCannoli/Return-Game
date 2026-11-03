@@ -1196,6 +1196,34 @@ def rev(rng, v):
     return room(out, rng, size=0.4, wet=0.12, tail=0.0)
 
 
+@sound("tyre_screech", rms=-17.0, over=5.0)
+def tyre_screech(rng, v):
+    """Hard left at speed: stick-slip squeal cluster (1.5-3.5 kHz) over scrubbing hiss/road rumble."""
+    dur = 1.65
+    length = n(dur)
+    t = t_axis(length)
+    # quick attack, wavering sustain, ~0.3 s tail-off
+    shape = f32(np.clip(t / 0.04, 0, 1) * np.clip((dur - t) / 0.3, 0, 1) ** 1.5)
+    waver = f32(1 + 0.35 * D.lowpass(wn(rng, length), 6) * 8)
+    chatter = f32(0.65 + 0.35 * np.tanh(D.lowpass(wn(rng, length), 70) * 25))
+    # pitch: slight rise into the turn, sag as grip returns, plus fast irregular wobble
+    base = 2100 + 250 * np.sin(np.pi * np.clip(t / dur, 0, 1)) - 200 * np.clip((t - 1.2) / 0.45, 0, 1)
+    wob = 1 + 0.025 * D.lowpass(wn(rng, length), 25) * 6 + 0.008 * np.sin(TAU * 31 * t)
+    squeal = np.zeros(length, dtype=np.float32)
+    for ratio, amp in ((0.78, 0.35), (1.0, 1.0), (1.03, 0.55), (1.31, 0.4), (1.62, 0.3)):
+        jit = 1 + 0.01 * D.lowpass(wn(rng, length), 15) * 5
+        squeal += amp * D.sine(base * ratio * wob * jit, length, ph=rng.random() * TAU)
+    squeal += 0.12 * D.sine(base * 2 * wob, length)  # bright upper edge
+    squeal = D.drive(squeal * 0.8, 1.5) * chatter * np.clip(waver, 0.3, 1.6)
+    hiss = D.bandpass(wn(rng, length), 1200, 7000) * 0.35 * chatter
+    scrub = D.bandpass(wn(rng, length), 250, 1500) * 0.3
+    rumble = D.lowpass(wn(rng, length), 160, order=4) * 0.6
+    y = f32((squeal * 0.7 + hiss + scrub + rumble) * shape)
+    out = zeros(dur + 0.15)
+    put(out, y, 0)
+    return room(out, rng, size=0.5, wet=0.12, tail=0.0)
+
+
 @sound("engine_loop", rms=-18.0, loop=True)
 def engine_loop(rng, v):
     L = 2 * SR

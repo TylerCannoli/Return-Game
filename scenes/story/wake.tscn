@@ -25,12 +25,12 @@ shape = SubResource("Shape_ground")
 
 [node name="CrashedCar" parent="." instance=ExtResource("3_car")]
 unique_name_in_owner = true
-transform = Transform3D(-0.906, -0.423, 0, 0.423, -0.906, 0, 0, 0, 1, -9, 1.5, -1115)
+transform = Transform3D(0.383022, 0.178606, 0.906308, 0.422618, -0.906308, 0, 0.821394, 0.383022, -0.422618, -51.2, 1.5, -868.8)
 lights_on = false
 wrecked = true
 
 [node name="Player" parent="." instance=ExtResource("4_player")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -12.2, 0, -1113.5)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -50.6, 0, -872.4)
 armed = false
 
 [node name="Hud" parent="." instance=ExtResource("5_hud")]
