@@ -1,6 +1,6 @@
 # 03 — Surge (time dilation)
 
-**Goal:** the signature mechanic. Hold a key: the world slows to ~0.1x, and the player moves at **1.25× normal speed** in real time. It runs on a meter that drains over ~4 s and refills on kills. Pure time dilation, no target marking (DECISIONS #8).
+**Goal:** the signature mechanic. Hold the right mouse button: the world slows to ~0.1x and the player moves at **~0.9× normal speed** in real time (revised 2026-11-02, DECISIONS #23). The dash keeps full speed. It runs on a meter that drains over ~4 s and refills on kills. Pure time dilation, no target marking (DECISIONS #8).
 
 ## Pieces
 | Piece | Path | Role |

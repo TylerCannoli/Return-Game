@@ -10,7 +10,12 @@ signal meter_changed(value: float)
 const MAX_REAL_DELTA: float = 0.1
 
 @export var world_time_scale: float = 0.1
-@export var player_speed_multiplier: float = 1.25
+## Player speed in real time during full Surge (user, 2026-11-02: "the same
+## speed as before or maybe a little slower, but still much faster than the
+## enemies"). The world runs at world_time_scale (0.1), so this is ~9x the enemies.
+@export var player_speed_multiplier: float = 0.9
+## The dash is the exception: it keeps its full real-time speed in Surge.
+@export var dash_speed_multiplier: float = 1.0
 @export var ease_in: float = 0.08  ## Time constant (real s) into Surge.
 @export var ease_out: float = 0.2  ## Time constant (real s) out of Surge.
 
@@ -67,6 +72,12 @@ func _process(_delta: float) -> void:
 ## in real time, regardless of the world's time scale.
 func player_time_scale() -> float:
 	var m: float = lerpf(1.0, player_speed_multiplier, blend)
+	return m / maxf(Engine.time_scale, 0.001)
+
+
+## Like player_time_scale(), for the dash (full speed through Surge).
+func dash_time_scale() -> float:
+	var m: float = lerpf(1.0, dash_speed_multiplier, blend)
 	return m / maxf(Engine.time_scale, 0.001)
 
 

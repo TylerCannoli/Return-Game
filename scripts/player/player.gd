@@ -145,14 +145,16 @@ func _physics_process(delta: float) -> void:
 			_air_dash_used = true
 		Sfx.play("dash", -6.0, 0.08)
 	if _dash_left > 0.0:
-		_dash_left -= pdt
+		# The dash runs on its own clock: full speed even in Surge (spec 03).
+		var dash_factor: float = Surge.dash_time_scale()
+		_dash_left -= delta * dash_factor
 		var v: Vector3 = _dash_dir * (dash_distance / dash_time)
 		_velocity_p = Vector3(v.x, 0.0, v.z)
 		if _dash_left <= 0.0:
 			_velocity_p = _dash_dir * sprint_speed  # carry momentum out of the dash
-		velocity = _velocity_p * time_factor
+		velocity = _velocity_p * dash_factor
 		move_and_slide()
-		_velocity_p = velocity / time_factor
+		_velocity_p = velocity / dash_factor
 		_was_on_floor = is_on_floor()
 		_update_fov(delta / maxf(Engine.time_scale, 0.001))
 		return
