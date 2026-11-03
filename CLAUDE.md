@@ -45,7 +45,7 @@ timeout 250 godot --headless --path . -s -d --remote-debug tcp://127.0.0.1:0 \
   - `audio-python tools/gen_music.py --check` verifies loop lengths; `--patch-imports` sets the loop flags.
 - **Models are scripted Blender**: `blender -b --factory-startup --python tools/blender/build_<x>.py -- <out>`, then `godot --headless --path . --import`.
   - `build_angular_character.py --jitter 0` → `angular_clean.glb`
-  - `build_gear.py`, `build_kit.py`, `build_props.py` (51 props plus `manifest.json`), `build_vehicles.py`, `build_pistol.py`
+  - `build_weapons.py` (rifle, shotgun, blade; imports `build_pistol.py`), `build_gear.py`, `build_kit.py`, `build_props.py` (51 props plus `manifest.json`), `build_vehicles.py`, `build_pistol.py`
   - `build_smooth_character.py` and `build_character.py` are kept alternatives.
   - Convention: Blender is Z-up facing +Y (Godot −Z); character parts have their origins on the `NeonMannequin` joints; `Glow_*` objects render as solid light.
 
@@ -101,7 +101,8 @@ Getting this wrong is the main source of Surge bugs.
 
 ### Combat
 - **Collision layers:** 1 world, 2 player, 3 enemies, 4 hitboxes, 5 debris.
-- **Hits:** the pistol's hitscan hits `Hitbox` areas, which forward to an ancestor's `take_hit(damage, point, dir, is_head) -> bool`. `ArmorPiece` extends `Hitbox`: armour absorbs shots, then breaks off as `ArmorDebris`. The player takes `take_damage(amount, from_position)`.
+- **Weapons:** an `Arsenal` node under the player camera holds `Weapon` subclasses (pistol, rifle, shotgun), the blade melee and grenades. `Player.loadout` / `Player.grenades` set what's available per scene. Stats are in spec 19. Grenade explosions cycle red → magenta → green → blue → orange.
+- **Hits:** weapon hitscan hits `Hitbox` areas, which forward to an ancestor's `take_hit(damage, point, dir, is_head) -> bool`. `ArmorPiece` extends `Hitbox`: armour absorbs shots, then breaks off as `ArmorDebris`. The player takes `take_damage(amount, from_position)`.
 - **Enemies:** `Grunt.variant` is grunt, armored or heavy. Its outfit comes from `Outfit` (slot rules allow only one hat). `WaveSpawner` starts from a child `Trigger` and picks variants by weight. Death shatters the visual into its facets (`Shatter`, one MultiMesh, world time).
 
 ## Conventions
