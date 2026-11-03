@@ -17,6 +17,9 @@ extends CharacterBody3D
 
 @export_group("Jump")
 @export var jump_velocity: float = 5.0
+## Extra jumps in the air (1 = double jump). Progression can set this to 0.
+@export var air_jumps: int = 1
+@export var air_jump_velocity: float = 4.6
 @export var coyote_time: float = 0.12
 @export var jump_buffer_time: float = 0.12
 ## Upward velocity is multiplied by this when jump is released early.
@@ -66,6 +69,7 @@ extends CharacterBody3D
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _coyote_timer: float = 0.0
+var _air_jumps_left: int = 0
 var _jump_buffer_timer: float = 0.0
 var _is_crouching: bool = false
 var _is_sprinting: bool = false
@@ -141,6 +145,7 @@ func _physics_process(delta: float) -> void:
 	_dash_cd = maxf(_dash_cd - pdt, 0.0)
 	if on_floor:
 		_air_dash_used = false
+		_air_jumps_left = air_jumps
 	if Input.is_action_just_pressed("dash") and _can_dash(on_floor):
 		var dir: Vector3 = transform.basis * Vector3(input.x, 0.0, input.y)
 		if dir.length() < 0.1:
@@ -193,6 +198,14 @@ func _physics_process(delta: float) -> void:
 		Sfx.play("jump", -10.0, 0.06)
 		_jump_buffer_timer = 0.0
 		_coyote_timer = 0.0
+	elif Input.is_action_just_pressed("jump") and not on_floor and _coyote_timer <= 0.0 \
+			and _air_jumps_left > 0 and not move_locked and stagger < 0.5 and not _is_crouching:
+		# Double jump: a fresh upward kick that replaces any fall speed.
+		_air_jumps_left -= 1
+		_velocity_p.y = air_jump_velocity
+		_jump_buffer_timer = 0.0
+		Sfx.play("dash", -12.0, 0.1)
+		Sfx.play("jump", -8.0, 0.06)
 	if Input.is_action_just_released("jump") and _velocity_p.y > 0.0:
 		_velocity_p.y *= jump_cut_factor
 
