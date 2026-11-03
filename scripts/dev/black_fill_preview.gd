@@ -28,6 +28,14 @@ func _ready() -> void:
 			var rig: NeonRig = NeonMannequin.rig_of(piv)
 			if rig != null:
 				rig.set_base(StringName(r[3]), 0.0)
+			var label: Label3D = Label3D.new()
+			label.text = ["CURRENT", "BLACK", "BLACK + CRISP"][v]
+			label.font_size = 40
+			label.pixel_size = 0.004
+			label.position = Vector3(0.0, 2.15, 0.0)
+			label.rotation.y = PI - holder.rotation.y  # readable from the camera side (-Z)
+			label.modulate = Color(1, 1, 1, 0.9)
+			holder.add_child(label)
 			if v > 0:
 				_blacken(holder, 1.2 if v == 1 else 0.95, 1.4 if v == 1 else 0.95)
 
