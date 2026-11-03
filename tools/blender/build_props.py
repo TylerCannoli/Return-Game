@@ -2335,6 +2335,264 @@ def build_server_rack_lite():
 
 
 # =================================================================================
+# Hotel 2 (the Zenith Hotel + Garett's penthouse, spec 23 / 23b)
+# =================================================================================
+def build_chandelier():
+    """A tiered crystal chandelier (hangs from its origin): a canopy, a drop rod, three
+    octagonal rings of glowing crystal drops getting smaller toward the bottom, a finial."""
+    zcyl(0.22, 0.06, (0, 0, -0.06), verts=8, spin=22.5)
+    rod((0, 0, -0.06), (0, 0, -0.75), 0.02, 6)
+    for ring, (r, z, n) in enumerate(((1.15, -1.05, 16), (0.8, -1.35, 12), (0.45, -1.62, 8))):
+        pts = []
+        for k in range(8):
+            a = math.radians(k * 45 + 22.5)
+            pts.append((r * math.cos(a), r * math.sin(a), z))
+        for a_, b_ in zip(pts, pts[1:] + pts[:1]):
+            bar(a_, b_, 0.035, 0.05)
+        for k in range(8):
+            a = math.radians(k * 45 + 22.5)
+            bar((0, 0, z + 0.32 + ring * 0.05), (r * 0.98 * math.cos(a), r * 0.98 * math.sin(a), z + 0.02), 0.018)
+        for k in range(n):
+            a = math.radians(k * 360 / n)
+            x, y = r * math.cos(a), r * math.sin(a)
+            box((0.045, 0.045, 0.2 + 0.08 * (k % 2)), (x, y, z - 0.14 - 0.04 * (k % 2)), rot=(0, 0, 45), kind="g")
+        zcyl(r * 0.18, 0.04, (0, 0, z - 0.02), verts=8, kind="g")
+    lathe([(0.0, -1.95), (0.1, -1.8), (0.14, -1.7), (0.0, -1.62)], 6)
+    no_collision()
+
+
+def build_round_table():
+    """A banquet table dressed for a gala: a draped cloth (faceted frustum), six plates with
+    glasses, a low centrepiece with a glowing candle."""
+    lathe([(0.9, 0.0), (0.86, 0.05), (0.84, 0.74), (0.86, 0.76), (0.0, 0.76)], 10)
+    for k in range(6):
+        a = math.radians(k * 60 + 30)
+        x, y = 0.62 * math.cos(a), 0.62 * math.sin(a)
+        zcyl(0.13, 0.015, (x, y, 0.76), verts=8)
+        zcyl(0.03, 0.12, (x * 0.8 + 0.12 * math.cos(a + 1.2), y * 0.8 + 0.12 * math.sin(a + 1.2), 0.76), verts=5,
+             r2=0.04)
+    zcyl(0.18, 0.05, (0, 0, 0.76), verts=8)
+    lathe([(0.0, 0.81), (0.14, 0.86), (0.2, 0.98), (0.0, 1.0)], 6, spin=15)
+    zcyl(0.025, 0.14, (0, 0, 0.98), verts=5, kind="g")
+    zcyl(0.9, 0.77, (0, 0, 0), verts=10, kind="c")
+
+
+def build_dining_chair():
+    """A banquet chair (sits facing +Y): slim legs, a padded seat, a tall rounded back."""
+    for x in (-0.2, 0.2):
+        for y in (-0.2, 0.2):
+            bar((x, y, 0.0), (x * 1.05, y * 1.05, 0.46), 0.035)
+    zbox((0.48, 0.48, 0.07), (0, 0, 0.46))
+    for x in (-0.2, 0.2):
+        bar((x, -0.22, 0.5), (x * 0.95, -0.27, 1.02), 0.035)
+    box((0.46, 0.06, 0.4), (0, -0.25, 0.8), rot=(-8, 0, 0))
+    box((0.38, 0.05, 0.08), (0, -0.28, 1.04), rot=(-8, 0, 0))
+    zbox((0.5, 0.5, 1.05), (0, 0, 0), kind="c")
+
+
+def build_grand_piano():
+    """A grand piano (keyboard toward +Y): curved case from a profile, the lid propped open on
+    its stick, three legs, the keyboard and music desk, pedals."""
+    prof = [(-0.75, 0.75), (0.75, 0.75), (0.75, -0.2), (0.6, -0.8), (0.3, -1.25), (0.0, -1.45), (-0.4, -1.5),
+            (-0.7, -1.2), (-0.75, -0.6)]
+    case = [(x, y) for x, y in prof]
+    prism(case, 0.32, loc=(0, 0, 0.74), axis="Z")
+    # The lid, hinged on the straight bass side (x = -0.75) and propped open 32 degrees.
+    th = math.radians(32)
+    sheet([(-0.75 + (x + 0.75) * math.cos(th), y, 0.9 + (x + 0.75) * math.sin(th)) for x, y in prof], 0.025)
+    bar((0.55, -0.4, 0.9), (0.5, -0.4, 1.68), 0.02)
+    zbox((1.5, 0.25, 0.1), (0, 0.85, 0.66))
+    for k in range(13):
+        zbox((0.1, 0.18, 0.025), (-0.66 + k * 0.11, 0.86, 0.76))
+    for k in range(9):
+        zbox((0.05, 0.1, 0.03), (-0.6 + k * 0.155, 0.82, 0.785))
+    box((0.9, 0.03, 0.28), (0, 0.6, 1.05), rot=(-15, 0, 0))
+    for x, y in ((-0.6, 0.6), (0.6, 0.6), (-0.1, -1.2)):
+        zcyl(0.06, 0.66, (x, y, 0.08), verts=6, r2=0.05)
+        zcyl(0.05, 0.08, (x, y, 0.0), verts=6)
+    zbox((0.3, 0.08, 0.4), (0, 0.45, 0.25))
+    for x in (-0.06, 0.0, 0.06):
+        zbox((0.03, 0.12, 0.02), (x, 0.52, 0.06), kind="g")
+    zbox((1.55, 2.3, 1.0), (0, -0.37, 0), kind="c")
+
+
+def build_hotel_bed():
+    """A king bed (foot toward +Y): base, mattress, a folded duvet, four pillows, a tall
+    upholstered headboard with a glowing reading strip."""
+    zbox((2.0, 2.15, 0.3), (0, 0, 0.05))
+    for x in (-0.95, 0.95):
+        for y in (-1.0, 1.0):
+            zbox((0.06, 0.06, 0.05), (x, y, 0))
+    zbox((1.94, 2.05, 0.25), (0, 0.02, 0.35))
+    zbox((1.98, 1.4, 0.07), (0, 0.38, 0.58))
+    box((1.98, 0.3, 0.1), (0, -0.3, 0.62), rot=(10, 0, 0))
+    for x in (-0.6, -0.2, 0.2, 0.6):
+        box((0.38, 0.22, 0.14), (x, -0.85, 0.68), rot=(-20, 0, 0))
+    zbox((2.3, 0.12, 1.35), (0, -1.13, 0.0))
+    for k in range(5):
+        zbox((0.42, 0.04, 1.1), (-0.92 + k * 0.46, -1.06, 0.15))
+    zbox((2.2, 0.03, 0.03), (0, -1.05, 1.32), kind="g")
+    zbox((2.3, 2.35, 0.75), (0, -0.05, 0), kind="c")
+
+
+def build_nightstand():
+    """Bedside table with a drawer and a lamp (glowing shade)."""
+    zbox((0.55, 0.45, 0.55), (0, 0, 0.0))
+    zbox((0.47, 0.02, 0.18), (0, 0.23, 0.3))
+    zbox((0.12, 0.02, 0.02), (0, 0.245, 0.38))
+    zcyl(0.08, 0.03, (0.05, -0.02, 0.55), verts=6)
+    zcyl(0.015, 0.3, (0.05, -0.02, 0.58), verts=4)
+    zcyl(0.16, 0.2, (0.05, -0.02, 0.82), verts=6, r2=0.11, kind="g")
+    zbox((0.55, 0.45, 0.6), (0, 0, 0), kind="c")
+
+
+def build_floor_lamp():
+    """A tall arc floor lamp: weighted base, a bent stem, a hanging glowing shade."""
+    zcyl(0.22, 0.05, (0, 0, 0), verts=8)
+    pts = [(0, 0, 0.05), (0, 0.0, 1.2), (0, 0.15, 1.8), (0, 0.5, 2.05), (0, 0.9, 2.0)]
+    for a, b in zip(pts, pts[1:]):
+        bar(a, b, 0.03)
+    cyl(0.2, 0.22, (0, 0.9, 1.84), verts=8, r2=0.08, kind="g")
+    zcyl(0.06, 2.0, (0, 0, 0), verts=6, kind="c")
+
+
+def build_luggage_cart():
+    """A brass bellhop cart: a carpeted deck on four castors, a hanging rail arch, two
+    suitcases and a garment bag."""
+    zbox((1.1, 0.65, 0.06), (0, 0, 0.2))
+    for x in (-0.48, 0.48):
+        for y in (-0.26, 0.26):
+            zcyl(0.06, 0.08, (x, y, 0.0), verts=6)
+            bar((x, y, 0.08), (x, y, 0.2), 0.03)
+    for x in (-0.53, 0.53):
+        bar((x, 0, 0.26), (x, 0, 1.8), 0.035)
+    bar((-0.53, 0, 1.8), (0.53, 0, 1.8), 0.035)
+    bar((-0.53, 0, 1.55), (0.53, 0, 1.55), 0.02)
+    zbox((0.6, 0.25, 0.42), (-0.2, 0.1, 0.26), rot=(0, 0, 4))
+    zbox((0.45, 0.2, 0.34), (0.25, -0.12, 0.26), rot=(0, 0, -8))
+    zbox((0.1, 0.03, 0.03), (-0.2, 0.1, 0.7))
+    box((0.4, 0.06, 1.0), (0.2, 0.0, 1.0), rot=(0, 0, 0))
+    zbox((1.15, 0.7, 1.85), (0, 0, 0), kind="c")
+
+
+def build_housekeeping_cart():
+    """A housekeeping trolley: three shelves of folded towels and supplies, a linen bag on a
+    frame at one end, a bin bag at the other."""
+    for z in (0.15, 0.55, 0.95):
+        zbox((1.2, 0.5, 0.03), (0, 0, z))
+    for x in (-0.58, 0.58):
+        for y in (-0.23, 0.23):
+            bar((x, y, 0.08), (x, y, 1.0), 0.03)
+            zcyl(0.05, 0.04, (x, y, 0.0), verts=6)
+    for k in range(4):
+        zbox((0.24, 0.32, 0.18), (-0.42 + k * 0.28, 0.0, 0.58))
+        zbox((0.24, 0.32, 0.12), (-0.42 + k * 0.28, 0.0, 0.18))
+    for k in range(3):
+        zcyl(0.04, 0.16, (-0.3 + k * 0.12, 0.08, 0.98), verts=5)
+    bar((0.62, -0.25, 1.0), (0.95, -0.25, 1.0), 0.025)
+    bar((0.62, 0.25, 1.0), (0.95, 0.25, 1.0), 0.025)
+    bar((0.95, -0.25, 1.0), (0.95, 0.25, 1.0), 0.025)
+    zbox((0.3, 0.45, 0.75), (0.8, 0, 0.2), rot=(0, 0, 0))
+    ico(0.24, (-0.78, 0.0, 0.32), jitter=0.15, scale=(1, 1, 1.2))
+    zbox((1.6, 0.55, 1.05), (0.12, 0, 0), kind="c")
+
+
+def build_lobby_fountain():
+    """The Zenith's lobby fountain: an octagonal basin with a lip, a faceted pedestal rising
+    through two tiers of bowls, glowing water sheets in each and a crown of jets."""
+    lathe([(3.0, 0.0), (3.0, 0.55), (2.75, 0.62), (2.7, 0.15), (0.0, 0.15)], 8, spin=22.5)
+    zcyl(2.68, 0.02, (0, 0, 0.42), verts=8, spin=22.5, kind="g")
+    lathe([(0.6, 0.15), (0.45, 1.1), (0.32, 2.2), (0.24, 3.1), (0.0, 3.3)], 8, twist=1.0, spin=22.5)
+    lathe([(0.35, 1.2), (1.6, 1.45), (1.75, 1.62), (1.5, 1.66), (0.38, 1.5)], 8, spin=22.5)
+    zcyl(1.5, 0.02, (0, 0, 1.62), verts=8, spin=22.5, kind="g")
+    lathe([(0.26, 2.3), (0.95, 2.48), (1.05, 2.6), (0.9, 2.63), (0.28, 2.5)], 8, spin=22.5)
+    zcyl(0.88, 0.02, (0, 0, 2.6), verts=8, spin=22.5, kind="g")
+    for k in range(8):
+        a = math.radians(k * 45 + 22.5)
+        bar((1.62 * math.cos(a), 1.62 * math.sin(a), 1.6), (2.3 * math.cos(a), 2.3 * math.sin(a), 0.45), 0.015,
+            kind="g")
+        bar((0.95 * math.cos(a), 0.95 * math.sin(a), 2.58), (1.5 * math.cos(a), 1.5 * math.sin(a), 1.66), 0.012,
+            kind="g")
+    for k in range(6):
+        a = math.radians(k * 60)
+        bar((0.1 * math.cos(a), 0.1 * math.sin(a), 3.2), (0.45 * math.cos(a), 0.45 * math.sin(a), 3.75), 0.012,
+            kind="g")
+    zcyl(3.0, 0.62, (0, 0, 0), verts=8, kind="c")
+
+
+def build_sectional_sofa():
+    """Garett's L-shaped sectional (the long side faces +Y): a low plinth, deep seat cushions,
+    a back rail along the rear and the left return, loose cushions."""
+    W, D = 3.4, 1.0
+    zbox((W, D, 0.12), (0, 0, 0.0))
+    zbox((1.0, 1.4, 0.12), (-W / 2 + 0.5, 1.2, 0.0))
+    for k in range(3):
+        zbox((W / 3 - 0.03, D - 0.25, 0.16), (-W / 2 + (k + 0.5) * W / 3, 0.1, 0.12))
+    zbox((0.97, 1.37, 0.16), (-W / 2 + 0.5, 1.2, 0.12))
+    zbox((W, 0.24, 0.5), (0, -D / 2 + 0.12, 0.12))
+    zbox((0.24, 2.4, 0.5), (-W / 2 + 0.12, 0.7, 0.12))
+    zbox((0.2, D, 0.42), (W / 2 - 0.1, 0, 0.12))
+    for x, rz in ((-0.9, 8), (0.1, -6), (0.95, 12)):
+        box((0.48, 0.16, 0.42), (x, -0.27, 0.48), rot=(-14, 0, rz))
+    zbox((W, D, 0.62), (0, 0, 0), kind="c")
+    zbox((1.0, 1.4, 0.62), (-W / 2 + 0.5, 1.2, 0), kind="c")
+
+
+def build_locker_bank():
+    """Five staff lockers (doors toward +Y) with vents, handles and a bench step."""
+    W, D, H = 2.0, 0.5, 1.9
+    zbox((W, D, H), (0, 0, 0))
+    for k in range(5):
+        x = -W / 2 + 0.2 + k * 0.4
+        zbox((0.37, 0.02, 1.75), (x, D / 2, 0.08))
+        for z in (1.45, 1.52, 1.59):
+            zbox((0.2, 0.02, 0.015), (x, D / 2 + 0.012, z))
+        zbox((0.03, 0.03, 0.12), (x + 0.12, D / 2 + 0.02, 0.95))
+        zbox((0.06, 0.012, 0.025), (x, D / 2 + 0.018, 1.7), kind="g")
+    zbox((W, D, H), (0, 0, 0), kind="c")
+
+
+def build_security_console():
+    """A curved security console (operators sit on the +Y side): three desk segments, a row of
+    three screens on arms, keyboards and a glowing status strip."""
+    for k in (-1, 0, 1):
+        a = math.radians(k * 25)
+        cx, cy = 1.2 * math.sin(a), 1.2 * (math.cos(a) - 1) * -1 - 0.0
+        zbox((1.0, 0.7, 0.05), (cx, -cy, 0.74), rot=(0, 0, -k * 25))
+        zbox((0.95, 0.06, 0.7), (cx - 0.33 * math.sin(a), -cy - 0.33 * math.cos(a) + 0.0, 0.04), rot=(0, 0, -k * 25))
+        sx, sy = cx - 0.25 * math.sin(a), -cy - 0.25 * math.cos(a)
+        bar((sx, sy, 0.79), (sx, sy, 1.05), 0.04)
+        box((0.8, 0.04, 0.48), (sx, sy, 1.25), rot=(-8, 0, -k * 25))
+        box((0.74, 0.01, 0.42), (sx + 0.02 * math.sin(a), sy + 0.03 * math.cos(a), 1.25), rot=(-8, 0, -k * 25), kind="g")
+        zbox((0.45, 0.16, 0.02), (cx + 0.1 * math.sin(a), -cy + 0.15 * math.cos(a), 0.79), rot=(0, 0, -k * 25))
+    zbox((2.8, 0.02, 0.02), (0, 0.36, 0.72), kind="g")
+    zbox((2.9, 0.9, 1.5), (0, -0.05, 0), kind="c")
+
+
+def build_ice_machine():
+    """Corridor ice and vending alcove unit: a cabinet with a lit front panel and a tray."""
+    zbox((0.8, 0.7, 1.8), (0, 0, 0))
+    zbox((0.6, 0.02, 0.5), (0, 0.35, 1.1), kind="g")
+    zbox((0.5, 0.15, 0.04), (0, 0.38, 0.75))
+    zbox((0.3, 0.05, 0.2), (0, 0.36, 0.85))
+    for z in (0.15, 0.25, 0.35):
+        zbox((0.6, 0.02, 0.02), (0, 0.36, z))
+    zbox((0.82, 0.72, 1.82), (0, 0, 0), kind="c")
+
+
+def build_concierge_podium():
+    """A concierge / maitre d' podium: a tapered lectern with a sloped top, a small brass lamp
+    and a reservation book."""
+    prism([(-0.35, 0.0), (0.35, 0.0), (0.3, 1.05), (-0.3, 1.05)], 0.45, axis="Y")
+    box((0.7, 0.55, 0.04), (0, 0.02, 1.1), rot=(-12, 0, 0))
+    zbox((0.3, 0.22, 0.03), (-0.08, 0.05, 1.12), rot=(-12, 0, 0))
+    rod((0.25, -0.15, 1.1), (0.22, -0.05, 1.4), 0.01, 4)
+    cyl(0.07, 0.08, (0.2, -0.0, 1.38), rot=(70, 0, 0), verts=6, r2=0.03, kind="g")
+    zbox((0.6, 0.02, 0.03), (0, 0.24, 0.12), kind="g")
+    zbox((0.72, 0.6, 1.15), (0, 0, 0), kind="c")
+
+
+# =================================================================================
 PROPS = [
     ("market", ["market_stall", "produce_crate", "produce_pile", "produce_melons", "lantern", "string_lights",
                 "torii_gate", "noodle_cart"]),
@@ -2354,6 +2612,9 @@ PROPS = [
     ("complex2", ["grand_desk", "security_scanner", "turnstile", "monitor_wall", "linear_pendant", "exec_desk",
                   "exec_chair", "bookshelf", "lobby_sculpture", "crac_unit", "conference_table", "wall_display",
                   "kiosk", "stanchion", "server_rack_lite"]),
+    ("hotel2", ["chandelier", "round_table", "dining_chair", "grand_piano", "hotel_bed", "nightstand", "floor_lamp",
+                "luggage_cart", "housekeeping_cart", "lobby_fountain", "sectional_sofa", "locker_bank",
+                "security_console", "ice_machine", "concierge_podium"]),
 ]
 
 

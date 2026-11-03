@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## See docs/specs/16-props.md.
 
 const HANGING: Array[String] = ["lantern", "pendant_lamp", "string_lights", "cable_tray", "swing_seat",
-	"tunnel_light", "linear_pendant"]
+	"tunnel_light", "linear_pendant", "chandelier"]
 ## Wall-mounted alley props: origin on the wall (Godot +Z side), not at the base (spec 21).
 const WALL: Array[String] = ["ac_unit", "fire_escape", "neon_sign_vertical", "neon_sign_box", "wall_lamp",
 	"laundry_line"]
