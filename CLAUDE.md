@@ -37,7 +37,7 @@ timeout 250 godot --headless --path . -s -d --remote-debug tcp://127.0.0.1:0 \
   - `gen_chase.py` → `scenes/story/chase_level.tscn`
   - `gen_test_room.py` → `scenes/world/test_room.tscn`
   - `gen_alley.py` → `scenes/levels/alley_level.tscn` (the Alley; `scenes/levels/alley.tscn` wraps it with Main, the player and `AlleyStory`)
-- **All audio, music included, is generated in code** (user's decision, spec 18):
+- **All audio, music included, is generated in code** (user's decision, spec 18), except the prologue's `terminal_breach.ogg` (user-supplied, DECISIONS #29):
   - Run the generators with `audio-python` (a wrapper for `~/.local/opt/audio-venv`, which has numpy, scipy and soundfile; the system python has no pip): `audio-python tools/gen_sfx.py [--only a,b]` → `assets/audio/sfx/*.wav`, and `audio-python tools/gen_music.py [--only slot]` → `assets/audio/music/<slot>.ogg`.
   - Shared DSP is in `tools/audio_dsp.py`.
   - Nobody can listen headless, so check with `audio-python tools/analyze_audio.py [dir]` (peak/RMS/brightness/loop-seam table; flags CLIP, QUIET, SEAM?), then ask the user to listen.
@@ -47,7 +47,7 @@ timeout 250 godot --headless --path . -s -d --remote-debug tcp://127.0.0.1:0 \
 - **Models are scripted Blender**: `blender -b --factory-startup --python tools/blender/build_<x>.py -- <out>`, then `godot --headless --path . --import`.
   - `build_rig.py -- assets/models/characters/rig_clean.glb`: **the character body in use**. The angular clean body as 19 rigid parts plus a 22-bone armature with Mixamo names (`mixamorig:Hips` … `ToeBase`), each part 100 % on one bone. It reuses `build_angular_character.py`.
   - `build_angular_character.py --jitter 0` → `angular_clean.glb` (the unrigged original)
-  - `build_weapons.py` (rifle, shotgun, blade; imports `build_pistol.py`), `build_gear.py`, `build_kit.py`, `build_props.py` (77 props plus `manifest.json`), `build_vehicles.py`, `build_pistol.py`
+  - `build_weapons.py` (rifle, shotgun, blade; imports `build_pistol.py`), `build_gear.py`, `build_kit.py`, `build_props.py` (92 props plus `manifest.json`; `complex2` = the prologue's desk, scanners, exec furniture, CRAC units, rack_lite...), `build_vehicles.py`, `build_pistol.py`
   - `build_smooth_character.py` and `build_character.py` are kept alternatives.
   - Convention: Blender is Z-up facing +Y (Godot −Z); character parts have their origins on the `NeonMannequin` joints (rig parts sit at the world origin, skinned); `Glow_*` objects render as solid light.
 
@@ -55,7 +55,7 @@ timeout 250 godot --headless --path . -s -d --remote-debug tcp://127.0.0.1:0 \
 
 ### Game flow
 The main scene is `scenes/missions/prologue.tscn`. The game runs as a chain of scenes:
-1. **Prologue** (the complex mission). Enter on its end card continues via `Main.next_scene`.
+1. **Prologue** (the complex mission, spec 09): starts in the lobby (talk to the clerk, the alarm cutscene synced to the beat drop of Terminal Breach), one enemy group per area, the elevator, the target. Enter on its end card continues via `Main.next_scene`.
 2. `story/park.tscn`
 3. `story/chase.tscn`
 4. `story/wake.tscn`
@@ -74,7 +74,7 @@ The main scene is `scenes/missions/prologue.tscn`. The game runs as a chain of s
 | `Surge` | Holds the meter, eases `Engine.time_scale`, exposes `blend` (0..1) and `player_time_scale()`, and provides `force(seconds)` for scripted slow motion. |
 | `WorldClock` | Publishes the `world_time` global shader uniform. |
 | `Sfx` | `play()` plays on the Player bus, which stays crisp. `play_at()` plays on the World bus, which pitches down and low-passes with `Surge.blend`. Playback is skipped in headless runs. |
-| `Music` | Music slots (`assets/audio/music/<slot>.ogg`): `play()`, `stop()`, and `play_layered(explore, combat)`, which crossfades the combat layer on `GameEvents.encounter_started`/`encounter_cleared`. `Main` exports `music_explore`/`music_combat`/`music_single`; story scripts use `StoryScript.music()`. |
+| `Music` | Music slots (`assets/audio/music/<slot>.ogg`): `play()`, `stop()`, and `play_layered(explore, combat)`, which crossfades the combat layer on `GameEvents.encounter_started`/`encounter_cleared`. `Main` exports `music_explore`/`music_combat`/`music_single`; story scripts use `StoryScript.music()`. `play_song(slot, from, fade, jump_from, jump_to)` + `song_position()` (real playback position incl. mix time and output latency) for beat-synced story beats (the prologue's drop). |
 | `Ambience` | Crossfading looped beds (`amb_*`): a scene default (`Main.ambience_bed`, `StoryScript.ambience()`) plus `AreaZone.ambience` zones (the smallest zone wins; `"none"` = silence). |
 | `Story` | A CanvasLayer for subtitles, prompts, fades, title cards, the colour grade and crash cracks. Real time; persists across scenes. |
 
@@ -126,6 +126,7 @@ Getting this wrong is the main source of Surge bugs.
 - **Hits:** weapon hitscan hits `Hitbox` areas, which forward to an ancestor's `take_hit(damage, point, dir, is_head) -> bool`. `ArmorPiece` extends `Hitbox`: armour absorbs shots, then breaks off as `ArmorDebris`. The player takes `take_damage(amount, from_position)`.
 - **Executions (X, spec 21):** `Arsenal.try_execute()` on an unarmoured enemy in reach: snap, the claw goes through, `Grunt.impale()` then `finish_execution()` → `Shatter.spawn_slow()` (facets crack outward from the wound while the victim's line model fades); +30 health and a full Surge refill. The HUD shows `X  EXECUTE` via `GameEvents.action_hint`. `Player.look_locked`/`invulnerable` are held during it (damage ≥ 500, e.g. cars, still kills).
 - **Alley systems (spec 21):** `Grunt.weapon_kind` (gun/pipe/knife melee thugs), `Grunt.unaware` + `idle_pose` (wakes on sight, touch, damage or `GameEvents.noise_made` from gunfire), `Grunt.drops` (spawns a `WeaponPickup`; `Arsenal.give()` adds weapons mid-level from the disabled spare nodes). `Squad` = hand-placed grunts with the encounter interface; `HasWeapon` = a MissionStep condition. `TrafficLane` = pooled cars in world time that kill (kill boxes). `FireFx` (fire/steam particles), `Flicker` (blinking tubes/lights; children `dynamic`). `Main.surge_seconds` caps the meter per scene (2 s in the Alley). Tutorial cards: `GameEvents.tutorial_shown`. `WaveSpawner.melee_chance`, `stagger`, `route_forward`/`min_ahead` (spawn points ahead only). `SpawnDoor` = inaccessible door spawn point (enemies walk out via `Grunt.enter_from_door`). Grunts avoid traffic (`TrafficLane.on_road`/`escape_from`) except mid-aim.
+- **Prologue systems (spec 09):** `PrologueStory` (the `Story` node: lobby dialogue, alarm cutscene on `Music.song_position()`, Rhett's stand-in body for third-person shots), `Clerk`, `LobbyGuard` (a held Grunt subclass: walks to a post and aims without firing until `release()`), `CityTraffic` (shader-moved car streaks + lamps), `BackdropCull` (hides the city / rack / pod subtrees, each with its own StaticBatcher, where they can't be seen). `PrologueMain` leaves the music to the story.
 - **Enemies:** `Grunt.variant` is grunt, armored or heavy. `WaveSpawner` can play radio chatter (`scripts/world/chatter.gd`) and let plain grunts flee (`can_flee`); fleeing grunts don't block the clear. Its outfit comes from `Outfit` (slot rules allow only one hat). `WaveSpawner` starts from a child `Trigger` and picks variants by weight. Death shatters the visual into its facets (`Shatter`, one MultiMesh, world time).
 
 ## Conventions

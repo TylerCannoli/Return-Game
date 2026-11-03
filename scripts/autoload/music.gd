@@ -52,6 +52,7 @@ func _process(_delta: float) -> void:
 	var real_delta: float = minf((now - _last_usec) / 1_000_000.0, 0.1)
 	_last_usec = now
 	advance(real_delta, now)
+	_tick_song()
 
 
 ## Steps the combat crossfade by [param real_delta] seconds at time [param now_usec].
@@ -88,6 +89,7 @@ static func has_slot(slot: String) -> bool:
 ## seconds. Playing the slot that is already on is a no-op. Missing file: the
 ## old music fades out and nothing replaces it.
 func play(slot: String, fade: float = 2.0) -> void:
+	_song_start_usec = -1
 	_reset_combat()
 	if slot == current_slot and combat_slot == "" and _main != null:
 		return
@@ -104,6 +106,7 @@ func play(slot: String, fade: float = 2.0) -> void:
 ## Calling it again with the same pair keeps the tracks going (death restart)
 ## and drops back to the explore layer.
 func play_layered(explore_slot: String, combat_slot_name: String, fade: float = 2.0) -> void:
+	_song_start_usec = -1
 	_reset_combat()
 	var was_mixed: bool = combat_mix > 0.0
 	combat_mix = 0.0
@@ -123,6 +126,7 @@ func play_layered(explore_slot: String, combat_slot_name: String, fade: float = 
 
 ## Fades the music out over [param fade] real seconds.
 func stop(fade: float = 1.5) -> void:
+	_song_start_usec = -1
 	_reset_combat()
 	combat_mix = 0.0
 	_fade_out(_main, fade)
@@ -206,3 +210,76 @@ func _apply_mix() -> void:
 		_main.volume_db = volume_db + linear_to_db(maxf(e, 0.001))
 	if _combat.stream != null:
 		_combat.volume_db = volume_db + linear_to_db(maxf(c, 0.001))
+
+
+# --- Song sync (the prologue's Terminal Breach, DECISIONS #29, spec 09) ----------------
+# A one-off track started at an offset, whose position the story reads to land beats
+# (the lobby cutscene ends exactly on the drop). Plays once (no loop flag); an optional
+# jump [member _jump_from] -> [member _jump_to] seeks back at a quiet break so it can
+# run under a longer mission without a gap.
+
+var _song_start_usec: int = -1
+var _song_offset: float = 0.0
+var _jump_from: float = -1.0
+var _jump_to: float = 0.0
+
+
+## Plays [param slot] once from [param from_seconds] (fade-in over [param fade] real
+## seconds; 0 = hard start). When the position reaches [param jump_from] (> 0) it seeks
+## to [param jump_to]. Replaces whatever is playing.
+func play_song(slot: String, from_seconds: float, fade: float = 0.0, jump_from: float = -1.0,
+		jump_to: float = 0.0) -> void:
+	_reset_combat()
+	combat_mix = 0.0
+	_fade_out(_combat, 0.3)
+	_combat = null
+	combat_slot = ""
+	_fade_out(_main, maxf(fade, 0.3))
+	var p: AudioStreamPlayer = AudioStreamPlayer.new()
+	p.bus = BUS
+	p.tree_exiting.connect(p.stop)
+	if has_slot(slot):
+		p.stream = load(slot_path(slot)) as AudioStream
+	add_child(p)
+	if fade > 0.0:
+		p.volume_db = SILENT_DB
+		_tween(p, volume_db, fade)
+	else:
+		p.volume_db = volume_db
+	_main = p
+	current_slot = slot
+	_song_offset = from_seconds
+	_song_start_usec = Time.get_ticks_usec()
+	_jump_from = jump_from
+	_jump_to = jump_to
+	if p.stream != null and not _headless:
+		p.play(from_seconds)
+
+
+## True while a play_song() track is the current music.
+func is_song(slot: String) -> bool:
+	return _song_start_usec >= 0 and current_slot == slot and _main != null
+
+
+## Seconds into the song that are being heard right now: the player's position plus the
+## time since the last mix, minus the output latency (Godot's sync recipe), so it stays
+## on the beat through frame hitches. Without audio (headless, missing file) a real-time
+## clock from the start offset stands in. -1 when no song is on.
+func song_position() -> float:
+	if _song_start_usec < 0 or _main == null or not is_instance_valid(_main):
+		return -1.0
+	if _main.playing:
+		return _main.get_playback_position() + AudioServer.get_time_since_last_mix() \
+				- AudioServer.get_output_latency()
+	return _song_offset + (Time.get_ticks_usec() - _song_start_usec) / 1_000_000.0
+
+
+func _tick_song() -> void:
+	if _jump_from <= 0.0 or _song_start_usec < 0 or _main == null or not is_instance_valid(_main):
+		return
+	if song_position() < _jump_from:
+		return
+	if _main.playing:
+		_main.seek(_jump_to)
+	# Keep the stand-in clock consistent with the jump.
+	_song_offset -= _jump_from - _jump_to

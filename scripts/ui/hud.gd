@@ -103,6 +103,8 @@ func _on_player_died() -> void:
 func _on_wave_changed(wave: int, total: int) -> void:
 	_wave = wave
 	_wave_total = total
+	if total <= 1:
+		return  # one group per area (DECISIONS #31): no wave banner
 	_banner_text = "WAVE %d / %d" % [wave, total]
 	_banner_color = Color.WHITE
 	_banner_until_usec = Time.get_ticks_usec() + 2_000_000
@@ -235,7 +237,7 @@ func _draw_overlay() -> void:
 	if _wave > 0:
 		var enemies_left: int = get_tree().get_nodes_in_group("enemies").filter(
 			func(n: Node) -> bool: return not n.is_queued_for_deletion()).size()
-		_overlay.draw_string(font_h, Vector2(0.0, 52.0), "WAVE %d/%d   ·   %d LEFT" % [_wave, _wave_total, enemies_left],
+		_overlay.draw_string(font_h, Vector2(0.0, 52.0), ("WAVE %d/%d   ·   %d LEFT" % [_wave, _wave_total, enemies_left]) if _wave_total > 1 else "%d LEFT" % enemies_left,
 			HORIZONTAL_ALIGNMENT_CENTER, view.x, 18, Color(1, 1, 1, 0.8))
 
 	# Objective (top left) and waypoint marker.
