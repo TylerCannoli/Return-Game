@@ -251,6 +251,7 @@ func _draw_overlay() -> void:
 	var ammo_col: Color = Color(1, 1, 1, 0.9) if _ammo > 0 else kill_color
 	_overlay.draw_string(font_a, Vector2(view.x - 220.0, view.y - bar_bottom_margin + 6.0), ammo_text,
 		HORIZONTAL_ALIGNMENT_RIGHT, 160.0, 28, ammo_col)
+	_draw_arsenal(view, font_a)
 
 	# Surge meter.
 	var meter: SurgeMeter = Surge.meter
@@ -304,6 +305,41 @@ func _draw_waypoint(view: Vector2, font: Font) -> void:
 	if player != null:
 		var dist: int = roundi(player.global_position.distance_to(_waypoint))
 		_overlay.draw_string(font, p + Vector2(-30, 26), "%d m" % dist, HORIZONTAL_ALIGNMENT_CENTER, 60.0, 14, col)
+
+
+## Weapon name above the ammo; grenades and the blade cooldown below it (spec 19).
+func _draw_arsenal(view: Vector2, font: Font) -> void:
+	var arsenal: Arsenal = get_tree().get_first_node_in_group("arsenal") as Arsenal
+	if arsenal == null or not arsenal.is_visible_in_tree():
+		return
+	var accent: Color = Color(0.45, 0.85, 1.0)
+	var right: float = view.x - 60.0
+	var w: Weapon = arsenal.current_weapon()
+	if w != null:
+		var slot: String = "%d  %s" % [arsenal.current_index() + 1, w.weapon_name]
+		_overlay.draw_string(font, Vector2(right - 260.0, view.y - bar_bottom_margin - 26.0), slot,
+			HORIZONTAL_ALIGNMENT_RIGHT, 260.0, 14, Color(accent, 0.85))
+	var row_y: float = view.y - bar_bottom_margin + 26.0
+	# Grenades: one diamond each, then the key.
+	var count: int = arsenal.grenade_count()
+	var gx: float = right - 14.0
+	_overlay.draw_string(font, Vector2(gx, row_y + 5.0), "G", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.6))
+	gx -= 14.0
+	for i: int in maxi(count, 1):
+		var c: Vector2 = Vector2(gx - i * 15.0, row_y)
+		var pts: PackedVector2Array = PackedVector2Array([c + Vector2(0, -6), c + Vector2(5, 0), c + Vector2(0, 6), c + Vector2(-5, 0)])
+		if count > 0:
+			_overlay.draw_colored_polygon(pts, Color(1.0, 0.45, 0.4, 0.9))
+		pts.append(pts[0])
+		_overlay.draw_polyline(pts, Color(1.0, 0.45, 0.4, 0.9 if count > 0 else 0.35), 1.5, true)
+	# Blade: label plus a bar that fills over the cooldown.
+	var bx: float = gx - maxi(count, 1) * 15.0 - 110.0
+	var ready: float = arsenal.melee_ready_fraction()
+	var bc: Color = Color.WHITE if ready >= 1.0 else accent
+	_overlay.draw_string(font, Vector2(bx, row_y + 5.0), "BLADE [V]", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(bc, 0.8))
+	var bar: Rect2 = Rect2(Vector2(bx, row_y + 9.0), Vector2(62.0, 2.0))
+	_overlay.draw_rect(bar, Color(1, 1, 1, 0.15), true)
+	_overlay.draw_rect(Rect2(bar.position, Vector2(bar.size.x * ready, bar.size.y)), Color(bc, 0.85), true)
 
 
 ## Story scenes: only the objective line and waypoint.

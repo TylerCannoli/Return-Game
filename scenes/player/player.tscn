@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/player/pistol.tscn" id="2_pistol"]
+[ext_resource type="PackedScene" path="res://scenes/player/arsenal.tscn" id="2_arsenal"]
 
 [sub_resource type="CapsuleShape3D" id="Shape_body"]
 resource_local_to_scene = true
@@ -28,5 +28,5 @@ current = true
 fov = 80.0
 near = 0.05
 
-[node name="Pistol" parent="Head/Camera" instance=ExtResource("2_pistol")]
+[node name="Arsenal" parent="Head/Camera" instance=ExtResource("2_arsenal")]
 unique_name_in_owner = true

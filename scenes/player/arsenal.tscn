@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player/arsenal.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/player/pistol.tscn" id="2_pistol"]
+[ext_resource type="PackedScene" path="res://scenes/player/rifle.tscn" id="3_rifle"]
+[ext_resource type="PackedScene" path="res://scenes/player/shotgun.tscn" id="4_shotgun"]
+
+[node name="Arsenal" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Pistol" parent="." instance=ExtResource("2_pistol")]
+
+[node name="Rifle" parent="." instance=ExtResource("3_rifle")]
+
+[node name="Shotgun" parent="." instance=ExtResource("4_shotgun")]
