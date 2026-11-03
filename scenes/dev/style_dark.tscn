@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/dev/style_dark.gd" id="1"]
+[ext_resource type="Environment" path="res://scenes/world/neon_environment.tres" id="2"]
+[ext_resource type="Shader" path="res://shaders/neon_floor.gdshader" id="3"]
+
+[sub_resource type="ShaderMaterial" id="FloorMat"]
+shader = ExtResource("3")
+shader_parameter/base_color = Color(0.004, 0.004, 0.009, 1)
+shader_parameter/line_color_a = Color(0.2, 0.4, 1, 1)
+shader_parameter/line_color_b = Color(0.55, 0.25, 1, 1)
+shader_parameter/gradient_start_x = -4.0
+shader_parameter/gradient_end_x = 4.0
+shader_parameter/line_energy = 0.06
+shader_parameter/cell_size = 1.0
+shader_parameter/line_width = 0.012
+shader_parameter/surface_roughness = 0.03
+
+[sub_resource type="PlaneMesh" id="Floor"]
+material = SubResource("FloorMat")
+size = Vector2(40, 40)
+
+[node name="StyleDark" type="Node3D"]
+script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("2")
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+mesh = SubResource("Floor")
+cast_shadow = 0
+
+[node name="KeyBlue" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.766, 0.321, -0.557, 0, 0.866, 0.5, 0.643, -0.383, 0.664, 0, 4, 0)
+light_color = Color(0.45, 0.6, 1, 1)
+light_energy = 0.7
+shadow_enabled = true
+
+[node name="RimMagenta" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, 3.2, 2.5)
+light_color = Color(0.9, 0.2, 1, 1)
+light_energy = 3.0
+omni_range = 9.0
+light_specular = 0.0
+
+[node name="RimCyan" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 3.2, 2.5)
+light_color = Color(0.2, 0.55, 1, 1)
+light_energy = 3.0
+omni_range = 9.0
+light_specular = 0.0
