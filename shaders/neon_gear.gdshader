@@ -67,7 +67,7 @@ void fragment() {
 			discard;
 		}
 		float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), rim_power);
-		ALBEDO = mix(armour_base, c * 0.03, fill);
+		ALBEDO = mix(armour_base, c * 0.03 * step(0.001, fill_energy + rim_energy), fill);
 		METALLIC = mix(0.7, 0.0, fill);
 		ROUGHNESS = mix(0.3, 0.35, fill);
 		SPECULAR = mix(0.5, 0.0, fill);
