@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/levels/plaza_level.tscn" id="2_level"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
+[ext_resource type="Script" path="res://scripts/main.gd" id="5_main"]
+[ext_resource type="Script" path="res://scripts/plaza/plaza_story.gd" id="6_story"]
+[ext_resource type="Script" path="res://scripts/ui/cred_hud.gd" id="7_cred"]
+
+[sub_resource type="Environment" id="Environment_plaza"]
+background_mode = 1
+background_color = Color(0.008, 0.006, 0.02, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.12, 0.08, 0.16, 1)
+ambient_light_energy = 0.4
+tonemap_mode = 3
+tonemap_white = 6.0
+ssr_enabled = true
+ssr_max_steps = 64
+ssr_fade_in = 0.15
+ssr_fade_out = 2.0
+ssr_depth_tolerance = 0.4
+glow_enabled = true
+glow_levels/1 = 0.0
+glow_levels/2 = 0.6
+glow_levels/3 = 1.0
+glow_levels/4 = 0.8
+glow_levels/5 = 0.6
+glow_levels/6 = 0.3
+glow_intensity = 1.4
+glow_strength = 1.0
+glow_bloom = 0.08
+glow_blend_mode = 1
+glow_hdr_threshold = 1.0
+fog_enabled = true
+fog_light_color = Color(0.11, 0.05, 0.16, 1)
+fog_density = 0.008
+fog_sky_affect = 0.0
+fog_height = 6.0
+fog_height_density = 0.02
+
+[node name="PlazaMain" type="Node3D"]
+script = ExtResource("5_main")
+next_scene = "res://scenes/levels/hotel.tscn"
+surge_seconds = 2.0
+ambience_bed = "amb_city"
+music_explore = "district_explore"
+music_combat = "district_combat"
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_plaza")
+
+[node name="Level" parent="." instance=ExtResource("2_level")]
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12)
+loadout = Array[String](["pistol"])
+grenades = 0
+
+[node name="Hud" parent="." instance=ExtResource("4_hud")]
+
+[node name="CredHud" type="CanvasLayer" parent="."]
+script = ExtResource("7_cred")
+
+[node name="PlazaStory" type="Node" parent="."]
+script = ExtResource("6_story")

@@ -1390,6 +1390,162 @@
    "glow": true,
    "collision": 1,
    "tris": 48
+  },
+  {
+   "name": "limo",
+   "category": "plaza",
+   "size": [
+    2.31,
+    7.36,
+    1.393
+   ],
+   "min_z": 0.017,
+   "glow": true,
+   "collision": 1,
+   "tris": 780
+  },
+  {
+   "name": "statue",
+   "category": "plaza",
+   "size": [
+    2.4,
+    2.4,
+    5.142
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 200
+  },
+  {
+   "name": "fountain_tiers",
+   "category": "plaza",
+   "size": [
+    4.435,
+    4.435,
+    4.1
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 264
+  },
+  {
+   "name": "news_kiosk",
+   "category": "plaza",
+   "size": [
+    2.602,
+    2.589,
+    3.02
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 292
+  },
+  {
+   "name": "guard_booth",
+   "category": "plaza",
+   "size": [
+    2.42,
+    2.46,
+    2.78
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 132
+  },
+  {
+   "name": "boom_barrier",
+   "category": "plaza",
+   "size": [
+    5.012,
+    0.59,
+    1.27
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 80
+  },
+  {
+   "name": "bollard_light",
+   "category": "plaza",
+   "size": [
+    0.28,
+    0.28,
+    0.91
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 56
+  },
+  {
+   "name": "banner_pole",
+   "category": "plaza",
+   "size": [
+    2.5,
+    0.44,
+    8.22
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 156
+  },
+  {
+   "name": "hedge_planter",
+   "category": "plaza",
+   "size": [
+    3.1,
+    1.02,
+    1.17
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 48
+  },
+  {
+   "name": "revolving_door",
+   "category": "plaza",
+   "size": [
+    3.02,
+    3.02,
+    2.95
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 252
+  },
+  {
+   "name": "valet_stand",
+   "category": "plaza",
+   "size": [
+    0.62,
+    0.515,
+    1.54
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 36
+  },
+  {
+   "name": "street_clock",
+   "category": "plaza",
+   "size": [
+    1.09,
+    0.82,
+    4.27
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 156
   }
  ]
 }
