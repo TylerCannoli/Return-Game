@@ -15,7 +15,7 @@ environment = ExtResource("1_env")
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.94, 0.12, -0.32, 0, 0.94, 0.35, 0.34, -0.33, 0.88, 0, 10, 0)
 light_color = Color(1, 0.82, 0.6, 1)
-light_energy = 0.2
+light_energy = 0.5
 
 [node name="Level" parent="." instance=ExtResource("2_level")]
 unique_name_in_owner = true

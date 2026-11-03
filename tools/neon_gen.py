@@ -345,19 +345,27 @@ def shell(parent, x0, x1, z0, z1, height, color, door=None, glass_side=None, thi
         box(parent, "Ceiling", ((x0 + x1) / 2, y0 + height, (z0 + z1) / 2), (x1 - x0, 0.4, z1 - z0), color, panel=0.5)
 
 
-def floor_plane(name, x0, x1, z0, z1, col_a, col_b, y=0.004, energy=0.7, cell=2.0, surface=None, paving=None):
+def paving_shader():
+    """The neon_paving shader's ext resource id, registered on first use."""
+    global PAVING_SHADER
+    if PAVING_SHADER is None:
+        PAVING_SHADER = S.ext_res("Shader", "res://shaders/neon_paving.gdshader")
+    return PAVING_SHADER
+
+
+def floor_plane(name, x0, x1, z0, z1, col_a, col_b, y=0.004, energy=0.7, cell=2.0, surface=None, paving=None,
+                params=None):
     """Visual floor. surface: footstep surface for this rect (group floor_surface; spec 18).
     Floor rects win over the ground collider's own surface when the feet are at their height.
     paving: None = the glowing grid (neon_floor); 0 flagstones, 1 wet asphalt (no lines,
-    DECISIONS #27), 2 hex tiles (neon_paving)."""
-    global PAVING_SHADER
+    DECISIONS #27), 2 hex tiles, 3 matte grass (neon_paving). params: extra shader
+    parameters (Godot literals), e.g. {"puddle_amount": 0.0}."""
     shader = FLOOR_SHADER
     extra = {}
     if paving is not None:
-        if PAVING_SHADER is None:
-            PAVING_SHADER = S.ext_res("Shader", "res://shaders/neon_paving.gdshader")
-        shader = PAVING_SHADER
+        shader = paving_shader()
         extra = {"shader_parameter/pattern": paving}
+        extra.update({f"shader_parameter/{k}": v for k, v in (params or {}).items()})
     mat = S.sub_res("ShaderMaterial", {
         "shader": f'ExtResource("{shader}")',
         **extra,

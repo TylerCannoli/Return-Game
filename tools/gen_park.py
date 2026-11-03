@@ -13,10 +13,13 @@ neon_gen.init(1010)
 from neon_gen import *  # noqa: E402,F401,F403
 import neon_props  # noqa: E402
 from neon_props import prop, tree  # noqa: E402
+from park_terrain import height  # noqa: E402
 
 SWING = S.ext_res("PackedScene", "res://scenes/props/swing.tscn")
 CAR = S.ext_res("PackedScene", "res://scenes/props/car.tscn")
 NPC = S.ext_res("PackedScene", "res://scenes/story/npc.tscn")
+TERRAIN = S.ext_res("PackedScene", "res://assets/models/world/park_terrain.glb")
+OVERRIDE = S.ext_res("Script", "res://scripts/world/material_override.gd")
 
 GOLD = hexc("ffc861")
 PEACH = hexc("ff9f6b")
@@ -29,13 +32,21 @@ S.node("Park", "Node3D", parent=None, groups=["navigation_source"])
 group("Floors")
 group("Ground")
 collider("Ground", "Ground", (0, -0.5, 0), (240, 1, 240), surface="grass")
-floor_plane("Grass", -110, 110, -110, 110, MINT, GOLD, y=0.0, energy=0.35, cell=3.0)
+# Matte lawn, no grid (DECISIONS #27); hills outside the hedge (tools/park_terrain.py).
+floor_plane("Grass", -110, 110, -110, 110, MINT, GOLD, y=0.0, energy=0.35, cell=3.0, paving=3)
+grass_mat = S.sub_res("ShaderMaterial", {"shader": f'ExtResource("{paving_shader()}")', "shader_parameter/pattern": 3})
+S.node("Hills", "Node3D", parent="Ground", props={"script": f'ExtResource("{OVERRIDE}")',
+                                                  "material": f'SubResource("{grass_mat}")'})
+S.node("Terrain", parent="Ground/Hills", instance=TERRAIN)
 
 # Paths: a loop plus a spur to the car park.
 for name, x0, x1, z0, z1 in [("PathN", -23, 23, -24, -20), ("PathS", -23, 23, 20, 24), ("PathW", -24, -20, -23, 23),
                               ("PathE", 20, 24, -23, 23), ("PathLot", -2, 2, 24, 33)]:
-    floor_plane(name, x0, x1, z0, z1, GOLD, CREAM, y=0.006, energy=0.6, cell=1.0, surface="concrete")
-floor_plane("CarPark", -16, 16, 33, 48, CREAM, SKY, y=0.006, energy=0.45, cell=2.5, surface="concrete")
+    floor_plane(name, x0, x1, z0, z1, GOLD, CREAM, y=0.006, energy=0.6, cell=2.0, surface="concrete", paving=0)
+DRY = {"puddle_amount": 0.0}
+floor_plane("CarPark", -16, 16, 33, 48, CREAM, SKY, y=0.006, energy=0.45, cell=2.5, surface="concrete", paving=1,
+            params=DRY)
+floor_plane("Road", -8, 8, 48, 148, CREAM, SKY, y=0.004, surface="concrete", paving=1, params=DRY)
 
 group("Props")
 # Playground.
@@ -133,9 +144,72 @@ for x, col in [(-9, PEACH), (3, LAVENDER), (9, SKY)]:
 for x in range(-15, 16, 6):
     box("Props", "BayLine", (x, 0, 40), (0.12, 0.02, 5), CREAM, glow=True, collide=False)
 
-# The neon city on the horizon.
+# Tree belt on the hills outside the hedge: breaks up the horizon. Big trees and a
+# long visible range, or the batcher would hide them past 110 m.
+belt = 0
+while belt < 140:
+    x, z = rng.uniform(-128, 128), rng.uniform(-128, 128)
+    d = max(abs(x), abs(z))
+    if d < 54 or d > 126 or (abs(x) < 15 and z > 40):
+        continue
+    species = rng.choice(["round", "round", "pine", "pine", "poplar"])
+    tree("Trees", species, (x, height(x, z) - 0.2, z), height=rng.uniform(7.0, 13.0), yaw=rng.uniform(0, 360),
+         color=rng.choice([MINT, hexc("9df2a8"), hexc("6fd1b0"), hexc("ffd38a")]))
+    S.nodes[-1] += "\nvisible_range = 450.0"
+    belt += 1
+# Copses inside the park: groups read as planted, scattered singles as props.
+for cx, cz in [(-38, -36), (36, -38), (-40, 34), (38, 36), (-38, 2), (40, -6)]:
+    for _ in range(6):
+        x, z = cx + rng.uniform(-6, 6), cz + rng.uniform(-6, 6)
+        if clear(x, z):
+            tree("Trees", rng.choice(["round", "pine", "poplar"]), (x, 0, z), height=rng.uniform(5.0, 9.0),
+                 yaw=rng.uniform(0, 360), color=rng.choice([MINT, hexc("9df2a8"), hexc("ffd38a")]))
+
+
+# The neon city on the horizon in three layers; fog fades each further back.
+WINDOW_COLORS = [hexc("ffd38a"), hexc("ffd38a"), hexc("ffb06b"), hexc("fff0c8"), hexc("ff7ad9"), hexc("7fd8ff")]
+SKY_COLS = [hexc("ff26d9"), hexc("9933ff"), hexc("1accff")]
+
+
+def skyline_layer(name, dist, heights, widths, depth, windows, dim):
+    """Buildings around a square `dist` from the park, faces toward it, lit windows
+    on the park side (`windows` per 100 m2 of face)."""
+    group(name, parent="Skyline")
+    for side in range(4):
+        a = -dist - 20
+        while a < dist + 20:
+            w = rng.uniform(*widths)
+            h = rng.uniform(*heights) * (1.8 if rng.random() < 0.08 else 1.0)
+            dp = rng.uniform(*depth)
+            back = dist + rng.uniform(0, 30) + dp / 2  # stagger the front line
+            mid = a + w / 2
+            col = tuple(c * dim for c in gradient(SKY_COLS, (mid + dist) / (2 * dist)))
+            # side 0: north (-z), 1: south (+z), 2: west (-x), 3: east (+x)
+            if side < 2:
+                sz = -1 if side == 0 else 1
+                pos, size = (mid, 0, sz * back), (w - 1.0, h, dp)
+            else:
+                sx = -1 if side == 2 else 1
+                pos, size = (sx * back, 0, mid), (dp, h, w - 1.0)
+            box(f"Skyline/{name}", "Bldg", pos, size, col, collide=False)
+            n = int(w * h / 100 * windows)
+            face = back - dp / 2 - 0.1  # distance of the park-facing wall
+            for _ in range(n):
+                u = rng.uniform(-w / 2 + 1.5, w / 2 - 1.5)
+                v = round(rng.uniform(4, h - 3) / 3.5) * 3.5
+                wc = tuple(c * dim for c in rng.choice(WINDOW_COLORS))
+                if side < 2:
+                    wpos, wsize = (mid + u, v, sz * face), (1.6, 1.1, 0.3)
+                else:
+                    wpos, wsize = (sx * face, v, mid + u), (0.3, 1.1, 1.6)
+                box(f"Skyline/{name}", "Win", wpos, wsize, wc, glow=True, collide=False)
+            a += w + rng.uniform(0, 4)
+
+
 group("Skyline")
-ring("Skyline", -190, 190, -190, 190, [hexc("ff26d9"), hexc("9933ff"), hexc("1accff")], (35, 90), depth=18, seg=(16, 30))
+skyline_layer("Near", 160, (22, 55), (14, 26), (14, 24), 1.2, 1.0)
+skyline_layer("Mid", 290, (40, 95), (20, 34), (18, 30), 0.7, 0.8)
+skyline_layer("Far", 470, (70, 170), (26, 44), (24, 36), 0.35, 0.6)
 
 S.node("NavRegion", parent=".", instance=NAV)
 S.node("StaticBatcher", parent=".", instance=BATCH)

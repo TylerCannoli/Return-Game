@@ -4,10 +4,11 @@
 //   pattern 0: flagstones   staggered stone slabs, faint glowing seams, per-slab sheen
 //   pattern 1: wet asphalt  no lines; puddles are mirror-smooth, the rest is rough
 //   pattern 2: hex tiles    hexagon seams, slightly brighter than flagstones
+//   pattern 3: grass        matte, no lines; patchy green-teal tones (park lawn and hills)
 // Static (no TIME / world_time), so it costs nothing per frame beyond the maths.
 shader_type spatial;
 
-uniform int pattern : hint_range(0, 2) = 0;
+uniform int pattern : hint_range(0, 3) = 0;
 uniform vec3 base_color : source_color = vec3(0.012, 0.010, 0.016);
 uniform vec4 line_color_a : source_color = vec4(1.0, 0.2, 0.9, 1.0);
 uniform vec4 line_color_b : source_color = vec4(0.1, 0.75, 1.0, 1.0);
@@ -17,7 +18,9 @@ uniform float line_energy : hint_range(0.0, 16.0) = 0.7;
 uniform float cell_size = 2.0;
 uniform float seam_energy : hint_range(0.0, 4.0) = 0.16; // multiplies line_energy
 uniform float seam_width = 0.03; // metres
-uniform float puddle_amount : hint_range(0.0, 1.0) = 0.45;
+uniform float puddle_amount : hint_range(0.0, 1.0) = 0.45; // asphalt: 0 = dry, 0.45 = after rain
+uniform vec3 grass_color : source_color = vec3(0.14, 0.26, 0.16);
+uniform float grass_glow : hint_range(0.0, 1.0) = 0.22; // faint self-light so the lawn reads at dusk
 
 varying vec3 world_pos;
 
@@ -82,9 +85,16 @@ void fragment() {
 		// Asphalt: grain plus big puddles; no seams.
 		float grain = fbm(p * 6.0);
 		albedo *= 1.6 + 1.2 * grain;
-		float puddle = smoothstep(0.5, 0.56, fbm(p * 0.22 + 4.0) + puddle_amount * 0.2);
+		float puddle = smoothstep(0.5, 0.56, fbm(p * 0.22 + 4.0) + (puddle_amount - 0.45) * 0.4 + 0.09);
 		rough = mix(0.3 + 0.15 * grain, 0.01, puddle);
 		albedo = mix(albedo, base_color * 0.5, puddle);
+	} else if (pattern == 3) {
+		// Grass: large soft patches plus fine mottling, fully matte.
+		float patches = fbm(p * 0.05);
+		float mottle = fbm(p * 1.7 + 11.0);
+		albedo = grass_color * (0.6 + 0.9 * patches) * (0.85 + 0.3 * mottle);
+		albedo = mix(albedo, albedo * vec3(1.4, 1.15, 0.7), smoothstep(0.55, 0.75, fbm(p * 0.11 - 3.0)));
+		rough = 0.92;
 	} else {
 		// Hexagons, flat side up, `cell_size` across.
 		vec2 q = p / cell_size;
@@ -105,7 +115,10 @@ void fragment() {
 
 	ALBEDO = albedo;
 	METALLIC = 0.0;
-	SPECULAR = 1.0;
+	SPECULAR = pattern == 3 ? 0.2 : 1.0;
 	ROUGHNESS = rough;
 	EMISSION = col * line_energy * seam_energy * line;
+	if (pattern == 3) {
+		EMISSION = albedo * grass_glow;
+	}
 }
