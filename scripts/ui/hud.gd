@@ -284,9 +284,17 @@ func _draw_waypoint(view: Vector2, font: Font) -> void:
 		return
 	var margin: float = 48.0
 	var behind: bool = cam.is_position_behind(_waypoint)
-	var p: Vector2 = cam.unproject_position(_waypoint)
-	if behind:
-		p = view - p  # mirror so the marker points the right way
+	var local: Vector3 = cam.global_transform.affine_inverse() * _waypoint
+	var p: Vector2
+	if absf(local.z) < 0.05:
+		# On the camera's view plane: unproject is undefined, so point at the edge.
+		var dir2: Vector2 = Vector2(local.x, -local.y)
+		p = view * 0.5 + (dir2.normalized() if dir2.length() > 0.001 else Vector2.DOWN) * view.length()
+		behind = false
+	else:
+		p = cam.unproject_position(_waypoint)
+		if behind:
+			p = view - p  # mirror so the marker points the right way
 	var on_screen: bool = not behind and Rect2(Vector2(margin, margin), view - Vector2(margin, margin) * 2.0).has_point(p)
 	if not on_screen:
 		var c: Vector2 = view * 0.5

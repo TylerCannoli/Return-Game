@@ -33,5 +33,10 @@ static func play(source: Node, lines: Array[String], default_speaker: String = "
 			return
 		var p: PackedStringArray = parse(line, default_speaker)
 		var secs: float = line_seconds(p[1])
+		# Radio traffic gets a push-to-talk squelch; spoken lines (Rhett, the target) don't.
+		if p[0] in ["RADIO", "COMMAND", "GATE"]:
+			var sfx: Node = source.get_tree().root.get_node_or_null("Sfx")
+			if sfx != null:
+				sfx.call("play", "radio_squelch", -10.0, 0.05)
 		story.call("say", p[0], p[1], secs)
 		await source.get_tree().create_timer(secs + 0.15, true, false, true).timeout

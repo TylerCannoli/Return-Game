@@ -869,6 +869,40 @@ def buzz_neon(rng, v):
     return buf * penv(L, rng, 3.0, 0.1)
 
 
+@sound("elevator_ding", rms=-22.0)
+def elevator_ding(rng, v):
+    """Soft two-tone arrival chime (high then low), glassy bells in a small lobby room."""
+    out = zeros(2.2)
+    put(out, bell(rng, 1.6, 1318.5, 0.9), 0.0, 0.7)   # E6
+    put(out, bell(rng, 1.8, 1046.5, 1.1), 0.32, 0.8)  # C6
+    put(out, fm_tone(1.4, 523.25, 2.0, 0.6, 0.7), 0.32, 0.12)
+    return room(out, rng, size=0.8, wet=0.25, tail=0.0)
+
+
+@sound("elevator_hum", rms=-24.0, loop=True)
+def elevator_hum(rng, v):
+    """Seamless 4 s loop: motor whirr (periodic tones) + cable/air rush + soft wind."""
+    L = 4 * SR
+    motor = 0.5 * psine(L, 96) + 0.25 * psine(L, 192) + 0.12 * psine(L, 288)
+    motor = motor * (1 + 0.08 * penv(L, rng, 1.0, 1.0))
+    whine = 0.08 * psine(L, 1440) * (0.6 + 0.4 * penv(L, rng, 0.5, 1.0))
+    rush = pnoise(L, rng, 150, 2200, tilt=-2) * 0.35 * (0.7 + 0.3 * penv(L, rng, 0.75, 1.0))
+    wind = pnoise(L, rng, 300, 4000, tilt=-1) * 0.18 * penv(L, rng, 0.5, 1.0)
+    return f32(motor + whine + rush + wind)
+
+
+@sound("radio_squelch", variants=3, rms=-24.0)
+def radio_squelch(rng, v):
+    """Push-to-talk click + band-limited static burst (plays before radio chatter lines)."""
+    out = zeros(0.35)
+    put(out, hp_burst(rng, 0.008, 2000, 0.002), 0.0, 0.6)
+    static = burst(rng, 0.22, 900 + 120 * v, 3200 - 200 * v, 0.06, attack=0.004)
+    put(out, D.drive(static, 3.0), 0.01, 0.55)
+    put(out, drop_sine(0.05, 1800 + 150 * v, 1200, 0.01, 0.02), 0.0, 0.25)
+    put(out, hp_burst(rng, 0.006, 2500, 0.002), 0.24 + 0.02 * v, 0.4)
+    return out
+
+
 @sound("train_rumble", rms=-20.0, loop=True)
 def train_rumble(rng, v):
     L = 4 * SR
