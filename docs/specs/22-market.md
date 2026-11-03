@@ -18,7 +18,7 @@ placeholders for the user to rewrite.**
 |---|-------|--------------|
 | 1 | **Underpass mouth** (z 14..0) | Rhett arrives out of the Alley's tunnel. Torii gate, NIGHT MARKET board. |
 | 2 | **Lantern Row** (x ±6, z 0..−34) | A long stall street: 9 stalls, lantern strings every 5 m, shoppers and walkers. A side alley west leads to the **Lucky 7** pachinko parlour (back room). |
-| 3 | **Market Square** (64 × 46 m) | The **lantern tree** (octagonal pool, a 10 m column, eight lantern strings radiating to the facades), a ring of 8 stalls plus side rows, noodle carts and tables with people eating, ~46 civilians. On it: **Chrome Saint Bionics** (W), **Ironhouse Arms** (E), **The Drowned Lantern** bar (NW), the **Neon Mile** gate (N) and a **back alley** (NE) with stairs to the noodle-house roof. Three neutral Silva men (one at the tree, two walking a beat) and armed bystanders (bar bouncers, a merc in the gun shop). |
+| 3 | **Market Square** (64 × 46 m) | The **lantern tree** (octagonal pool, a 10 m column, eight lantern strings radiating to the facades), a ring of 8 stalls plus side rows, noodle carts and tables with people eating, ~48 civilians. On it: **Chrome Saint Bionics** (W), **Ironhouse Arms** (E), **The Drowned Lantern** bar (NW), the **Neon Mile** gate (N) and a **back alley** (NE) with stairs to the noodle-house roof. Three neutral Silva men (one at the tree, two walking a beat) and armed bystanders (bar bouncers, a merc in the gun shop). |
 | 4 | **The Neon Mile** (x ±7, z −86..−176) | The party street: the **Volt** block party (LED dance deck, DJ, speakers playing the club track, 15 dancers), sidewalk groups, a queue, vertical signs and adverts, a **homeless nook** with a barrel fire. The Volt crew (5 Silva men, neutral) and two bystanders. |
 | 5 | **Plaza gate** (z −176..−190) | THE PLAZA arch, the plaza's sign tower and the Zenith's towers beyond. Reaching it → end card "THE NIGHT MARKET". |
 
@@ -120,7 +120,7 @@ and the tutorial cards; `StoryScript.autoplay` drives the bartender and the Volt
 music bus while Rhett is on the Mile before the fight, and the speakers wind down when it kicks off. No new tracks.
 
 ## Performance
-- People: 103 civilians in three crowds (Lantern Row 15, square 46, the Mile 42 incl. 15 dancers and 3 homeless), plus
+- People: 103 civilians in three crowds (Lantern Row 15, square 48, the Mile 40 incl. 15 dancers and 3 homeless), plus
   11 shopkeepers and bar patrons in an `Indoors` crowd that never runs (CrowdPersons with `stays`, so they share the
   crowd's rate-limited ticking instead of a rig process each), and 13 armed men. Characters are ~14k triangles each
   (faces + every-edge lines + outline), so the crowd's cost is mostly drawing them: hence the 30 m body range and the
@@ -128,7 +128,7 @@ music bus while Rhett is on the Mile before the fight, and the speakers wind dow
 - Occlusion culling was tried (box occluders per building) and dropped: it cost ~0.3 ms CPU and culled little.
 - The level's StaticBatcher hides small props past 45 m, mid props past 80 m and kit detail past 70 m.
 - Produce props are line-heavy (~8k line triangles each), so only every other Lantern Row stall gets one; the rest of
-  the counters carry cheap box goods. Lanterns cost ~1.8k triangles each (155 of them).
+  the counters carry cheap box goods. Lanterns cost ~1.8k triangles each (132 of them).
 
 ## Look
 - Floors: wet asphalt (`paving = 1`) for the row, square, back alley, the Mile's road and the plaza; the glowing grid

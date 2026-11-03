@@ -161,7 +161,7 @@ def cable(parent, a, b, sag=0.6, color=(0.3, 0.3, 0.4), segs=6):
             rot=(pitch, yaw, 0), collide=False, thickness=0.004)
 
 
-def lantern_line(a, b, sag=0.8, every=2.0, cols=(PINK, AMBER), glow=LANTERN, light_every=0, parent="Dressing"):
+def lantern_line(a, b, sag=0.8, every=2.3, cols=(PINK, AMBER), glow=LANTERN, light_every=0, parent="Dressing"):
     """A cable strung between two points with paper lanterns hanging along it."""
     cable(parent, a, b, sag, color=(0.35, 0.25, 0.3), segs=8)
     ln = math.dist(a, b)
@@ -470,7 +470,7 @@ TREE_TOP = (CX, 10.5, CZ)
 ANCHORS = [(-31.8, 9.5, -46), (-31.8, 9.0, -72), (-20, 9.5, -40.1), (20, 9.5, -40.1), (31.8, 9.5, -47),
            (31.8, 9.0, -74), (-20, 9.0, -86.0), (24, 6.2, -86.0)]
 for a in ANCHORS:
-    lantern_line(TREE_TOP, a, sag=1.6, every=3.0, cols=(PINK, AMBER, ORANGE), light_every=0)
+    lantern_line(TREE_TOP, a, sag=1.6, every=3.6, cols=(PINK, AMBER, ORANGE), light_every=0)
 
 # Stalls: a ring around the tree facing out, plus rows along the west/east sides.
 for i, ang in enumerate((30, 60, 120, 150, 210, 240, 300, 330)):
@@ -479,8 +479,8 @@ for i, ang in enumerate((30, 60, 120, 150, 210, 240, 300, 330)):
     x, z = CX + math.cos(a) * r, CZ + math.sin(a) * r
     yaw = math.degrees(math.atan2(-math.cos(a), -math.sin(a))) + 180  # front faces away from the tree
     stall(x, z, yaw, [PINK, ORANGE, AMBER][i % 3])
-SIDE_STALLS = [(-27.5, z, FACE_E) for z in (-46.0, -51.0, -68.0, -74.0, -80.0)] + \
-              [(27.5, z, FACE_W) for z in (-46.0, -51.0, -68.0, -74.0, -80.0)]
+SIDE_STALLS = [(-27.5, z, FACE_E) for z in (-48.0, -68.0, -74.0, -80.0)] + \
+              [(27.5, z, FACE_W) for z in (-48.0, -68.0, -74.0, -80.0)]
 for x, z, yaw in SIDE_STALLS:
     stall(x, z, yaw, PINK if x < 0 else ORANGE)
 # Food corner (SE): noodle carts and tables with people eating.
@@ -905,7 +905,7 @@ MI_PTS = [(0, -90), (0, -104), (1.5, -112), (1.5, -122), (1.5, -132), (2, -142),
           (-15, -122), (10, -149), (0, -84)]
 MI_LINKS = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7), (7, 8), (3, 9), (5, 10), (0, 11)]
 MC = crowd("MileCrowd", MI_PTS, MI_LINKS, [8, 11])
-walkers(MC, MI_LINKS[:7], MI_PTS, 7, speed=(1.0, 1.4))
+walkers(MC, MI_LINKS[:7], MI_PTS, 5, speed=(1.0, 1.4))
 # Dancers on the deck (y 0.12), in loose rows facing the DJ.
 for i in range(15):
     x = PR.uniform(DF[0] + 1.6, DF[1] - 0.8)
