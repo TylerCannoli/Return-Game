@@ -2334,6 +2334,222 @@ def build_server_rack_lite():
     zbox((W, D, H + 0.04), (0, 0, 0), kind="c")
 
 
+
+# =================================================================================
+# Plaza (spec 23 / 23a): the formal square in front of the Zenith
+# =================================================================================
+def build_limo():
+    """A stretch limousine, 7.2 m, facing +Y: long low body, six doors, chrome trims."""
+    W, L = 1.92, 7.2
+    h = L / 2
+    prof = [(-h, 0.3), (h - 0.05, 0.3), (h, 0.62), (h - 0.2, 0.78), (h - 1.25, 0.86), (h - 1.85, 1.36),
+            (-h + 1.15, 1.38), (-h + 0.55, 0.98), (-h, 0.86)]
+    body = prism(prof, W, axis="X")
+    for y in (h - 1.15, -h + 1.1):
+        cut(body, cyl(0.42, W + 0.2, (0, y, 0.36), rot=(0, 90, 0), verts=10, kind=None))
+    for y in (h - 1.15, -h + 1.1):
+        for sx in (-1, 1):
+            x = sx * (W / 2 - 0.12)
+            cyl(0.35, 0.22, (x, y, 0.35), rot=(0, 90, 0), verts=10)
+            cyl(0.2, 0.03, (x + sx * 0.11, y, 0.35), rot=(0, 90, 0), verts=8)
+    for sx in (-1, 1):
+        # Side windows: a long dark strip of glass panels (proud, so they outline) with door pillars.
+        for k in range(5):
+            y0 = h - 2.0 - k * 1.02
+            sheet([(sx * (W / 2 + 0.004), y0, 0.98), (sx * (W / 2 + 0.004), y0 - 0.9, 0.98),
+                   (sx * (W / 2 + 0.004), y0 - 0.9, 1.3), (sx * (W / 2 + 0.004), y0, 1.3)], 0.01)
+        zbox((0.02, L - 1.0, 0.03), (sx * (W / 2 + 0.01), -0.1, 0.9))       # chrome waist line
+        zbox((0.015, L - 0.8, 0.02), (sx * (W / 2 + 0.012), 0.0, 0.48), kind="g")  # accent strip
+        for k in range(5):
+            zbox((0.02, 0.02, 0.5), (sx * (W / 2 + 0.008), h - 1.95 - k * 1.02, 0.4))  # door seams
+        zbox((0.3, 0.03, 0.12), (sx * 0.68, h - 0.01, 0.62), kind="g")       # headlights
+        zbox((0.3, 0.03, 0.1), (sx * 0.7, -h + 0.01, 0.72), kind="g")        # tail lights
+        bar((sx * W / 2, h - 1.75, 1.0), (sx * (W / 2 + 0.16), h - 1.7, 1.0), 0.03)
+        zbox((0.05, 0.1, 0.12), (sx * (W / 2 + 0.17), h - 1.7, 0.95))
+    zbox((W + 0.04, 0.12, 0.2), (0, h + 0.02, 0.28))
+    zbox((W + 0.04, 0.12, 0.2), (0, -h - 0.02, 0.28))
+    zbox((0.9, 0.03, 0.22), (0, h + 0.005, 0.4))                             # grille
+    for k in range(4):
+        zbox((0.86, 0.02, 0.015), (0, h + 0.02, 0.43 + k * 0.05))
+    zcyl(0.05, 0.08, (0, h - 0.35, 0.78), verts=6)                            # hood ornament
+    zbox((1.2, 2.6, 0.03), (0, -0.3, 1.38))                                   # roof panel seam
+    zbox((W, L - 1.0, 1.1), (0, 0, 0.3), kind="c")
+
+
+def build_statue():
+    """THE FOUNDER: a figure in a long coat on a stepped plinth, one arm out toward the city."""
+    zbox((2.4, 2.4, 0.3), (0, 0, 0))
+    zbox((2.0, 2.0, 1.5), (0, 0, 0.3))
+    zbox((2.2, 2.2, 0.18), (0, 0, 1.8))
+    zbox((1.2, 0.03, 0.34), (0, 1.01, 0.95), kind="g")                        # plaque
+    zbox((2.02, 2.02, 0.03), (0, 0, 0.55), kind="g")                          # light band
+    base = 1.98
+    for sx in (-1, 1):
+        zbox((0.24, 0.3, 0.12), (sx * 0.17, 0.05, base))                      # feet
+        prism([(-0.13, 0.0), (0.13, 0.0), (0.11, 1.0), (-0.11, 1.0)], 0.24, loc=(sx * 0.17, 0, base + 0.1), axis="X")
+    prism([(-0.62, 0.0), (0.62, 0.0), (0.36, 1.6), (-0.36, 1.6)], 0.5, loc=(0, 0, base + 0.55), axis="Y")  # coat
+    prism([(-0.38, 0.0), (0.38, 0.0), (0.42, 0.5), (0.24, 0.62), (-0.24, 0.62), (-0.42, 0.5)], 0.42,
+          loc=(0, 0, base + 2.05), axis="Y")                                  # shoulders
+    zcyl(0.08, 0.14, (0, 0, base + 2.67), verts=6)
+    ico(0.17, (0, 0.02, base + 2.95), scale=(1, 1.1, 1.25), spin=(0, 0, 0))
+    bar((-0.4, 0, base + 2.5), (-0.5, 0.05, base + 1.7), 0.15)                # left arm down
+    bar((0.4, 0, base + 2.55), (0.75, 0.75, base + 2.95), 0.14)               # right arm out
+    ico(0.1, (0.82, 0.86, base + 3.0), spin=(0, 0, 0))
+    zbox((2.4, 2.4, base + 3.2), (0, 0, 0), kind="c")
+
+
+def build_fountain_tiers():
+    """The fountain's centre piece: three tiered bowls on a column; glowing water sheets."""
+    lathe([(2.4, 0.0), (2.4, 0.5), (2.2, 0.55), (0.0, 0.55)], 8, spin=22.5)
+    lathe([(0.55, 0.55), (0.42, 1.2), (0.5, 1.5), (0.3, 1.6)], 8, spin=22.5)
+    lathe([(0.3, 1.55), (1.5, 1.85), (1.55, 2.0), (0.0, 2.0)], 8, spin=22.5)
+    lathe([(0.25, 2.0), (0.18, 2.7), (0.22, 2.85)], 8, spin=22.5)
+    lathe([(0.2, 2.8), (0.85, 3.05), (0.88, 3.15), (0.0, 3.15)], 8, spin=22.5)
+    lathe([(0.12, 3.15), (0.08, 3.75), (0.0, 4.1)], 6)
+    # Water sheets falling off each bowl and the jets (solid light).
+    lathe([(1.58, 1.98), (1.75, 1.2), (1.9, 0.6)], 8, spin=22.5, kind="g")
+    lathe([(0.9, 3.13), (1.0, 2.6), (1.1, 2.05)], 8, spin=22.5, kind="g")
+    zcyl(2.15, 0.02, (0, 0, 0.52), verts=8, kind="g")
+    for k in range(8):
+        a = math.radians(k * 45 + 22.5)
+        rod((2.0 * math.cos(a), 2.0 * math.sin(a), 0.55), (1.2 * math.cos(a), 1.2 * math.sin(a), 1.4), 0.025, 4, kind="g")
+    zcyl(2.4, 2.0, (0, 0, 0), verts=8, kind="c")
+
+
+def build_news_kiosk():
+    """A newsstand: a cabin with a front hatch, an awning, racks of glowing magazines, a roof sign."""
+    W, D, H = 2.4, 1.7, 2.4
+    cab = zbox((W, D, H), (0, 0, 0))
+    cut(cab, cutter((W - 0.4, 0.5, 1.1), (0, D / 2, 1.45)))
+    zbox((W + 0.1, D + 0.1, 0.12), (0, 0, H))
+    box((W + 0.2, 0.9, 0.05), (0, D / 2 + 0.4, H - 0.15), rot=(-16, 0, 0))   # awning
+    zbox((W - 0.3, 0.45, 0.06), (0, D / 2 + 0.05, 0.9))                       # counter
+    for k in range(3):                                                        # racks on the sides
+        for sx in (-1, 1):
+            zbox((0.04, 1.2, 0.03), (sx * (W / 2 + 0.07), 0.0, 0.5 + k * 0.42))
+            for j in range(4):
+                box((0.02, 0.22, 0.3), (sx * (W / 2 + 0.06), -0.45 + j * 0.3, 0.68 + k * 0.42), rot=(0, sx * 12, 0),
+                    kind="g" if (j + k) % 2 == 0 else "b")
+    zbox((W - 0.2, 0.08, 0.5), (0, 0, H + 0.12))                              # roof sign
+    zbox((W - 0.4, 0.1, 0.32), (0, 0, H + 0.21), kind="g")
+    zbox((W, D, H + 0.6), (0, 0, 0), kind="c")
+
+
+def build_guard_booth():
+    """A checkpoint booth: a small cabin, glass on all sides above a kick panel, a roof light bar."""
+    W, H = 1.8, 2.5
+    zbox((W, W, 1.0), (0, 0, 0))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            zbox((0.08, 0.08, H - 1.0), (sx * (W / 2 - 0.04), sy * (W / 2 - 0.04), 1.0))
+    for k in range(4):                                                        # glass panes (proud sheets)
+        a = math.radians(k * 90)
+        nx, ny = math.cos(a), math.sin(a)
+        tx, ty = -ny, nx
+        c = (nx * (W / 2 - 0.02), ny * (W / 2 - 0.02))
+        sheet([(c[0] - tx * 0.82, c[1] - ty * 0.82, 1.05), (c[0] + tx * 0.82, c[1] + ty * 0.82, 1.05),
+               (c[0] + tx * 0.82, c[1] + ty * 0.82, H - 0.08), (c[0] - tx * 0.82, c[1] - ty * 0.82, H - 0.08)], 0.01)
+    zbox((W + 0.6, W + 0.6, 0.16), (0, 0, H))
+    zbox((W + 0.62, 0.04, 0.05), (0, W / 2 + 0.31, H + 0.06), kind="g")
+    zbox((W + 0.62, 0.04, 0.05), (0, -W / 2 - 0.31, H + 0.06), kind="g")
+    zbox((0.6, 0.3, 0.12), (0, 0, H + 0.16), kind="g")                       # beacon
+    zbox((1.2, 0.4, 0.05), (0, W / 2 - 0.25, 1.0))                           # desk
+    zbox((0.5, 0.03, 0.3), (0.2, W / 2 - 0.42, 1.05), rot=(0, 0, 0), kind="g")  # monitor
+    zbox((W, W, H + 0.2), (0, 0, 0), kind="c")
+
+
+def build_boom_barrier():
+    """A two-post boom barrier (4.6 m): a striped arm resting on a fork post, warning lights."""
+    zbox((0.5, 0.5, 1.15), (-2.3, 0, 0))
+    zbox((0.56, 0.56, 0.06), (-2.3, 0, 1.15))
+    zbox((0.2, 0.06, 0.12), (-2.3, 0.28, 0.9), kind="g")
+    zcyl(0.06, 0.95, (2.3, 0, 0), verts=6)
+    for sx in (-1, 1):
+        bar((2.3, 0, 0.9), (2.3 + sx * 0.12, 0, 1.08), 0.03)
+    arm_z = 1.02
+    zbox((4.5, 0.08, 0.1), (0.0, 0, arm_z - 0.05))
+    for k in range(5):
+        zbox((0.4, 0.09, 0.08), (-1.8 + k * 0.9, 0, arm_z - 0.04), kind="g")
+    zcyl(0.05, 0.06, (-2.3, 0, 1.21), verts=6, kind="g")
+    zbox((4.9, 0.5, 1.15), (0, 0, 0), kind="c")
+
+
+def build_bollard_light():
+    """A low lit bollard: octagonal post, a glowing band under the cap."""
+    zcyl(0.13, 0.75, (0, 0, 0), verts=8, r2=0.11)
+    zcyl(0.115, 0.1, (0, 0, 0.75), verts=8, kind="g")
+    zcyl(0.14, 0.06, (0, 0, 0.85), verts=8)
+    zcyl(0.13, 0.91, (0, 0, 0), verts=8, kind="c")
+
+
+def build_banner_pole():
+    """A tall pole with a pair of vertical banners (one each side), glowing trims."""
+    zcyl(0.22, 0.12, (0, 0, 0), verts=8)
+    zcyl(0.08, 8.0, (0, 0, 0.12), verts=8, r2=0.06)
+    zcyl(0.1, 0.12, (0, 0, 8.1), verts=8)
+    for sx in (-1, 1):
+        bar((0, 0, 7.6), (sx * 1.25, 0, 7.6), 0.05)
+        bar((0, 0, 3.3), (sx * 1.25, 0, 3.3), 0.04)
+        zbox((1.0, 0.03, 4.2), (sx * 0.7, 0, 3.35))
+        zbox((1.0, 0.04, 0.05), (sx * 0.7, 0.0, 7.53), kind="g")
+        zbox((0.04, 0.04, 4.1), (sx * 1.18, 0.0, 3.4), kind="g")
+        zbox((0.5, 0.04, 0.5), (sx * 0.7, 0.0, 5.7), rot=(0, 45, 0), kind="g")  # emblem
+    zbox((0.4, 0.4, 8.2), (0, 0, 0), kind="c")
+
+
+def build_hedge_planter():
+    """A long formal stone planter (3 x 0.9 m) with a clipped hedge."""
+    zbox((3.0, 0.9, 0.55), (0, 0, 0))
+    zbox((3.1, 1.0, 0.08), (0, 0, 0.55))
+    zbox((2.85, 0.75, 0.45), (0, 0, 0.6))
+    zbox((2.7, 0.62, 0.12), (0, 0, 1.05))
+    zbox((2.92, 0.02, 0.03), (0, 0.5, 0.5), kind="g")
+    zbox((2.92, 0.02, 0.03), (0, -0.5, 0.5), kind="g")
+    zbox((3.1, 1.0, 1.17), (0, 0, 0), kind="c")
+
+
+def build_revolving_door():
+    """A hotel revolving door: a glass drum with a canopy disc, four wings, a glowing ring."""
+    r = 1.35
+    zcyl(r + 0.1, 0.05, (0, 0, 0), verts=12)
+    zcyl(r + 0.15, 0.35, (0, 0, 2.6), verts=12)
+    zcyl(r + 0.16, 0.04, (0, 0, 2.62), verts=12, kind="g")
+    zcyl(0.08, 2.6, (0, 0, 0.05), verts=6)
+    for k in range(4):
+        a = math.radians(k * 90 + 20)
+        zbox((0.04, r - 0.1, 2.45), (math.cos(a) * (r / 2), math.sin(a) * (r / 2), 0.08), rot=(0, 0, k * 90 + 20 + 90))
+    for k in range(12):
+        if k in (2, 3, 8, 9):  # the open quarters front and back
+            continue
+        a = math.radians(k * 30 + 15)
+        zbox((0.05, 0.05, 2.55), (math.cos(a) * r, math.sin(a) * r, 0.05))
+    zcyl(r + 0.15, 2.95, (0, 0, 0), verts=8, kind="c")
+
+
+def build_valet_stand():
+    """A valet podium with a lamp and a key board."""
+    prism([(-0.3, 0.0), (0.3, 0.0), (0.24, 1.1), (-0.24, 1.1)], 0.45, axis="Y")
+    box((0.62, 0.5, 0.05), (0, 0.04, 1.14), rot=(-12, 0, 0))
+    zbox((0.4, 0.02, 0.3), (0, 0.23, 0.6), kind="g")
+    zcyl(0.015, 0.35, (0.24, -0.1, 1.14), verts=4)
+    box((0.14, 0.14, 0.08), (0.24, -0.02, 1.5), kind="g")
+    zbox((0.62, 0.5, 1.2), (0, 0, 0), kind="c")
+
+
+def build_street_clock():
+    """A plaza clock on a fluted pole: four glowing faces."""
+    zcyl(0.3, 0.3, (0, 0, 0), verts=8, r2=0.22)
+    zcyl(0.1, 3.0, (0, 0, 0.3), verts=8, r2=0.08)
+    zcyl(0.16, 0.1, (0, 0, 3.3), verts=8)
+    zbox((0.75, 0.75, 0.75), (0, 0, 3.4))
+    for k in range(4):
+        a = math.radians(k * 90)
+        nx, ny = math.cos(a), math.sin(a)
+        zbox((0.6 if ny else 0.02, 0.02 if ny else 0.6, 0.6), (nx * 0.38, ny * 0.38, 3.475), kind="g")
+        bar((nx * 0.39, ny * 0.39, 3.775), (nx * 0.395 + (-ny) * 0.0, ny * 0.395 + nx * 0.0, 3.98), 0.03)
+    zcyl(0.42, 0.12, (0, 0, 4.15), verts=4, spin=45, r2=0.05)
+    zcyl(0.3, 4.3, (0, 0, 0), verts=6, kind="c")
+
 # =================================================================================
 PROPS = [
     ("market", ["market_stall", "produce_crate", "produce_pile", "produce_melons", "lantern", "string_lights",
@@ -2354,6 +2570,8 @@ PROPS = [
     ("complex2", ["grand_desk", "security_scanner", "turnstile", "monitor_wall", "linear_pendant", "exec_desk",
                   "exec_chair", "bookshelf", "lobby_sculpture", "crac_unit", "conference_table", "wall_display",
                   "kiosk", "stanchion", "server_rack_lite"]),
+    ("plaza", ["limo", "statue", "fountain_tiers", "news_kiosk", "guard_booth", "boom_barrier", "bollard_light",
+               "banner_pole", "hedge_planter", "revolving_door", "valet_stand", "street_clock"]),
 ]
 
 

@@ -10,7 +10,7 @@
 
 [node name="MarketMain" type="Node3D"]
 script = ExtResource("5_main")
-next_scene = "res://scenes/district_main.tscn"
+next_scene = "res://scenes/levels/plaza.tscn"
 surge_seconds = 2.0
 ambience_bed = "amb_market"
 music_explore = "district_explore"
