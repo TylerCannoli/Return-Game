@@ -1546,6 +1546,201 @@
    "glow": true,
    "collision": 1,
    "tris": 156
+  },
+  {
+   "name": "moving_head",
+   "category": "club2",
+   "size": [
+    0.43,
+    0.36,
+    0.56
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 168
+  },
+  {
+   "name": "laser_projector",
+   "category": "club2",
+   "size": [
+    0.4,
+    0.326,
+    0.37
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 124
+  },
+  {
+   "name": "truss_segment",
+   "category": "club2",
+   "size": [
+    3.06,
+    0.44,
+    0.42
+   ],
+   "min_z": 0.0,
+   "glow": false,
+   "collision": 1,
+   "tris": 408
+  },
+  {
+   "name": "vip_booth",
+   "category": "club2",
+   "size": [
+    3.488,
+    1.653,
+    1.13
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 228
+  },
+  {
+   "name": "cocktail_table",
+   "category": "club2",
+   "size": [
+    0.685,
+    0.72,
+    1.19
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 124
+  },
+  {
+   "name": "ice_bucket",
+   "category": "club2",
+   "size": [
+    0.362,
+    0.367,
+    1.045
+   ],
+   "min_z": -0.002,
+   "glow": true,
+   "collision": 1,
+   "tris": 132
+  },
+  {
+   "name": "pool_lounger",
+   "category": "club2",
+   "size": [
+    0.65,
+    1.9,
+    0.916
+   ],
+   "min_z": 0.0,
+   "glow": false,
+   "collision": 1,
+   "tris": 168
+  },
+  {
+   "name": "parasol",
+   "category": "club2",
+   "size": [
+    2.94,
+    2.94,
+    2.6
+   ],
+   "min_z": 0.0,
+   "glow": false,
+   "collision": 1,
+   "tris": 222
+  },
+  {
+   "name": "rooftop_fan",
+   "category": "club2",
+   "size": [
+    1.4,
+    1.4,
+    1.2
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 194
+  },
+  {
+   "name": "gogo_podium",
+   "category": "club2",
+   "size": [
+    1.6,
+    1.6,
+    3.45
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 172
+  },
+  {
+   "name": "windsock",
+   "category": "club2",
+   "size": [
+    1.95,
+    1.2,
+    3.52
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 148
+  },
+  {
+   "name": "beacon_mast",
+   "category": "club2",
+   "size": [
+    0.7,
+    0.7,
+    3.44
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 284
+  },
+  {
+   "name": "keg_rack",
+   "category": "club2",
+   "size": [
+    1.94,
+    0.66,
+    1.5
+   ],
+   "min_z": 0.0,
+   "glow": false,
+   "collision": 1,
+   "tris": 636
+  },
+  {
+   "name": "roll_cage",
+   "category": "club2",
+   "size": [
+    0.83,
+    0.73,
+    1.6
+   ],
+   "min_z": 0.01,
+   "glow": false,
+   "collision": 1,
+   "tris": 388
+  },
+  {
+   "name": "fire_table",
+   "category": "club2",
+   "size": [
+    1.9,
+    0.9,
+    0.68
+   ],
+   "min_z": 0.0,
+   "glow": true,
+   "collision": 1,
+   "tris": 68
   }
  ]
 }

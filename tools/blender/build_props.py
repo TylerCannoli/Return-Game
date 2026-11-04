@@ -2807,6 +2807,240 @@ def build_concierge_podium():
     zbox((0.6, 0.02, 0.03), (0, 0.24, 0.12), kind="g")
     zbox((0.72, 0.6, 1.15), (0, 0, 0), kind="c")
 
+# Club 2 (spec 23c: the sky bridge, PRISM and its roof)
+# =================================================================================
+def build_moving_head():
+    """A stage moving-head light standing on its base (mount it upside down on a truss)."""
+    zbox((0.42, 0.32, 0.12), (0, 0, 0))
+    zbox((0.3, 0.22, 0.05), (0, 0, 0.12))
+    for x in (-0.19, 0.19):
+        zbox((0.05, 0.12, 0.36), (x, 0, 0.17))
+    zcyl(0.04, 0.03, (0, 0, 0.14), verts=6)
+    head = cyl(0.13, 0.36, (0, 0, 0.4), rot=(90, 0, 0), verts=8, r2=0.16)
+    cut(head, cyl(0.11, 0.06, (0, 0.18, 0.4), rot=(90, 0, 0), verts=8, kind=None))
+    cyl(0.1, 0.02, (0, 0.165, 0.4), rot=(90, 0, 0), verts=8, kind="g")
+    for x in (-0.15, 0.15):
+        cyl(0.04, 0.03, (x, 0, 0.4), rot=(0, 90, 0), verts=6)
+    zbox((0.08, 0.01, 0.03), (0, 0.162, 0.05), kind="g")
+    zbox((0.42, 0.36, 0.56), (0, 0, 0), kind="c")
+
+
+def build_laser_projector():
+    """A show laser on a bracket: finned body, aperture window on the front (+Y)."""
+    zbox((0.3, 0.24, 0.04), (0, 0, 0))
+    for x in (-0.13, 0.13):
+        zbox((0.03, 0.08, 0.2), (x, 0, 0.04))
+    body = zbox((0.4, 0.32, 0.18), (0, 0, 0.16))
+    cut(body, cutter((0.22, 0.06, 0.06), (0, 0.16, 0.25)))
+    zbox((0.2, 0.01, 0.04), (0, 0.15, 0.23), kind="g")
+    for k in range(5):
+        zbox((0.4, 0.015, 0.03), (0, -0.12 + k * 0.05, 0.34))
+    zbox((0.06, 0.01, 0.02), (0.13, 0.161, 0.19), kind="g")
+    zbox((0.4, 0.32, 0.37), (0, 0, 0), kind="c")
+
+
+def build_truss_segment():
+    """A 3 m square box truss lying along X (0.4 m section): square chords, end frames, zig-zag
+    diagonals on the two sides (kept lean: a hall rig uses dozens of these)."""
+    L, W = 3.0, 0.4
+    r = 0.025
+    pts = [(-W / 2 + r, r), (W / 2 - r, r), (W / 2 - r, W - r), (-W / 2 + r, W - r)]
+    for y, z in pts:
+        bar((-L / 2, y, z), (L / 2, y, z), 2 * r)
+    n = 4
+    for k in range(n + 1):
+        x = -L / 2 + L * k / n
+        for i in range(4):
+            a, b = pts[i], pts[(i + 1) % 4]
+            bar((x, a[0], a[1]), (x, b[0], b[1]), r)
+    for k in range(n):
+        x0, x1 = -L / 2 + L * k / n, -L / 2 + L * (k + 1) / n
+        for y in (pts[0][0], pts[1][0]):
+            z0, z1 = (r, W - r) if k % 2 == 0 else (W - r, r)
+            bar((x0, y, z0), (x1, y, z1), r * 0.9)
+    for x in (-L / 2, L / 2):
+        zbox((0.06, W + 0.04, W + 0.02), (x, 0, 0))
+    zbox((L, W, W), (0, 0, 0), kind="c")
+
+
+def build_vip_booth():
+    """A U-shaped VIP booth (angular), deep cushions, an LED strip under the seat."""
+    segs = [((-1.0, -0.55), (1.0, -0.55)), ((-1.0, -0.55), (-1.35, 0.45)), ((1.0, -0.55), (1.35, 0.45))]
+    for (x0, y0), (x1, y1) in segs:
+        dx, dy = x1 - x0, y1 - y0
+        ln = math.hypot(dx, dy)
+        ang = math.degrees(math.atan2(dy, dx))
+        nx, ny = -dy / ln, dx / ln
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        box((ln + 0.3, 0.62, 0.36), (cx + nx * 0.25, cy + ny * 0.25, 0.18), rot=(0, 0, ang))
+        box((ln + 0.3, 0.55, 0.12), (cx + nx * 0.27, cy + ny * 0.27, 0.42), rot=(0, 0, ang))
+        box((ln + 0.3, 0.2, 0.72), (cx - nx * 0.04, cy - ny * 0.04, 0.72), rot=(0, 0, ang))
+        box((ln + 0.3, 0.26, 0.06), (cx - nx * 0.04, cy - ny * 0.04, 1.1), rot=(0, 0, ang))
+        box((ln, 0.02, 0.03), (cx + nx * 0.56, cy + ny * 0.56, 0.05), rot=(0, 0, ang), kind="g")
+    zcyl(0.5, 0.04, (0, 0.05, 0.62), verts=10)
+    zcyl(0.08, 0.6, (0, 0.05, 0.02), verts=6)
+    zcyl(0.3, 0.02, (0, 0.05, 0.0), verts=8)
+    zcyl(0.46, 0.012, (0, 0.05, 0.6), verts=10, kind="g")
+    zbox((2.9, 1.3, 1.14), (0, -0.05, 0), kind="c")
+
+
+def build_cocktail_table():
+    """A high-top bar table with a glowing ring under the top."""
+    zcyl(0.3, 0.03, (0, 0, 0), verts=8)
+    zcyl(0.04, 1.0, (0, 0, 0.03), verts=6)
+    zcyl(0.36, 0.04, (0, 0, 1.03), verts=10)
+    zcyl(0.3, 0.012, (0, 0, 1.01), verts=10, kind="g")
+    zcyl(0.04, 0.12, (0.1, 0.05, 1.07), verts=6)
+    zcyl(0.035, 0.08, (-0.12, -0.04, 1.07), verts=6, r2=0.05)
+    zcyl(0.36, 1.07, (0, 0, 0), verts=8, kind="c")
+
+
+def build_ice_bucket():
+    """A champagne bucket on a stand with two bottles in the ice."""
+    for k in range(3):
+        a = 2 * math.pi * k / 3
+        rod((0.2 * math.cos(a), 0.2 * math.sin(a), 0), (0.1 * math.cos(a), 0.1 * math.sin(a), 0.6), 0.012, 4)
+    zcyl(0.11, 0.02, (0, 0, 0.6), verts=8)
+    zcyl(0.12, 0.25, (0, 0, 0.62), verts=8, r2=0.15)
+    for x, t in ((-0.04, 12), (0.05, -15)):
+        cyl(0.035, 0.32, (x, 0, 0.88), rot=(0, t, 0), verts=6)
+    zcyl(0.13, 0.015, (0, 0, 0.84), verts=8, kind="g")
+    zcyl(0.22, 0.9, (0, 0, 0), verts=6, kind="c")
+
+
+def build_pool_lounger():
+    """A sun lounger with a raised back rest (head end toward -Y)."""
+    for x in (-0.3, 0.3):
+        bar((x, -0.95, 0.3), (x, 0.95, 0.3), 0.04, 0.06)
+        for y in (-0.85, 0.85):
+            zbox((0.05, 0.05, 0.3), (x, y, 0))
+    zbox((0.62, 1.1, 0.06), (0, 0.38, 0.33))
+    for k in range(5):
+        zbox((0.6, 0.012, 0.012), (0, 0.0 + k * 0.2, 0.395))
+    box((0.62, 0.8, 0.06), (0, -0.55, 0.55), rot=(-38, 0, 0))
+    box((0.5, 0.25, 0.1), (0, -0.82, 0.8), rot=(-38, 0, 0))
+    zbox((0.68, 1.95, 0.9), (0, 0, 0), kind="c")
+
+
+def build_parasol():
+    """An open octagonal parasol on a weighted base."""
+    zcyl(0.35, 0.08, (0, 0, 0), verts=8)
+    zcyl(0.025, 2.45, (0, 0, 0.08), verts=6)
+    lathe([(1.45, 2.05), (0.75, 2.38), (0.0, 2.5)], 8, kind="b")
+    lathe([(1.45, 1.98), (1.47, 2.05)], 8)
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        rod((0, 0, 1.75), (1.0 * math.cos(a), 1.0 * math.sin(a), 2.12), 0.008, 4)
+    zcyl(0.06, 0.1, (0, 0, 2.5), verts=6)
+    zcyl(0.06, 2.6, (0, 0, 0), verts=6, kind="c")
+
+
+def build_rooftop_fan():
+    """A rooftop exhaust fan: a curb box with an octagonal hood and a mesh guard."""
+    zbox((1.3, 1.3, 0.42), (0, 0, 0))
+    zbox((1.4, 1.4, 0.05), (0, 0, 0.42))
+    zcyl(0.5, 0.35, (0, 0, 0.47), verts=8)
+    lathe([(0.62, 0.82), (0.55, 1.05), (0.15, 1.18), (0.0, 1.2)], 8)
+    for k in range(8):
+        a = 2 * math.pi * k / 8 + math.pi / 8
+        rod((0.5 * math.cos(a), 0.5 * math.sin(a), 0.82), (0.5 * math.cos(a), 0.5 * math.sin(a), 0.47), 0.012, 4)
+    zbox((0.5, 0.02, 0.03), (0, -0.66, 0.25), kind="g")
+    zbox((1.4, 1.4, 1.2), (0, 0, 0), kind="c")
+
+
+def build_gogo_podium():
+    """A round dancer podium with glowing rings and a pole up to the ceiling rig (3.4 m)."""
+    zcyl(0.75, 0.1, (0, 0, 0), verts=12)
+    zcyl(0.7, 0.62, (0, 0, 0.1), verts=12)
+    zcyl(0.8, 0.08, (0, 0, 0.72), verts=12)
+    for z in (0.18, 0.5):
+        zcyl(0.715, 0.03, (0, 0, z), verts=12, kind="g")
+    zcyl(0.04, 2.6, (0, 0, 0.8), verts=6)
+    zcyl(0.1, 0.05, (0, 0, 3.4), verts=6)
+    zcyl(0.8, 0.8, (0, 0, 0), verts=8, kind="c")
+
+
+def build_windsock():
+    """A helipad windsock: braced pole on a base plate, a striped cone sock blowing to +X."""
+    zbox((1.2, 1.2, 0.05), (0, 0, 0))
+    zcyl(0.05, 3.4, (0, 0, 0.05), verts=6)
+    for k in range(4):
+        a = 2 * math.pi * k / 4 + math.pi / 4
+        rod((0.5 * math.cos(a), 0.5 * math.sin(a), 0.05), (0, 0, 1.0), 0.015, 4)
+    rod((0, 0, 3.3), (0.15, 0, 3.3), 0.02, 4)
+    zcyl(0.04, 0.06, (0, 0, 3.45), verts=6, kind="g")
+    for k in range(4):
+        x0, x1 = 0.15 + k * 0.3, 0.15 + (k + 1) * 0.3
+        r0, r1 = 0.22 - k * 0.035, 0.22 - (k + 1) * 0.035
+        cyl(r0, 0.3, ((x0 + x1) / 2, 0, 3.3 - k * 0.04), rot=(0, 90, 0), verts=8, r2=r1, kind="g" if k % 2 else "b")
+    zcyl(0.3, 3.5, (0, 0, 0), verts=6, kind="c")
+
+
+def build_beacon_mast():
+    """An aviation obstruction mast: a triangular lattice with a red beacon on top."""
+    H = 3.2
+    pts = [(0.22 * math.cos(2 * math.pi * k / 3), 0.22 * math.sin(2 * math.pi * k / 3)) for k in range(3)]
+    zbox((0.7, 0.7, 0.06), (0, 0, 0))
+    for x, y in pts:
+        rod((x, y, 0.06), (x * 0.5, y * 0.5, H), 0.02, 4)
+    for k in range(5):
+        z0, z1 = 0.06 + (H - 0.06) * k / 5, 0.06 + (H - 0.06) * (k + 1) / 5
+        f0, f1 = 1 - 0.5 * (z0 - 0.06) / (H - 0.06), 1 - 0.5 * (z1 - 0.06) / (H - 0.06)
+        for i in range(3):
+            a, b = pts[i], pts[(i + 1) % 3]
+            rod((a[0] * f0, a[1] * f0, z0), (b[0] * f1, b[1] * f1, z1), 0.008, 4)
+    zcyl(0.14, 0.05, (0, 0, H), verts=8)
+    zcyl(0.09, 0.16, (0, 0, H + 0.05), verts=8, kind="g")
+    zcyl(0.1, 0.03, (0, 0, H + 0.21), verts=8)
+    zcyl(0.35, H + 0.24, (0, 0, 0), verts=6, kind="c")
+
+
+def build_keg_rack():
+    """Back-of-house: a two-shelf steel rack of beer kegs."""
+    W, D = 1.9, 0.62
+    for x in (-W / 2, W / 2):
+        for y in (-D / 2, D / 2):
+            zbox((0.04, 0.04, 1.5), (x, y, 0))
+    for z in (0.08, 0.78, 1.46):
+        zbox((W + 0.04, D + 0.04, 0.04), (0, 0, z))
+    for z in (0.12, 0.82):
+        for k in range(3):
+            x = -0.6 + k * 0.6
+            zcyl(0.21, 0.55, (x, 0, z), verts=10)
+            zcyl(0.19, 0.04, (x, 0, z + 0.55), verts=10)
+            zcyl(0.04, 0.05, (x + 0.08, 0, z + 0.59), verts=6)
+    zbox((W + 0.06, D + 0.06, 1.5), (0, 0, 0), kind="c")
+
+
+def build_roll_cage():
+    """A wheeled roll cage (linen / stock trolley) with a few boxes in it."""
+    W, D, H = 0.8, 0.7, 1.6
+    zbox((W, D, 0.04), (0, 0, 0.12))
+    for x in (-W / 2 + 0.06, W / 2 - 0.06):
+        for y in (-D / 2 + 0.06, D / 2 - 0.06):
+            cyl(0.05, 0.03, (x, y, 0.06), rot=(0, 90, 0), verts=8)
+    for x in (-W / 2, W / 2):
+        for y in (-D / 2, D / 2):
+            zcyl(0.015, H - 0.16, (x, y, 0.16), verts=4)
+    for z in (0.5, 0.9, 1.3, H):
+        rod((-W / 2, -D / 2, z), (W / 2, -D / 2, z), 0.01, 4)
+        rod((-W / 2, D / 2, z), (W / 2, D / 2, z), 0.01, 4)
+        rod((-W / 2, -D / 2, z), (-W / 2, D / 2, z), 0.01, 4)
+        rod((W / 2, -D / 2, z), (W / 2, D / 2, z), 0.01, 4)
+    zbox((0.6, 0.5, 0.35), (0, 0, 0.16), rot=(0, 0, 4))
+    zbox((0.45, 0.4, 0.3), (0.05, 0, 0.51), rot=(0, 0, -6))
+    zbox((W, D, H), (0, 0, 0), kind="c")
+
+
+def build_fire_table():
+    """A rooftop gas fire table: a long low stone basin with glass wind guards."""
+    zbox((1.8, 0.8, 0.42), (0, 0, 0))
+    top = zbox((1.9, 0.9, 0.04), (0, 0, 0.42))
+    cut(top, cutter((1.3, 0.35, 0.1), (0, 0, 0.45)))
+    zbox((1.25, 0.3, 0.02), (0, 0, 0.42), kind="g")
+    for y in (-0.22, 0.22):
+        zbox((1.35, 0.012, 0.22), (0, y, 0.46))
+    zbox((1.9, 0.9, 0.48), (0, 0, 0), kind="c")
 
 # =================================================================================
 PROPS = [
@@ -2833,6 +3067,9 @@ PROPS = [
                 "security_console", "ice_machine", "concierge_podium"]),
     ("plaza", ["limo", "statue", "fountain_tiers", "news_kiosk", "guard_booth", "boom_barrier", "bollard_light",
                "banner_pole", "hedge_planter", "revolving_door", "valet_stand", "street_clock"]),
+    ("club2", ["moving_head", "laser_projector", "truss_segment", "vip_booth", "cocktail_table", "ice_bucket",
+               "pool_lounger", "parasol", "rooftop_fan", "gogo_podium", "windsock", "beacon_mast", "keg_rack",
+               "roll_cage", "fire_table"]),
 ]
 
 
