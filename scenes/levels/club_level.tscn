@@ -1665,7 +1665,7 @@ shape = SubResource("S14")
 [node name="Handrail" parent="Bridge" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 121, -2.88)
 size = Vector3(74, 0.06, 0.08)
-line_color = Color(0.909804, 0.894118, 1, 1)
+line_color = Color(0.352941, 0.352941, 0.541176, 1)
 collide = false
 
 [node name="KickStrip" parent="Bridge" instance=ExtResource("1_r")]
@@ -1696,7 +1696,7 @@ shape = SubResource("S15")
 [node name="Handrail2" parent="Bridge" instance=ExtResource("1_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 121, 2.88)
 size = Vector3(74, 0.06, 0.08)
-line_color = Color(0.909804, 0.894118, 1, 1)
+line_color = Color(0.352941, 0.352941, 0.541176, 1)
 collide = false
 
 [node name="KickStrip2" parent="Bridge" instance=ExtResource("1_r")]
@@ -30586,6 +30586,7 @@ condition = NodePath("../../../Story/JumpAssist")
 
 [node name="Batcher" parent="City" instance=ExtResource("5_r")]
 exclude_group = &"no_such_group"
+cell_size = 100.0
 kit_range = 160.0
 prop_range = 400.0
 

@@ -77,6 +77,15 @@ back door, the stairwell, the roof). Cred drops (`CredDrops`); the bridge leader
 - Lighting follows `docs/rendering.md`: a key light per space with a visible source, accent colours from the
   sources; the hall's show lights are the club's own.
 
+## Performance (1080p, `tools/benchmark.gd`, RTX 2070, 2026-11-03; Market busiest view 215 in the same session)
+Bridge 210-211, looking down from the bridge 273, arriving on the upper level 204-212, the dance floor from the balcony
+206-211, the floor 221-250, VIP 242, back of house 239, roof 261-262 (helicopter hovering). The fight on the floor with
+8 extra alert grunts on top of the full crowd (`grunts=8`, a stress case: in play the crowd has fled by then) 191.
+What it took: SSR only outside (`ClubAtmosphere`), crowd bodies drawn to 21 m, 24 dancers, four real bottle shelves
+(the rest cheap lit back-bar boxes; a bottle_shelf is ~31k triangles), a lean truss, unshaded glass with no bridge
+roof panes, fewer/smaller hall lights (the strobe hidden between flashes), the bridge and roof guards standing calm
+without physics until their trigger/a hit/gunfire, the City batcher in 100 m cells.
+
 ## New props (`build_props.py`, category `club2`)
 moving_head, laser_projector, truss_segment, vip_booth, cocktail_table, ice_bucket, pool_lounger, parasol,
 rooftop_fan, gogo_podium, windsock, beacon_mast, keg_rack, roll_cage, fire_table.
