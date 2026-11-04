@@ -214,7 +214,7 @@ brightness through global shader uniforms whose defaults leave every other scene
 | Uniform | Meaning | Alley test value |
 |---|---|---|
 | `neon_tiers.x` | architecture lines (batched NeonBox lines, kit lines) | 0.35 |
-| `neon_tiers.y` | prop outlines (batched NeonProp lines) | 0.15 |
+| `neon_tiers.y` | prop outlines (batched NeonProp lines) | 0.4 (user: street-level objects a little brighter) |
 | `neon_tiers.z` | glow parts (signs, lamps, solid-glow boxes, kit glow) | 1.0 |
 | `neon_tiers.w` | panel lines on faces | 0.5 |
 | `neon_fade` | distance fade for architecture + props: near 12 m, far 45 m, floor 0.3 (glow exempt) | on |
@@ -225,3 +225,22 @@ Unbatched lines (doors, tubes, anything `dynamic`), enemies, crowds and VFX are 
 become the brightest saturated thing in the frame. The tier is carried in the alpha of the
 StaticBatcher's line colours (`TIER_ARCH/PROP/GLOW`). Pass `nograde` as a user arg to capture the old
 look. Cost: none measurable (225 fps either way at the Alley start, 1080p).
+
+### Fill pass (same test, 2026-11-04)
+The dimmed Alley looked bare, so the user asked for all four of these (each switchable for comparisons
+with the user args `nowalls`, `nosky`, `norain`, `nolived`; `nograde` turns everything off):
+- **Lamp-lit walls** (`shaders/wall_grime.gdshaderinc`, global `neon_wall`): faces and kit facades get
+  a dim concrete albedo (0.18) with blotches, rain streaks and a damp, glossier foot, so lamps paint
+  pools on them. Included by `neon_face` (not the viewmodel) and `neon_kit_baked`.
+- **Night sky** (`shaders/city_sky.gdshaderinc` on `CitySkyDome`, a camera-following inverted sphere):
+  horizon haze, lit clouds plus a thin veil, two skyline layers with windows and red beacons, flying
+  cars. Not a `Sky` resource: its radiance pass re-rendered every frame because the clouds move.
+- **Rain** (`RainFx`): GPU streaks stopped by roofs (a camera-following heightfield), splashes, and
+  the `rain_ripples` global that adds ripple rings to wet asphalt (`neon_paving`, pattern 1).
+- **Lived-in details** (`gen_alley.py`, group `LivedIn`): procedural paper posters (`poster.gdshader`,
+  lit, not emissive), hologram ads (`holo_ad.gdshader`, glow tier), string lights, extra laundry,
+  dripping AC units (`DripFx`).
+
+Cost: about 0.3-0.5 ms GPU at 1080p. Alley views measure 190-219 fps with everything on versus
+209-225 without (the GPU was shared during measurement, so runs varied by ~30 fps). If it must clear
+200 everywhere, thin the rain first (`RainFx.amount`).

@@ -23,6 +23,9 @@
 [ext_resource type="Script" path="res://scripts/world/spawn_door.gd" id="21_r"]
 [ext_resource type="Shader" path="res://shaders/neon_paving.gdshader" id="22_r"]
 [ext_resource type="PackedScene" path="res://scenes/props/neon_prop.tscn" id="23_r"]
+[ext_resource type="Shader" path="res://shaders/poster.gdshader" id="24_r"]
+[ext_resource type="Shader" path="res://shaders/holo_ad.gdshader" id="25_r"]
+[ext_resource type="Script" path="res://scripts/world/drip_fx.gd" id="26_r"]
 
 [sub_resource type="BoxShape3D" id="S1"]
 size = Vector3(260, 1, 260)
@@ -172,31 +175,112 @@ size = Vector2(160, 4)
 [sub_resource type="BoxShape3D" id="S23"]
 size = Vector3(2, 1.4, 4.4)
 
-[sub_resource type="BoxShape3D" id="S24"]
+[sub_resource type="ShaderMaterial" id="S24"]
+shader = ExtResource("24_r")
+
+[sub_resource type="ShaderMaterial" id="S25"]
+shader = ExtResource("25_r")
+
+[sub_resource type="QuadMesh" id="S26"]
+size = Vector2(0.67, 0.92)
+
+[sub_resource type="QuadMesh" id="S27"]
+size = Vector2(0.72, 0.97)
+
+[sub_resource type="QuadMesh" id="S28"]
+size = Vector2(0.52, 0.76)
+
+[sub_resource type="QuadMesh" id="S29"]
+size = Vector2(0.61, 0.83)
+
+[sub_resource type="QuadMesh" id="S30"]
+size = Vector2(0.61, 0.85)
+
+[sub_resource type="QuadMesh" id="S31"]
+size = Vector2(0.44, 0.6)
+
+[sub_resource type="QuadMesh" id="S32"]
+size = Vector2(0.59, 0.81)
+
+[sub_resource type="QuadMesh" id="S33"]
+size = Vector2(0.41, 0.6)
+
+[sub_resource type="QuadMesh" id="S34"]
+size = Vector2(0.51, 0.71)
+
+[sub_resource type="QuadMesh" id="S35"]
+size = Vector2(0.6, 0.78)
+
+[sub_resource type="QuadMesh" id="S36"]
+size = Vector2(0.65, 0.85)
+
+[sub_resource type="QuadMesh" id="S37"]
+size = Vector2(0.48, 0.68)
+
+[sub_resource type="QuadMesh" id="S38"]
+size = Vector2(0.6, 0.88)
+
+[sub_resource type="QuadMesh" id="S39"]
+size = Vector2(0.59, 0.82)
+
+[sub_resource type="QuadMesh" id="S40"]
+size = Vector2(1.0, 2.6)
+
+[sub_resource type="QuadMesh" id="S41"]
+size = Vector2(0.9, 1.8)
+
+[sub_resource type="QuadMesh" id="S42"]
+size = Vector2(0.52, 0.69)
+
+[sub_resource type="QuadMesh" id="S43"]
+size = Vector2(0.65, 0.92)
+
+[sub_resource type="QuadMesh" id="S44"]
+size = Vector2(0.58, 0.82)
+
+[sub_resource type="QuadMesh" id="S45"]
+size = Vector2(0.48, 0.64)
+
+[sub_resource type="QuadMesh" id="S46"]
+size = Vector2(0.52, 0.77)
+
+[sub_resource type="QuadMesh" id="S47"]
+size = Vector2(0.53, 0.77)
+
+[sub_resource type="QuadMesh" id="S48"]
+size = Vector2(0.56, 0.83)
+
+[sub_resource type="QuadMesh" id="S49"]
+size = Vector2(0.72, 1.04)
+
+[sub_resource type="QuadMesh" id="S50"]
+size = Vector2(2.4, 1.0)
+
+[sub_resource type="BoxShape3D" id="S51"]
 size = Vector3(8, 4, 0.5)
 
-[sub_resource type="BoxShape3D" id="S25"]
+[sub_resource type="BoxShape3D" id="S52"]
 size = Vector3(6, 3, 3)
 
-[sub_resource type="BoxShape3D" id="S26"]
+[sub_resource type="BoxShape3D" id="S53"]
 size = Vector3(6, 3, 2)
 
-[sub_resource type="BoxShape3D" id="S27"]
+[sub_resource type="BoxShape3D" id="S54"]
 size = Vector3(8, 3, 2)
 
-[sub_resource type="BoxShape3D" id="S28"]
+[sub_resource type="BoxShape3D" id="S55"]
 size = Vector3(15, 10, 60)
 
-[sub_resource type="BoxShape3D" id="S29"]
+[sub_resource type="BoxShape3D" id="S56"]
 size = Vector3(22, 10, 28)
 
-[sub_resource type="BoxShape3D" id="S30"]
+[sub_resource type="BoxShape3D" id="S57"]
 size = Vector3(160, 10, 25)
 
-[sub_resource type="BoxShape3D" id="S31"]
+[sub_resource type="BoxShape3D" id="S58"]
 size = Vector3(16, 5, 55)
 
-[sub_resource type="BoxShape3D" id="S32"]
+[sub_resource type="BoxShape3D" id="S59"]
 size = Vector3(52, 10, 39)
 
 [node name="Alley" type="Node3D" groups=["navigation_source"]]
@@ -3676,11 +3760,270 @@ prop = "lantern"
 line_color = Color(1, 0.309804, 0.639216, 1)
 glow_color = Color(1, 0.541176, 0.352941, 1)
 
+[node name="LivedIn" type="Node3D" parent="."]
+
+[node name="Posters" type="Node3D" parent="LivedIn"]
+
+[node name="Holo" type="Node3D" parent="LivedIn"]
+
+[node name="Strings" type="Node3D" parent="LivedIn"]
+
+[node name="Drips" type="Node3D" parent="LivedIn"]
+
+[node name="Poster" type="MeshInstance3D" parent="LivedIn/Posters"]
+transform = Transform3D(6.11439e-17, 3.2895e-18, 1, -0.0537215, 0.998556, 0, -0.998556, -0.0537215, 6.12323e-17, -2.988, 1.62902, -5.05152)
+mesh = SubResource("S26")
+material_override = SubResource("S24")
+cast_shadow = 0
+instance_shader_parameters/seed = 47.62
+instance_shader_parameters/tint = Color(0.239, 1.000, 0.690, 1)
+
+[node name="Poster2" type="MeshInstance3D" parent="LivedIn/Posters"]
+transform = Transform3D(6.10846e-17, 4.25066e-18, 1, -0.0694185, 0.997588, 0, -0.997588, -0.0694185, 6.12323e-17, -2.986, 1.56445, -4.49106)
+mesh = SubResource("S27")
+material_override = SubResource("S24")
+cast_shadow = 0
+instance_shader_parameters/seed = 27.99
+instance_shader_parameters/tint = Color(0.608, 0.361, 1.000, 1)
+
+[node name="Poster3" type="MeshInstance3D" parent="LivedIn/Posters"]
+transform = Transform3D(6.11723e-17, 2.71043e-18, 1, -0.0442647, 0.99902, 0, -0.99902, -0.0442647, 6.12323e-17, -2.984, 1.63428, -3.98883)
+mesh = SubResource("S28")
+material_override = SubResource("S24")
+cast_shadow = 0
+instance_shader_parameters/seed = 32.15
+instance_shader_parameters/tint = Color(1.000, 0.239, 0.478, 1)
+
+[node name="Poster4" type="MeshInstance3D" parent="LivedIn/Posters"]
+transform = Transform3D(6.1123e-17, 3.65807e-18, -1, -0.0597408, 0.998214, 0, 0.998214, 0.0597408, 6.12323e-17, 2.988, 1.39024, -10.7599)
+mesh = SubResource("S29")
+material_override = SubResource("S24")
+cast_shadow = 0
+instance_shader_parameters/seed = 84.54
+instance_shader_parameters/tint = Color(1.000, 0.353, 0.102, 1)
+
+[node name="Poster5" type="MeshInstance3D" parent="LivedIn/Posters"]
+transform = Transform3D(6.11636e-17, -2.90141e-18, -1, 0.0473836, 0.998877, 0, 0.998877, -0.0473836, 6.12323e-17, 2.986, 1.33052, -10.2123)
+mesh = SubResource("S30")
+material_override = SubResource("S24")
+cast_shadow = 0
+instance_shader_parameters/seed = 98.21
+instance_shader_parameters/tint = Color(1.000, 0.353, 0.102, 1)
+
+[node name="Poster6" type="MeshInstance3D" parent="LivedIn/Posters"]
+transform = Transform3D(6.11684e-17, -2.79785e-18, 1, 0.0456924, 0.998956, 0, -0.998956, 0.0456924, 6.12323e-17, -2.988, 1.53076, -20.7035)
+mesh = SubResource("S31")
+material_override = SubResource("S24")
+cast_shadow = 0
+instance_shader_parameters/seed = 91.69
+instance_shader_parameters/tint = Color(0.239, 1.000, 0.690, 1)
+
+[node name="Poster7" type="MeshInstance3D" parent="LivedIn/Posters"]
+transform = Transform3D(6.10976e-17, -4.05967e-18, 1, 0.0662995, 0.9978, 0, -0.9978, 0.0662995, 6.12323e-17, -2.986, 1.66789, -20.1922)
+mesh = SubResource("S32")
+material_override = SubResource("S24")
+cast_shadow = 0
+instance_shader_parameters/seed = 35.14
+instance_shader_parameters/tint = Color(0.239, 1.000, 0.690, 1)
+
+[node name="Poster8" type="MeshInstance3D" parent="LivedIn/Posters"]
+transform = Transform3D(6.11137e-17, -3.80954e-18, 1, 0.0622146, 0.998063, 0, -0.998063, 0.0622146, 6.12323e-17, -2.984, 1.60042, -19.7117)
+mesh = SubResource("S33")
+material_override = SubResource("S24")
+cast_shadow = 0
+instance_shader_parameters/seed = 53.10
+instance_shader_parameters/tint = Color(0.184, 0.816, 1.000, 1)
+
+[node name="Poster9" type="MeshInstance3D" parent="LivedIn/Posters"]
+transform = Transform3D(6.10907e-17, 4.16224e-18, 1, -0.0679745, 0.997687, 0, -0.997687, -0.0679745, 6.12323e-17, -2.982, 1.62154, -19.4204)
+mesh = SubResource("S34")
+material_override = SubResource("S24")
+cast_shadow = 0
+instance_shader_parameters/seed = 98.48
+instance_shader_parameters/tint = Color(1.000, 0.239, 0.478, 1)
+
+[node name="Poster10" type="MeshInstance3D" parent="LivedIn/Posters"]
+transform = Transform3D(6.11452e-17, 3.26529e-18, -1, -0.0533262, 0.998577, 0, 0.998577, 0.0533262, 6.12323e-17, 2.988, 1.69572, -25.0327)
+mesh = SubResource("S35")
+material_override = SubResource("S24")
+cast_shadow = 0
+instance_shader_parameters/seed = 98.56
+instance_shader_parameters/tint = Color(0.239, 1.000, 0.690, 1)
+
+[node name="Poster11" type="MeshInstance3D" parent="LivedIn/Posters"]
+transform = Transform3D(6.11346e-17, 3.45913e-18, -1, -0.0564918, 0.998403, 0, 0.998403, 0.0564918, 6.12323e-17, 2.986, 1.57678, -24.5046)
+mesh = SubResource("S36")
+material_override = SubResource("S24")
+cast_shadow = 0
+instance_shader_parameters/seed = 29.82
+instance_shader_parameters/tint = Color(1.000, 0.239, 0.478, 1)
+
+[node name="Poster12" type="MeshInstance3D" parent="LivedIn/Posters"]
+transform = Transform3D(6.12281e-17, 7.22614e-19, -1, -0.0118012, 0.99993, 0, 0.99993, 0.0118012, 6.12323e-17, 2.984, 1.62612, -24.0135)
+mesh = SubResource("S37")
+material_override = SubResource("S24")
+cast_shadow = 0
+instance_shader_parameters/seed = 0.07
+instance_shader_parameters/tint = Color(0.608, 0.361, 1.000, 1)
+
+[node name="Poster13" type="MeshInstance3D" parent="LivedIn/Posters"]
+transform = Transform3D(6.1192e-17, 2.22322e-18, 1, -0.036308, 0.999341, 0, -0.999341, -0.036308, 6.12323e-17, -2.988, 1.5804, -34.2327)
+mesh = SubResource("S38")
+material_override = SubResource("S24")
+cast_shadow = 0
+instance_shader_parameters/seed = 66.66
+instance_shader_parameters/tint = Color(0.608, 0.361, 1.000, 1)
+
+[node name="Poster14" type="MeshInstance3D" parent="LivedIn/Posters"]
+transform = Transform3D(6.11531e-17, 3.11394e-18, 1, -0.0508544, 0.998706, 0, -0.998706, -0.0508544, 6.12323e-17, -2.986, 1.6535, -33.7064)
+mesh = SubResource("S39")
+material_override = SubResource("S24")
+cast_shadow = 0
+instance_shader_parameters/seed = 26.15
+instance_shader_parameters/tint = Color(1.000, 0.239, 0.478, 1)
+
+[node name="HoloAd" type="MeshInstance3D" parent="LivedIn/Holo"]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 2.55, 5.4, -19.5)
+mesh = SubResource("S40")
+material_override = SubResource("S25")
+cast_shadow = 0
+instance_shader_parameters/seed = 3.0
+instance_shader_parameters/tint = Color(0.184, 0.902, 1.000, 1)
+
+[node name="HoloAd2" type="MeshInstance3D" parent="LivedIn/Holo"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -2.55, 4.2, -30)
+mesh = SubResource("S41")
+material_override = SubResource("S25")
+cast_shadow = 0
+instance_shader_parameters/seed = 8.0
+instance_shader_parameters/tint = Color(1.000, 0.239, 0.949, 1)
+
+[node name="StringLights" parent="LivedIn/Strings" instance=ExtResource("23_r")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 5.8, -22.5)
+prop = "string_lights"
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+glow_color = Color(1, 0.760784, 0.478431, 1)
+
+[node name="StringLights2" parent="LivedIn/Strings" instance=ExtResource("23_r")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 6.3, -36)
+prop = "string_lights"
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+glow_color = Color(1, 0.478431, 0.85098, 1)
+
+[node name="LaundryLine" parent="LivedIn/Strings" instance=ExtResource("23_r")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 0, 7.6, -6)
+prop = "laundry_line"
+line_color = Color(0.101961, 0.8, 1, 1)
+
+[node name="LaundryLine2" parent="LivedIn/Strings" instance=ExtResource("23_r")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 0, 9.2, -27)
+prop = "laundry_line"
+line_color = Color(1, 0.14902, 0.85098, 1)
+
+[node name="Drip" type="GPUParticles3D" parent="LivedIn/Drips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.75, 3.25, -6.5)
+script = ExtResource("26_r")
+rate = 3.0
+
+[node name="Drip2" type="GPUParticles3D" parent="LivedIn/Drips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.75, 6.65, -9)
+script = ExtResource("26_r")
+rate = 2.0
+
+[node name="Drip3" type="GPUParticles3D" parent="LivedIn/Drips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 4.05, -13)
+script = ExtResource("26_r")
+rate = 3.0
+
+[node name="Poster15" type="MeshInstance3D" parent="LivedIn/Posters"]
+transform = Transform3D(6.1215e-17, -1.45688e-18, 1, 0.0237927, 0.999717, 0, -0.999717, 0.0237927, 6.12323e-17, 28.012, 1.6469, -60.5819)
+mesh = SubResource("S42")
+material_override = SubResource("S24")
+cast_shadow = 0
+instance_shader_parameters/seed = 76.96
+instance_shader_parameters/tint = Color(0.239, 1.000, 0.690, 1)
+
+[node name="Poster16" type="MeshInstance3D" parent="LivedIn/Posters"]
+transform = Transform3D(6.11637e-17, -2.89904e-18, 1, 0.0473449, 0.998879, 0, -0.998879, 0.0473449, 6.12323e-17, 28.014, 1.40712, -60.0017)
+mesh = SubResource("S43")
+material_override = SubResource("S24")
+cast_shadow = 0
+instance_shader_parameters/seed = 10.31
+instance_shader_parameters/tint = Color(0.239, 1.000, 0.690, 1)
+
+[node name="Poster17" type="MeshInstance3D" parent="LivedIn/Posters"]
+transform = Transform3D(6.10939e-17, 4.11525e-18, 1, -0.0672071, 0.997739, 0, -0.997739, -0.0672071, 6.12323e-17, 28.016, 1.64956, -59.524)
+mesh = SubResource("S44")
+material_override = SubResource("S24")
+cast_shadow = 0
+instance_shader_parameters/seed = 48.65
+instance_shader_parameters/tint = Color(1.000, 0.239, 0.478, 1)
+
+[node name="Poster18" type="MeshInstance3D" parent="LivedIn/Posters"]
+transform = Transform3D(6.12323e-17, -8.88723e-20, -1, 0.0014514, 0.999999, 0, 0.999999, -0.0014514, 6.12323e-17, 33.988, 1.6513, -66.5756)
+mesh = SubResource("S45")
+material_override = SubResource("S24")
+cast_shadow = 0
+instance_shader_parameters/seed = 67.87
+instance_shader_parameters/tint = Color(0.608, 0.361, 1.000, 1)
+
+[node name="Poster19" type="MeshInstance3D" parent="LivedIn/Posters"]
+transform = Transform3D(6.12323e-17, 9.98622e-20, -1, -0.00163087, 0.999999, 0, 0.999999, 0.00163087, 6.12323e-17, 33.986, 1.4841, -66.0185)
+mesh = SubResource("S46")
+material_override = SubResource("S24")
+cast_shadow = 0
+instance_shader_parameters/seed = 69.53
+instance_shader_parameters/tint = Color(0.608, 0.361, 1.000, 1)
+
+[node name="Poster20" type="MeshInstance3D" parent="LivedIn/Posters"]
+transform = Transform3D(6.11531e-17, -3.11332e-18, -1, 0.0508443, 0.998707, 0, 0.998707, -0.0508443, 6.12323e-17, 33.984, 1.40041, -65.5015)
+mesh = SubResource("S47")
+material_override = SubResource("S24")
+cast_shadow = 0
+instance_shader_parameters/seed = 87.20
+instance_shader_parameters/tint = Color(0.239, 1.000, 0.690, 1)
+
+[node name="Poster21" type="MeshInstance3D" parent="LivedIn/Posters"]
+transform = Transform3D(6.11936e-17, -2.17846e-18, 1, 0.035577, 0.999367, 0, -0.999367, 0.035577, 6.12323e-17, 28.012, 1.68806, -76.2109)
+mesh = SubResource("S48")
+material_override = SubResource("S24")
+cast_shadow = 0
+instance_shader_parameters/seed = 99.98
+instance_shader_parameters/tint = Color(0.608, 0.361, 1.000, 1)
+
+[node name="Poster22" type="MeshInstance3D" parent="LivedIn/Posters"]
+transform = Transform3D(6.12316e-17, -2.94852e-19, 1, 0.0048153, 0.999988, 0, -0.999988, 0.0048153, 6.12323e-17, 28.014, 1.45755, -75.7201)
+mesh = SubResource("S49")
+material_override = SubResource("S24")
+cast_shadow = 0
+instance_shader_parameters/seed = 96.92
+instance_shader_parameters/tint = Color(1.000, 0.702, 0.278, 1)
+
+[node name="HoloAd3" type="MeshInstance3D" parent="LivedIn/Holo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 6, -63)
+mesh = SubResource("S50")
+material_override = SubResource("S25")
+cast_shadow = 0
+instance_shader_parameters/seed = 13.0
+instance_shader_parameters/tint = Color(1.000, 0.702, 0.278, 1)
+
+[node name="StringLights3" parent="LivedIn/Strings" instance=ExtResource("23_r")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 31, 6, -70)
+prop = "string_lights"
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+glow_color = Color(0.184314, 0.901961, 1, 1)
+
+[node name="StringLights4" parent="LivedIn/Strings" instance=ExtResource("23_r")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 31, 6.4, -79)
+prop = "string_lights"
+line_color = Color(0.352941, 0.239216, 0.54902, 1)
+glow_color = Color(1, 0.760784, 0.478431, 1)
+
 [node name="MarketStop" type="StaticBody3D" parent="Market"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 2, -176)
 
 [node name="Shape" type="CollisionShape3D" parent="Market/MarketStop"]
-shape = SubResource("S24")
+shape = SubResource("S51")
 
 [node name="SmokerSquad" type="Node3D" parent="Encounters"]
 script = ExtResource("15_r")
@@ -3749,7 +4092,7 @@ first_delay = 0.6
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 1.5, -55)
 
 [node name="Shape" type="CollisionShape3D" parent="Encounters/FireEscapeEncounter/Trigger"]
-shape = SubResource("S25")
+shape = SubResource("S52")
 
 [node name="DoorW1" type="Marker3D" parent="Encounters/FireEscapeEncounter"]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 28, 0, -68.5)
@@ -3944,7 +4287,7 @@ first_delay = 0.6
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 1.5, -87.6)
 
 [node name="Shape" type="CollisionShape3D" parent="Encounters/StreetEncounter/Trigger"]
-shape = SubResource("S26")
+shape = SubResource("S53")
 
 [node name="Shop1" type="Marker3D" parent="Encounters/StreetEncounter"]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 6, 0, -111)
@@ -4228,7 +4571,7 @@ first_delay = 0.6
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 1.5, -123)
 
 [node name="Shape" type="CollisionShape3D" parent="Encounters/TunnelEncounter/Trigger"]
-shape = SubResource("S27")
+shape = SubResource("S54")
 
 [node name="AlcoveDoorW" type="Marker3D" parent="Encounters/TunnelEncounter"]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 59, 0, -137.5)
@@ -4413,7 +4756,7 @@ color = Color(1, 0.14902, 0.85098, 1)
 ambience = "amb_city"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/BackAlleyZone"]
-shape = SubResource("S28")
+shape = SubResource("S55")
 
 [node name="KitchenCourtZone" parent="Zones" instance=ExtResource("9_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 5, -38)
@@ -4423,7 +4766,7 @@ show_banner = false
 ambience = "amb_city"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/KitchenCourtZone"]
-shape = SubResource("S29")
+shape = SubResource("S56")
 
 [node name="SixthArterialZone" parent="Zones" instance=ExtResource("9_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 5, -98.5)
@@ -4432,7 +4775,7 @@ color = Color(1, 0.701961, 0.278431, 1)
 ambience = "amb_city"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/SixthArterialZone"]
-shape = SubResource("S30")
+shape = SubResource("S57")
 
 [node name="UnderpassNineZone" parent="Zones" instance=ExtResource("9_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 2.5, -138.5)
@@ -4441,7 +4784,7 @@ color = Color(0.180392, 0.901961, 0.784314, 1)
 ambience = "amb_servers"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/UnderpassNineZone"]
-shape = SubResource("S31")
+shape = SubResource("S58")
 
 [node name="NightMarketZone" parent="Zones" instance=ExtResource("9_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 5, -185.5)
@@ -4451,7 +4794,7 @@ show_banner = false
 ambience = "amb_market"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/NightMarketZone"]
-shape = SubResource("S32")
+shape = SubResource("S59")
 
 [node name="WpSmoker" type="Marker3D" parent="Waypoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -26)

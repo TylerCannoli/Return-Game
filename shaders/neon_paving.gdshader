@@ -5,7 +5,7 @@
 //   pattern 1: wet asphalt  no lines; glossy film, near-mirror puddles with damp halos
 //   pattern 2: hex tiles    hexagon seams, slightly brighter than flagstones
 //   pattern 3: grass        matte, no lines; patchy green-teal tones (park lawn and hills)
-// Static (no TIME / world_time), so it costs nothing per frame beyond the maths.
+// Static (no TIME / world_time) unless the rain_ripples global is on (RainFx).
 shader_type spatial;
 
 #include "res://shaders/floor_common.gdshaderinc"
@@ -33,6 +33,36 @@ varying float v_f0;
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+// Rain ripples (readability grade test, RainFx): 0 = off, the shader stays static.
+global uniform float rain_ripples;
+global uniform float world_time;
+
+// Expanding rings from random drops on a jittered grid; returns the surface tilt (world xz).
+vec2 ripple_tilt(vec2 p, float t) {
+	vec2 tilt = vec2(0.0);
+	for (int layer = 0; layer < 1; layer++) {
+		float cell = 0.42 + 0.17 * float(layer);
+		vec2 q = p / cell + float(layer) * 0.5;
+		vec2 id = floor(q);
+		for (int j = -1; j <= 1; j++) {
+			for (int i = -1; i <= 1; i++) {
+				vec2 c = id + vec2(float(i), float(j));
+				float h = fc_hash(c + float(layer) * 17.0);
+				vec2 centre = c + vec2(fc_hash(c + 3.3), fc_hash(c + 7.7));
+				float age = fract(t * (0.8 + 0.4 * h) + h);
+				vec2 d = (q - centre) * cell;
+				float dist = length(d);
+				float r = age * 0.32;
+				float x = (dist - r) / 0.018;
+				// Derivative of a gaussian ring: pushes the normal outward then inward.
+				float slope = -x * exp(-x * x) * (1.0 - age) * (1.0 - age);
+				tilt += (dist > 1e-4 ? d / dist : vec2(0.0)) * slope;
+			}
+		}
+	}
+	return tilt;
 }
 
 void fragment() {
@@ -85,6 +115,13 @@ void fragment() {
 		// Dry asphalt is a weak reflector (no blown-out sun streaks on the park road).
 		spec = mix(0.35, 1.0, max(wetness * 0.6, puddle));
 		emit = col * fill_glow * (0.6 + 0.8 * grain) * (1.0 - 0.6 * puddle);
+		if (rain_ripples > 0.0 && px < 0.05) {
+			float wet_area = max(puddle, damp * 0.5) * rain_ripples * (1.0 - smoothstep(0.02, 0.05, px));
+			if (wet_area > 0.02) { // dry asphalt skips the ring maths
+				vec2 tilt = ripple_tilt(p, world_time) * 0.35 * wet_area;
+				NORMAL = normalize((VIEW_MATRIX * vec4(tilt.x, 1.0, tilt.y, 0.0)).xyz);
+			}
+		}
 	} else if (pattern == 3) {
 		// Grass: large soft patches plus fine mottling, fully matte.
 		float patches = fc_fbm(p * 0.05, px * 0.05);

@@ -12,6 +12,7 @@ Route (forward is -Z):
   TU  underpass tunnel   x 62..70,  z -111..-166                       ambush from alcoves
   MK  market mouth       z -166..-200                                  exit -> end card
 """
+import random
 import sys
 from pathlib import Path
 
@@ -508,6 +509,94 @@ for z in range(-172, -202, -5):
     omni("Market", (66, 3.6, z), GOLD if z % 10 else MK_PINK, 1.4, 10)
 for (x, z) in ((63, -175), (69, -181), (63, -187), (69, -193)):
     prop("Market", "lantern", (x, 3.0, z), color=MK_PINK, glow=hexc("ff8a5a"))
+# --- LIVED-IN PASS (readability grade test, docs/rendering.md section 4) -------------------
+# Posters, hologram ads, string lights, laundry and dripping AC units. All under "LivedIn",
+# which ReadabilityGrade removes when the game runs with `nograde` (old-look comparison).
+POSTER_SH = S.ext_res("Shader", "res://shaders/poster.gdshader")
+HOLO_SH = S.ext_res("Shader", "res://shaders/holo_ad.gdshader")
+DRIP = S.ext_res("Script", "res://scripts/world/drip_fx.gd")
+POSTER_MAT = S.sub_res("ShaderMaterial", {"shader": f'ExtResource("{POSTER_SH}")'})
+HOLO_MAT = S.sub_res("ShaderMaterial", {"shader": f'ExtResource("{HOLO_SH}")'})
+_quads = {}
+
+
+def _quad(w, h):
+    key = (round(w, 2), round(h, 2))
+    if key not in _quads:
+        _quads[key] = S.sub_res("QuadMesh", {"size": f"Vector2({w}, {h})"})
+    return _quads[key]
+
+
+def _col(c):
+    return f"Color({c[0]:.3f}, {c[1]:.3f}, {c[2]:.3f}, 1)"
+
+
+group("LivedIn")
+group("Posters", "LivedIn")
+group("Holo", "LivedIn")
+group("Strings", "LivedIn")
+group("Drips", "LivedIn")
+POSTER_TINTS = [hexc("ff3d7a"), hexc("2fd0ff"), hexc("ffb347"), hexc("9b5cff"), hexc("3dffb0"), hexc("ff5a1a")]
+_pr = random.Random(77)
+
+
+def poster_cluster(wall_x, face, z, n=3, y=1.45, width=0.6):
+    """n overlapping posters on a wall face. face: +1 = faces +X (west wall), -1 = faces -X."""
+    for i in range(n):
+        w = width * _pr.uniform(0.8, 1.2)
+        h = w * _pr.uniform(1.3, 1.5)
+        zz = z + (i - (n - 1) / 2) * width * 0.85 + _pr.uniform(-0.08, 0.08)
+        yy = y + _pr.uniform(-0.15, 0.25)
+        x = wall_x + face * (0.012 + 0.002 * i)
+        S.node("Poster", "MeshInstance3D", parent="LivedIn/Posters", props={
+            "transform": xf((x, yy, zz), (0, 90 * face, _pr.uniform(-4, 4))),
+            "mesh": f'SubResource("{_quad(round(w, 2), round(h, 2))}")',
+            "material_override": f'SubResource("{POSTER_MAT}")',
+            "cast_shadow": 0,
+            "instance_shader_parameters/seed": f"{_pr.uniform(0, 100):.2f}",
+            "instance_shader_parameters/tint": _col(_pr.choice(POSTER_TINTS)),
+        })
+
+
+def holo(pos, yaw, w, h, tint, seed):
+    S.node("HoloAd", "MeshInstance3D", parent="LivedIn/Holo", props={
+        "transform": xf(pos, (0, yaw, 0)),
+        "mesh": f'SubResource("{_quad(w, h)}")',
+        "material_override": f'SubResource("{HOLO_MAT}")',
+        "cast_shadow": 0,
+        "instance_shader_parameters/seed": f"{seed:.1f}",
+        "instance_shader_parameters/tint": _col(tint),
+    })
+
+
+def drip(pos, rate=3.0):
+    S.node("Drip", "GPUParticles3D", parent="LivedIn/Drips", props={
+        "transform": xf(pos), "script": f'ExtResource("{DRIP}")', "rate": rate})
+
+
+# A: the narrow alley (west wall x -3 faces +X, east wall x 3 faces -X).
+poster_cluster(-3.0, 1, -4.5, 3)
+poster_cluster(3.0, -1, -10.5, 2)
+poster_cluster(-3.0, 1, -20.0, 4, width=0.5)
+poster_cluster(3.0, -1, -24.5, 3)
+poster_cluster(-3.0, 1, -34.0, 2, width=0.7)
+holo((2.55, 5.4, -19.5), -90, 1.0, 2.6, hexc("2fe6ff"), 3.0)
+holo((-2.55, 4.2, -30.0), 90, 0.9, 1.8, hexc("ff3df2"), 8.0)
+prop("LivedIn/Strings", "string_lights", (0, 5.8, -22.5), color=DIM_WALL, glow=hexc("ffc27a"), scale=1.5)
+prop("LivedIn/Strings", "string_lights", (0, 6.3, -36.0), color=DIM_WALL, glow=hexc("ff7ad9"), scale=1.5)
+prop("LivedIn/Strings", "laundry_line", (0, 7.6, -6.0), rot=(0, 90, 0), color=CYAN)
+prop("LivedIn/Strings", "laundry_line", (0, 9.2, -27.0), rot=(0, 90, 0), color=MAG)
+drip((-2.75, 3.25, -6.5), 3.0)
+drip((-2.75, 6.65, -9.0), 2.0)
+drip((2.75, 4.05, -13.0), 3.0)
+# C: the fire-escape alley (x 28..34).
+poster_cluster(28.0, 1, -60.0, 3)
+poster_cluster(34.0, -1, -66.0, 3)
+poster_cluster(28.0, 1, -76.0, 2)
+holo((31.0, 6.0, -63.0), 0, 2.4, 1.0, hexc("ffb347"), 13.0)
+prop("LivedIn/Strings", "string_lights", (31.0, 6.0, -70.0), color=DIM_WALL, glow=hexc("2fe6ff"), scale=1.5)
+prop("LivedIn/Strings", "string_lights", (31.0, 6.4, -79.0), color=DIM_WALL, glow=hexc("ffc27a"), scale=1.5)
+
 # Invisible wall a little past the exit (the next level takes over from here).
 collider("MarketStop", "Market", (66, 2.0, -176.0), (8, 4, 0.5))
 

@@ -18,8 +18,11 @@ uniform float line_half_width = 0.011;
 
 global uniform vec4 neon_tiers; // readability grade, see neon_line.gdshaderinc
 global uniform vec4 neon_fade;
+#include "res://shaders/wall_grime.gdshaderinc"
 
 varying vec3 v_emit;
+varying vec3 v_wpos;
+varying vec3 v_wnrm;
 
 void vertex() {
 	float arch = neon_tiers.x;
@@ -28,6 +31,8 @@ void vertex() {
 		arch *= mix(1.0, neon_fade.z, smoothstep(neon_fade.x, neon_fade.y, d));
 	}
 	v_emit = COLOR.rgb * arch + INSTANCE_CUSTOM.rgb * COLOR.a * neon_tiers.z;
+	v_wpos = VERTEX;
+	v_wnrm = NORMAL;
 	if (UV.x != 0.0) {
 		vec3 dir = normalize(NORMAL);
 		vec3 to_cam = normalize(CAMERA_POSITION_WORLD - VERTEX);
@@ -40,8 +45,11 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = base_color;
-	ROUGHNESS = face_roughness;
+	vec3 albedo = base_color;
+	float rough = face_roughness;
+	wall_grime(v_wpos, normalize(v_wnrm), albedo, rough);
+	ALBEDO = albedo;
+	ROUGHNESS = rough;
 	SPECULAR = 0.3;
 	EMISSION = v_emit * energy;
 }
