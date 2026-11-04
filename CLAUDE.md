@@ -23,6 +23,7 @@ timeout 250 godot --headless --path . -s -d --remote-debug tcp://127.0.0.1:0 \
 # One suite: replace res://tests with res://tests/test_surge_meter.gd
 ```
 - Godot exits 0 even on script errors, so **always grep the output**. `--remote-debug tcp://127.0.0.1:0` stops it from dropping into an interactive debugger prompt; the "unable to connect" errors it prints are expected.
+- After adding a script with a new `class_name`, run the `--import` command before anything that references it, or the run fails with `Could not find type "X"`.
 - Headless checks that need autoloads (`GameEvents`, `Surge`…) can't use `-s` scripts, because autoload names don't compile there. Write a throwaway `_check.gd` (extends Node) plus `_check.tscn`, run `godot --headless --path . res://_check.tscn`, then delete both. Prior checks of this kind: teleport the player into each `Encounters/*/Trigger` and kill enemies via `HeadHitbox.hit(5000, …)`; set `StoryScript.autoplay = true` to run story scenes unattended.
 - **Seeing it** (headless can't render): use the Windows build, which has the RTX 2070. It briefly opens a window on the user's desktop.
   ```bash
@@ -106,6 +107,8 @@ Getting this wrong is the main source of Surge bugs.
   - It puts `KitBuilding` facade pieces and every `NeonProp` into per-(cell, piece/prop) MultiMeshes with per-instance colour and visibility ranges.
   - It hides the originals and keeps their collision.
   - **Anything that moves (or whose parent moves) must be in group `dynamic`**, or it gets frozen into a batch.
+- Shader gotchas: an `unshaded` spatial shader ignores `EMISSION` (write the colour to `ALBEDO`); a `Sky` resource whose shader animates re-renders its radiance every frame (~1 ms), so animated skies go on a camera-following dome (`CitySkyDome`).
+- **Readability grade (test on `feat/readability`, Alley only; `docs/rendering.md` section 4):** the `ReadabilityGrade` node sets global shader uniforms whose project defaults leave every other scene unchanged: `neon_tiers` (brightness of architecture / prop lines / glow parts / panel lines), `neon_fade` (distance fade), `neon_vm` (viewmodel), `neon_wall` (lamp-lit wall surface, `wall_grime.gdshaderinc`) and `rain_ripples` (set by `RainFx`). The StaticBatcher carries the tier in the alpha of its line colours (`TIER_ARCH/PROP/GLOW`); unbatched (`dynamic`) lines, characters and VFX are not tiered. It also adds `CitySkyDome`, `RainFx` and the generator's `LivedIn` group. User args for comparisons: `nograde` (old look), `nowalls`, `nosky`, `norain`, `nolived`.
 - Godot packed arrays are value types: `(dict["k"] as PackedVector3Array).append(x)` changes a copy.
 
 ### Level building (Python → `.tscn`)
