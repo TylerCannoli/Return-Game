@@ -168,6 +168,7 @@ func _penthouse() -> void:
 	await say("RHETT", "PRISM.", 1.6)
 	Progression.set_flag(BOW_FLAG)
 	moment_done = true
+	_pocket_bow()
 	_lock(false)
 	tutorial("The sky bridge.", "They took her across to PRISM", 5.5)
 
@@ -189,6 +190,14 @@ func _radio_talk() -> void:
 	if _radio_loop != null:
 		Sfx.stop_loop(_radio_loop, 1.2)
 		_radio_loop = null
+
+
+## Rhett pockets the bow: the arm drops away and the gun comes back up.
+func _pocket_bow() -> void:
+	var arsenal: Arsenal = _player.find_child("Arsenal", true, false) as Arsenal if _player != null else null
+	if arsenal != null and arsenal.is_holding():
+		arsenal.release_item(true)
+		Sfx.play("cloth", -6.0)
 
 
 ## Checkpoint resume past the moment: the bow is already in Rhett's pocket.
@@ -254,6 +263,12 @@ static func make_bow(parent: Node3D, scale_by: float) -> Node3D:
 	return holder
 
 
+## The bow held up to Rhett's eyes: its face turned toward the camera, a slight tilt.
+static func bow_in_hand_basis() -> Basis:
+	var face: Basis = Basis(Quaternion(BOW_FACE.normalized(), Vector3.BACK))
+	return (Basis(Vector3.BACK, deg_to_rad(-12.0)) * face).scaled(Vector3.ONE * 0.55)
+
+
 func _hold_bow() -> void:
 	if _bow == null or _player == null:
 		return
@@ -262,10 +277,11 @@ func _hold_bow() -> void:
 		return
 	if _bow_light != null:
 		_bow_light.visible = false
-	_bow.reparent(cam, false)
-	_bow.position = Vector3(0.02, -0.16, -0.42)
-	_bow.rotation = Vector3(deg_to_rad(-20.0), deg_to_rad(10.0), 0.0)
-	_bow.scale = Vector3.ONE * 1.1
+	var arsenal: Arsenal = _player.find_child("Arsenal", true, false) as Arsenal
+	if arsenal == null:
+		return
+	# In his left fist, the loops standing up out of it, turned to face him.
+	arsenal.hold_item(_bow, bow_in_hand_basis())
 
 
 func _show_screen() -> void:

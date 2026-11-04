@@ -394,49 +394,98 @@ shader_parameter/line_width = 0.035
 shader_parameter/minor_div = 4.0
 shader_parameter/line_color_a = Color(0.239216, 0.482353, 1, 1)
 shader_parameter/line_color_b = Color(0.54902, 0.301961, 1, 1)
-shader_parameter/gradient_start_x = -26
+shader_parameter/gradient_start_x = -19.9
 shader_parameter/gradient_end_x = 16
 shader_parameter/line_energy = 0.4
 shader_parameter/cell_size = 4.0
 
 [sub_resource type="PlaneMesh" id="S71"]
 material = SubResource("S70")
-size = Vector2(42, 46)
+size = Vector2(35.9, 46)
 
-[sub_resource type="BoxShape3D" id="S72"]
-size = Vector3(5.4, 0.3, 5.4)
+[sub_resource type="ShaderMaterial" id="S72"]
+shader = ExtResource("2_r")
+shader_parameter/variant = 4
+shader_parameter/line_width = 0.035
+shader_parameter/minor_div = 4.0
+shader_parameter/line_color_a = Color(0.239216, 0.482353, 1, 1)
+shader_parameter/line_color_b = Color(0.54902, 0.301961, 1, 1)
+shader_parameter/gradient_start_x = -26
+shader_parameter/gradient_end_x = -19.9
+shader_parameter/line_energy = 0.4
+shader_parameter/cell_size = 4.0
 
-[sub_resource type="BoxShape3D" id="S73"]
-size = Vector3(5.4, 0.2, 5.4)
+[sub_resource type="PlaneMesh" id="S73"]
+material = SubResource("S72")
+size = Vector2(6.1, 35)
 
-[sub_resource type="BoxShape3D" id="S74"]
-size = Vector3(5.4, 3, 0.1)
+[sub_resource type="ShaderMaterial" id="S74"]
+shader = ExtResource("2_r")
+shader_parameter/variant = 4
+shader_parameter/line_width = 0.035
+shader_parameter/minor_div = 4.0
+shader_parameter/line_color_a = Color(0.239216, 0.482353, 1, 1)
+shader_parameter/line_color_b = Color(0.54902, 0.301961, 1, 1)
+shader_parameter/gradient_start_x = -26
+shader_parameter/gradient_end_x = -19.9
+shader_parameter/line_energy = 0.4
+shader_parameter/cell_size = 4.0
 
-[sub_resource type="BoxShape3D" id="S75"]
-size = Vector3(0.1, 3, 5.4)
+[sub_resource type="PlaneMesh" id="S75"]
+material = SubResource("S74")
+size = Vector2(6.1, 5)
 
 [sub_resource type="BoxShape3D" id="S76"]
-size = Vector3(0.1, 3, 5.4)
+size = Vector3(5.4, 0.3, 5.4)
 
 [sub_resource type="BoxShape3D" id="S77"]
-size = Vector3(1.5, 3, 0.1)
+size = Vector3(5.4, 0.2, 5.4)
 
 [sub_resource type="BoxShape3D" id="S78"]
-size = Vector3(1.5, 3, 0.1)
+size = Vector3(5.4, 3, 0.1)
 
 [sub_resource type="BoxShape3D" id="S79"]
-size = Vector3(2.4, 0.4, 0.1)
+size = Vector3(0.1, 3, 5.4)
 
 [sub_resource type="BoxShape3D" id="S80"]
-size = Vector3(1.2, 2.6, 0.08)
+size = Vector3(0.1, 3, 5.4)
 
 [sub_resource type="BoxShape3D" id="S81"]
-size = Vector3(1.2, 2.6, 0.08)
+size = Vector3(1.5, 3, 0.1)
 
 [sub_resource type="BoxShape3D" id="S82"]
+size = Vector3(1.5, 3, 0.1)
+
+[sub_resource type="BoxShape3D" id="S83"]
+size = Vector3(2.4, 0.4, 0.1)
+
+[sub_resource type="BoxShape3D" id="S84"]
+size = Vector3(1.2, 2.6, 0.08)
+
+[sub_resource type="BoxShape3D" id="S85"]
+size = Vector3(1.2, 2.6, 0.08)
+
+[sub_resource type="BoxShape3D" id="S86"]
 size = Vector3(4.6, 2.2, 4.4)
 
-[sub_resource type="ShaderMaterial" id="S83"]
+[sub_resource type="ShaderMaterial" id="S87"]
+shader = ExtResource("2_r")
+shader_parameter/variant = 1
+shader_parameter/line_width = 0.014
+shader_parameter/tile_aspect = 4.0
+shader_parameter/tile_variation = 0.5
+shader_parameter/line_color_a = Color(0.239216, 0.482353, 1, 1)
+shader_parameter/line_color_b = Color(0.54902, 0.301961, 1, 1)
+shader_parameter/gradient_start_x = -19.9
+shader_parameter/gradient_end_x = 28
+shader_parameter/line_energy = 0.16
+shader_parameter/cell_size = 0.7
+
+[sub_resource type="PlaneMesh" id="S88"]
+material = SubResource("S87")
+size = Vector2(47.9, 52)
+
+[sub_resource type="ShaderMaterial" id="S89"]
 shader = ExtResource("2_r")
 shader_parameter/variant = 1
 shader_parameter/line_width = 0.014
@@ -445,105 +494,122 @@ shader_parameter/tile_variation = 0.5
 shader_parameter/line_color_a = Color(0.239216, 0.482353, 1, 1)
 shader_parameter/line_color_b = Color(0.54902, 0.301961, 1, 1)
 shader_parameter/gradient_start_x = -28
-shader_parameter/gradient_end_x = 28
+shader_parameter/gradient_end_x = -19.9
 shader_parameter/line_energy = 0.16
 shader_parameter/cell_size = 0.7
 
-[sub_resource type="PlaneMesh" id="S84"]
-material = SubResource("S83")
-size = Vector2(56, 52)
+[sub_resource type="PlaneMesh" id="S90"]
+material = SubResource("S89")
+size = Vector2(8.1, 35)
 
-[sub_resource type="BoxShape3D" id="S85"]
-size = Vector3(56, 7, 0.1)
+[sub_resource type="ShaderMaterial" id="S91"]
+shader = ExtResource("2_r")
+shader_parameter/variant = 1
+shader_parameter/line_width = 0.014
+shader_parameter/tile_aspect = 4.0
+shader_parameter/tile_variation = 0.5
+shader_parameter/line_color_a = Color(0.239216, 0.482353, 1, 1)
+shader_parameter/line_color_b = Color(0.54902, 0.301961, 1, 1)
+shader_parameter/gradient_start_x = -28
+shader_parameter/gradient_end_x = -19.9
+shader_parameter/line_energy = 0.16
+shader_parameter/cell_size = 0.7
 
-[sub_resource type="BoxShape3D" id="S86"]
-size = Vector3(56, 7, 0.1)
-
-[sub_resource type="BoxShape3D" id="S87"]
-size = Vector3(0.1, 7, 51)
-
-[sub_resource type="BoxShape3D" id="S88"]
-size = Vector3(22, 7, 0.12)
-
-[sub_resource type="BoxShape3D" id="S89"]
-size = Vector3(22, 7, 0.12)
-
-[sub_resource type="BoxShape3D" id="S90"]
-size = Vector3(0.12, 7, 51)
-
-[sub_resource type="BoxShape3D" id="S91"]
-size = Vector3(56, 7, 0.12)
-
-[sub_resource type="BoxShape3D" id="S92"]
-size = Vector3(12, 0.2, 4.75)
+[sub_resource type="PlaneMesh" id="S92"]
+material = SubResource("S91")
+size = Vector2(8.1, 11)
 
 [sub_resource type="BoxShape3D" id="S93"]
-size = Vector3(12, 6.5, 0.12)
+size = Vector3(56, 7, 0.1)
 
 [sub_resource type="BoxShape3D" id="S94"]
-size = Vector3(0.12, 6.5, 4.75)
+size = Vector3(56, 7, 0.1)
 
 [sub_resource type="BoxShape3D" id="S95"]
-size = Vector3(0.12, 6.5, 4.75)
+size = Vector3(0.1, 7, 51)
 
 [sub_resource type="BoxShape3D" id="S96"]
-size = Vector3(32, 0.4, 8)
+size = Vector3(22, 7, 0.12)
 
 [sub_resource type="BoxShape3D" id="S97"]
-size = Vector3(32, 4, 0.2)
+size = Vector3(22, 7, 0.12)
 
 [sub_resource type="BoxShape3D" id="S98"]
-size = Vector3(32, 4, 0.2)
+size = Vector3(0.12, 7, 51)
 
 [sub_resource type="BoxShape3D" id="S99"]
-size = Vector3(0.4, 4, 8)
+size = Vector3(56, 7, 0.12)
 
 [sub_resource type="BoxShape3D" id="S100"]
-size = Vector3(40, 3, 2)
+size = Vector3(12, 0.2, 4.75)
 
 [sub_resource type="BoxShape3D" id="S101"]
-size = Vector3(8, 3, 3)
+size = Vector3(12, 6.5, 0.12)
 
 [sub_resource type="BoxShape3D" id="S102"]
-size = Vector3(5, 3, 3)
+size = Vector3(0.12, 6.5, 4.75)
 
 [sub_resource type="BoxShape3D" id="S103"]
-size = Vector3(3, 3, 4)
+size = Vector3(0.12, 6.5, 4.75)
 
 [sub_resource type="BoxShape3D" id="S104"]
-size = Vector3(44, 14, 30)
+size = Vector3(32, 0.4, 8)
 
 [sub_resource type="BoxShape3D" id="S105"]
-size = Vector3(10, 4.5, 14)
+size = Vector3(32, 4, 0.2)
 
 [sub_resource type="BoxShape3D" id="S106"]
-size = Vector3(6, 40, 6)
+size = Vector3(32, 4, 0.2)
 
 [sub_resource type="BoxShape3D" id="S107"]
-size = Vector3(50, 4, 52)
+size = Vector3(0.4, 4, 8)
 
 [sub_resource type="BoxShape3D" id="S108"]
-size = Vector3(6, 50, 5.7)
+size = Vector3(40, 3, 2)
 
 [sub_resource type="BoxShape3D" id="S109"]
-size = Vector3(52, 7, 36)
+size = Vector3(8, 3, 3)
 
 [sub_resource type="BoxShape3D" id="S110"]
-size = Vector3(10, 16, 16)
+size = Vector3(5, 3, 3)
 
 [sub_resource type="BoxShape3D" id="S111"]
-size = Vector3(42, 4.5, 46)
+size = Vector3(3, 3, 4)
 
 [sub_resource type="BoxShape3D" id="S112"]
-size = Vector3(6, 26, 6)
+size = Vector3(44, 14, 30)
 
 [sub_resource type="BoxShape3D" id="S113"]
-size = Vector3(56, 7, 52)
+size = Vector3(10, 4.5, 14)
 
 [sub_resource type="BoxShape3D" id="S114"]
-size = Vector3(32, 5, 8)
+size = Vector3(6, 40, 6)
 
 [sub_resource type="BoxShape3D" id="S115"]
+size = Vector3(50, 4, 52)
+
+[sub_resource type="BoxShape3D" id="S116"]
+size = Vector3(6, 50, 5.7)
+
+[sub_resource type="BoxShape3D" id="S117"]
+size = Vector3(52, 7, 36)
+
+[sub_resource type="BoxShape3D" id="S118"]
+size = Vector3(10, 16, 16)
+
+[sub_resource type="BoxShape3D" id="S119"]
+size = Vector3(42, 4.5, 46)
+
+[sub_resource type="BoxShape3D" id="S120"]
+size = Vector3(6, 26, 6)
+
+[sub_resource type="BoxShape3D" id="S121"]
+size = Vector3(56, 7, 52)
+
+[sub_resource type="BoxShape3D" id="S122"]
+size = Vector3(32, 5, 8)
+
+[sub_resource type="BoxShape3D" id="S123"]
 size = Vector3(120, 1, 80)
 
 [node name="Hotel" type="Node3D" groups=["navigation_source"]]
@@ -26939,9 +27005,21 @@ size = Vector3(8.1, 0.3, 7)
 line_color = Color(0.164706, 0.164706, 0.415686, 1)
 metadata/surface = "tile"
 
-[node name="SecFloor" type="MeshInstance3D" parent="Levels/Security" groups=["floor_surface"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 96.006, -29)
+[node name="SecFloorA" type="MeshInstance3D" parent="Levels/Security" groups=["floor_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.95, 96.006, -29)
 mesh = SubResource("S71")
+cast_shadow = 0
+metadata/surface = "tile"
+
+[node name="SecFloorB" type="MeshInstance3D" parent="Levels/Security" groups=["floor_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.95, 96.006, -34.5)
+mesh = SubResource("S73")
+cast_shadow = 0
+metadata/surface = "tile"
+
+[node name="SecFloorC" type="MeshInstance3D" parent="Levels/Security" groups=["floor_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.95, 96.006, -8.5)
+mesh = SubResource("S75")
 cast_shadow = 0
 metadata/surface = "tile"
 
@@ -27813,35 +27891,35 @@ metadata/surface = "metal"
 
 [node name="FloorShape" type="CollisionShape3D" parent="Lifts/PrivateLift/Cab"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
-shape = SubResource("S72")
+shape = SubResource("S76")
 
 [node name="RoofShape" type="CollisionShape3D" parent="Lifts/PrivateLift/Cab"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
-shape = SubResource("S73")
+shape = SubResource("S77")
 
 [node name="WallS" type="CollisionShape3D" parent="Lifts/PrivateLift/Cab"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 2.65)
-shape = SubResource("S74")
+shape = SubResource("S78")
 
 [node name="WallE" type="CollisionShape3D" parent="Lifts/PrivateLift/Cab"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.65, 1.5, 0)
-shape = SubResource("S75")
+shape = SubResource("S79")
 
 [node name="WallW" type="CollisionShape3D" parent="Lifts/PrivateLift/Cab"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.65, 1.5, 0)
-shape = SubResource("S76")
+shape = SubResource("S80")
 
 [node name="PanelN" type="CollisionShape3D" parent="Lifts/PrivateLift/Cab"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.95, 1.5, -2.65)
-shape = SubResource("S77")
+shape = SubResource("S81")
 
 [node name="PanelN2" type="CollisionShape3D" parent="Lifts/PrivateLift/Cab"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.95, 1.5, -2.65)
-shape = SubResource("S78")
+shape = SubResource("S82")
 
 [node name="HeaderN" type="CollisionShape3D" parent="Lifts/PrivateLift/Cab"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, -2.65)
-shape = SubResource("S79")
+shape = SubResource("S83")
 
 [node name="CabFloor" parent="Lifts/PrivateLift/Cab" instance=ExtResource("1_r") groups=["dynamic"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
@@ -27973,7 +28051,7 @@ collide = false
 
 [node name="DoorLShape" type="CollisionShape3D" parent="Lifts/PrivateLift/Cab"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 1.3, -2.55)
-shape = SubResource("S80")
+shape = SubResource("S84")
 
 [node name="DoorR" parent="Lifts/PrivateLift/Cab" instance=ExtResource("1_r") groups=["dynamic"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0, -2.55)
@@ -27984,7 +28062,7 @@ collide = false
 
 [node name="DoorRShape" type="CollisionShape3D" parent="Lifts/PrivateLift/Cab"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.3, -2.55)
-shape = SubResource("S81")
+shape = SubResource("S85")
 
 [node name="Pip0" parent="Lifts/PrivateLift/Cab" instance=ExtResource("1_r") groups=["dynamic"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.84, 2.72, -2.48)
@@ -28047,7 +28125,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
 
 [node name="Shape" type="CollisionShape3D" parent="Lifts/PrivateLift/Cab/RideZone"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("S82")
+shape = SubResource("S86")
 
 [node name="Landing0" type="Node3D" parent="Lifts/PrivateLift"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 96, -3.25)
@@ -28209,9 +28287,21 @@ size = Vector3(8.1, 0.3, 11)
 line_color = Color(0.164706, 0.164706, 0.415686, 1)
 metadata/surface = "wood"
 
-[node name="PhFloor" type="MeshInstance3D" parent="Levels/Penthouse" groups=["floor_surface"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 120.006, -26)
-mesh = SubResource("S84")
+[node name="PhFloorA" type="MeshInstance3D" parent="Levels/Penthouse" groups=["floor_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.05, 120.006, -26)
+mesh = SubResource("S88")
+cast_shadow = 0
+metadata/surface = "wood"
+
+[node name="PhFloorB" type="MeshInstance3D" parent="Levels/Penthouse" groups=["floor_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.95, 120.006, -34.5)
+mesh = SubResource("S90")
+cast_shadow = 0
+metadata/surface = "wood"
+
+[node name="PhFloorC" type="MeshInstance3D" parent="Levels/Penthouse" groups=["floor_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.95, 120.006, -5.5)
+mesh = SubResource("S92")
 cast_shadow = 0
 metadata/surface = "wood"
 
@@ -28301,7 +28391,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 120, -0.25)
 
 [node name="Shape" type="CollisionShape3D" parent="Levels/Penthouse/Glass4"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
-shape = SubResource("S88")
+shape = SubResource("S96")
 
 [node name="Mullion64" parent="Levels/Penthouse" instance=ExtResource("1_r") groups=["dynamic"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 120, -0.25)
@@ -28362,7 +28452,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 120, -0.25)
 
 [node name="Shape" type="CollisionShape3D" parent="Levels/Penthouse/Glass5"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
-shape = SubResource("S89")
+shape = SubResource("S97")
 
 [node name="Mullion71" parent="Levels/Penthouse" instance=ExtResource("1_r") groups=["dynamic"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.75, 120, -51.5)
@@ -28465,7 +28555,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.75, 120, -26)
 
 [node name="Shape" type="CollisionShape3D" parent="Levels/Penthouse/Glass6"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
-shape = SubResource("S90")
+shape = SubResource("S98")
 
 [node name="Mullion85" parent="Levels/Penthouse" instance=ExtResource("1_r") groups=["dynamic"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 120, -51.75)
@@ -28574,14 +28664,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 120, -51.75)
 
 [node name="Shape" type="CollisionShape3D" parent="Levels/Penthouse/Glass7"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
-shape = SubResource("S91")
+shape = SubResource("S99")
 
 [node name="BayFloor" type="StaticBody3D" parent="Levels/Penthouse"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 119.9, 2.125)
 metadata/surface = "metal"
 
 [node name="Shape" type="CollisionShape3D" parent="Levels/Penthouse/BayFloor"]
-shape = SubResource("S92")
+shape = SubResource("S100")
 
 [node name="BayFloorFrame" parent="Levels/Penthouse" instance=ExtResource("1_r") groups=["dynamic"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 119.94, 2.125)
@@ -28678,7 +28768,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 120, 4.5)
 
 [node name="Shape" type="CollisionShape3D" parent="Levels/Penthouse/Glass8"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.25, 0)
-shape = SubResource("S93")
+shape = SubResource("S101")
 
 [node name="Mullion105" parent="Levels/Penthouse" instance=ExtResource("1_r") groups=["dynamic"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 120, -0.25)
@@ -28709,7 +28799,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 120, 2.125)
 
 [node name="Shape" type="CollisionShape3D" parent="Levels/Penthouse/Glass9"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.25, 0)
-shape = SubResource("S94")
+shape = SubResource("S102")
 
 [node name="Mullion107" parent="Levels/Penthouse" instance=ExtResource("1_r") groups=["dynamic"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 120, -0.25)
@@ -28740,7 +28830,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 120, 2.125)
 
 [node name="Shape" type="CollisionShape3D" parent="Levels/Penthouse/Glass10"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.25, 0)
-shape = SubResource("S95")
+shape = SubResource("S103")
 
 [node name="BayRoof" parent="Levels/Penthouse" instance=ExtResource("1_r") groups=["dynamic"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 126.5, 2.125)
@@ -29524,25 +29614,25 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 119.8, -20)
 metadata/surface = "metal"
 
 [node name="Shape" type="CollisionShape3D" parent="Levels/Penthouse/BridgeFloor"]
-shape = SubResource("S96")
+shape = SubResource("S104")
 
 [node name="BridgeSideN" type="StaticBody3D" parent="Levels/Penthouse"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 122, -24.2)
 
 [node name="Shape" type="CollisionShape3D" parent="Levels/Penthouse/BridgeSideN"]
-shape = SubResource("S97")
+shape = SubResource("S105")
 
 [node name="BridgeSideS" type="StaticBody3D" parent="Levels/Penthouse"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 122, -15.8)
 
 [node name="Shape" type="CollisionShape3D" parent="Levels/Penthouse/BridgeSideS"]
-shape = SubResource("S98")
+shape = SubResource("S106")
 
 [node name="BridgeEnd" type="StaticBody3D" parent="Levels/Penthouse"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59, 122, -20)
 
 [node name="Shape" type="CollisionShape3D" parent="Levels/Penthouse/BridgeEnd"]
-shape = SubResource("S99")
+shape = SubResource("S107")
 
 [node name="DoorService" type="Node3D" parent="Doors"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0, -30)
@@ -29908,7 +29998,7 @@ first_delay = 0.5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -9)
 
 [node name="Shape" type="CollisionShape3D" parent="Encounters/LobbyEncounter/Trigger"]
-shape = SubResource("S100")
+shape = SubResource("S108")
 
 [node name="MezzDoorW" type="Marker3D" parent="Encounters/LobbyEncounter"]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -16, 5.5, -29.5)
@@ -30199,7 +30289,7 @@ first_delay = 0.5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 37.5, -40.5)
 
 [node name="Shape" type="CollisionShape3D" parent="Encounters/GuestEncounter/Trigger"]
-shape = SubResource("S101")
+shape = SubResource("S109")
 
 [node name="RoomAn16" type="Marker3D" parent="Encounters/GuestEncounter"]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -15.1, 36, -37.5)
@@ -30571,7 +30661,7 @@ first_delay = 0.5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 85.5, -3.5)
 
 [node name="Shape" type="CollisionShape3D" parent="Encounters/AuroraEncounter/Trigger"]
-shape = SubResource("S102")
+shape = SubResource("S110")
 
 [node name="KitchenW1" type="Marker3D" parent="Encounters/AuroraEncounter"]
 transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -18, 84, -35.5)
@@ -30862,7 +30952,7 @@ first_delay = 0.5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 97.5, -49.75)
 
 [node name="Shape" type="CollisionShape3D" parent="Encounters/SecurityEncounter/Trigger"]
-shape = SubResource("S103")
+shape = SubResource("S111")
 
 [node name="SouthDoorW" type="Marker3D" parent="Encounters/SecurityEncounter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 96, -6.5)
@@ -31094,7 +31184,7 @@ color = Color(0.54902, 0.301961, 1, 1)
 ambience = "amb_hotel"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/TheZenithZone"]
-shape = SubResource("S104")
+shape = SubResource("S112")
 
 [node name="BackofHouseZone" parent="Zones" instance=ExtResource("9_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 2.25, -37)
@@ -31104,7 +31194,7 @@ show_banner = false
 ambience = "amb_complex"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/BackofHouseZone"]
-shape = SubResource("S105")
+shape = SubResource("S113")
 
 [node name="ServiceLiftZone" parent="Zones" instance=ExtResource("9_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 20, -47.5)
@@ -31114,7 +31204,7 @@ show_banner = false
 ambience = "amb_complex"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/ServiceLiftZone"]
-shape = SubResource("S106")
+shape = SubResource("S114")
 
 [node name="Floor12Zone" parent="Zones" instance=ExtResource("9_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 38, -26)
@@ -31123,7 +31213,7 @@ color = Color(0.705882, 0.611765, 1, 1)
 ambience = "amb_hotel"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/Floor12Zone"]
-shape = SubResource("S107")
+shape = SubResource("S115")
 
 [node name="ScenicLiftZone" parent="Zones" instance=ExtResource("9_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 61.5, 3.15)
@@ -31133,7 +31223,7 @@ show_banner = false
 ambience = "amb_city"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/ScenicLiftZone"]
-shape = SubResource("S108")
+shape = SubResource("S116")
 
 [node name="TheAuroraZone" parent="Zones" instance=ExtResource("9_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 87.5, -18)
@@ -31142,7 +31232,7 @@ color = Color(0.909804, 0.894118, 1, 1)
 ambience = "amb_hotel"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/TheAuroraZone"]
-shape = SubResource("S109")
+shape = SubResource("S117")
 
 [node name="ServiceStairsZone" parent="Zones" instance=ExtResource("9_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 92, -44)
@@ -31152,7 +31242,7 @@ show_banner = false
 ambience = "amb_complex"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/ServiceStairsZone"]
-shape = SubResource("S110")
+shape = SubResource("S118")
 
 [node name="SecurityZone" parent="Zones" instance=ExtResource("9_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 98.25, -29)
@@ -31161,7 +31251,7 @@ color = Color(1, 0.690196, 0.12549, 1)
 ambience = "amb_servers"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/SecurityZone"]
-shape = SubResource("S111")
+shape = SubResource("S119")
 
 [node name="PrivateLiftZone" parent="Zones" instance=ExtResource("9_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.7, 109.5, -14)
@@ -31171,7 +31261,7 @@ show_banner = false
 ambience = "amb_office"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/PrivateLiftZone"]
-shape = SubResource("S112")
+shape = SubResource("S120")
 
 [node name="ThePenthouseZone" parent="Zones" instance=ExtResource("9_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 123.5, -26)
@@ -31180,7 +31270,7 @@ color = Color(0.909804, 0.894118, 1, 1)
 ambience = "none"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/ThePenthouseZone"]
-shape = SubResource("S113")
+shape = SubResource("S121")
 
 [node name="SkyBridgeZone" parent="Zones" instance=ExtResource("9_r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 122.5, -20)
@@ -31190,7 +31280,7 @@ show_banner = false
 ambience = "amb_city"
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/SkyBridgeZone"]
-shape = SubResource("S114")
+shape = SubResource("S122")
 
 [node name="WpServiceDoor" type="Marker3D" parent="Waypoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 1.6, -30)
@@ -31352,7 +31442,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -0.5, -20)
 metadata/surface = "tile"
 
 [node name="Shape" type="CollisionShape3D" parent="Ground/Ground"]
-shape = SubResource("S115")
+shape = SubResource("S123")
 
 [node name="Cull0" type="Node" parent="."]
 script = ExtResource("19_r")

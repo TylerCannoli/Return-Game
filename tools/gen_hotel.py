@@ -1287,7 +1287,11 @@ SH = 4.5
 slab(SE, "SecSlabA", -19.9, 16, -52, -4, Y)
 slab(SE, "SecSlabB", -28, -19.9, -52, -17, Y)
 slab(SE, "SecSlabC", -28, -19.9, -11, -4, Y)
-ifloor(SE, "SecFloor", -26, 16, -52, -6, BLUE, VIOLET, kind="office", y=Y, energy=0.4, surface="tile")
+# Floor planes leave the private lift's shaft open (x < -19.9, z -17..-11), like the slabs,
+# so the cab doesn't ride through / z-fight with them.
+for nm, (fx0, fx1, fz0, fz1) in (("SecFloorA", (-19.9, 16, -52, -6)), ("SecFloorB", (-26, -19.9, -52, -17)),
+                                  ("SecFloorC", (-26, -19.9, -11, -6))):
+    ifloor(SE, nm, fx0, fx1, fz0, fz1, BLUE, VIOLET, kind="office", y=Y, energy=0.4, surface="tile")
 shell(SE, -26, 16, -52, -6, SH, BLUE, door=[("e", -51.5, -48.0)], y0=Y, accent=AMBER, ceiling=False)
 for (x0, x1, z0, z1) in ((-19.9, 16, -52, -6), (-26, -19.9, -52, -17.2), (-26, -19.9, -10.8, -6)):
     box(SE, "Ceiling", ((x0 + x1) / 2, Y + SH, (z0 + z1) / 2), (x1 - x0, 0.4, z1 - z0), BLUE, panel=0.5)
@@ -1366,7 +1370,9 @@ COOL = hexc("c8d4ff")  # cool moonlight white
 slab(PH, "PhSlabA", -19.9, 28, -52, 0, Y, surface="wood")
 slab(PH, "PhSlabB", -28, -19.9, -52, -17, Y, surface="wood")
 slab(PH, "PhSlabC", -28, -19.9, -11, 0, Y, surface="wood")
-ifloor(PH, "PhFloor", -28, 28, -52, 0, BLUE, VIOLET, kind="plank", y=Y, energy=0.16, surface="wood", cell=0.7)
+for nm, (fx0, fx1, fz0, fz1) in (("PhFloorA", (-19.9, 28, -52, 0)), ("PhFloorB", (-28, -19.9, -52, -17)),
+                                  ("PhFloorC", (-28, -19.9, -11, 0))):  # shaft left open (see SecFloor)
+    ifloor(PH, nm, fx0, fx1, fz0, fz1, BLUE, VIOLET, kind="plank", y=Y, energy=0.16, surface="wood", cell=0.7)
 room(PH, -28, 28, -52, 0, HH, PALE, door=[("e", -22.0, -18.0)], glass="swn", glass_color=PALE, y0=Y,
      accent=BLUE, spacing=4.0, ceiling=False,
      gaps={"s": [(-6.0, 6.0)]})

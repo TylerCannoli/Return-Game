@@ -59,6 +59,13 @@ const TRAIL_RADII: Array[float] = [0.62, 0.74, 0.86]
 @export var exec_time: float = 1.85
 @export var exec_heal: float = 30.0
 
+@export_group("Hold")
+## Left-arm pose while holding a story item (degrees, YXZ) and its pivot offset (camera space).
+@export var hold_euler: Vector3 = Vector3(20.0, -10.0, 14.0)
+@export var hold_offset: Vector3 = Vector3(0.0, 0.04, -0.08)
+## Where a held item sits relative to the fist (camera space).
+@export var hold_item_offset: Vector3 = Vector3(0.0, 0.1, 0.0)
+
 @export_group("Grenade")
 @export var throw_speed: float = 15.0
 @export var throw_up: float = 3.5
@@ -78,6 +85,8 @@ var _exec_pitch1: float
 var _exec_wound: Vector3
 var _exec_cracked: bool = false
 var _hint: String = ""
+var _held: Node3D = null  ## A story item in the left hand (the claw arm, blade retracted).
+var _held_basis: Basis = Basis.IDENTITY
 var _hint_msec: int = 0
 var _current: int = 0
 var _pending: int = -1
@@ -200,6 +209,35 @@ func give(weapon_name: String, equip: bool = true) -> bool:
 	elif equip:
 		select(index)
 	return true
+
+
+## Holds [param item] in the left hand (story moments, e.g. Rena's bow): the claw arm comes
+## up with the blade retracted, the gun lowers, and the item rides just above the fist with
+## [param basis] (camera space: +Z faces the player).
+func hold_item(item: Node3D, basis: Basis = Basis.IDENTITY) -> void:
+	release_item()
+	if item.get_parent() != null:
+		item.get_parent().remove_child(item)
+	add_child(item)
+	_held = item
+	_held_basis = basis
+	_pose_hold()
+
+
+## Drops the held item from view ([param keep] = leave it in the scene tree, hidden).
+func release_item(keep: bool = false) -> Node3D:
+	var item: Node3D = _held
+	_held = null
+	if item != null and is_instance_valid(item):
+		if keep:
+			item.visible = false
+		else:
+			item.queue_free()
+	return item
+
+
+func is_holding() -> bool:
+	return _held != null and is_instance_valid(_held)
 
 
 func is_executing() -> bool:
@@ -336,6 +374,10 @@ func tick(pdt: float) -> void:
 			melee_strike()
 		if _melee_t >= melee_time:
 			_melee_t = -1.0
+	if is_holding():
+		blocked = true
+		left_hidden = true
+		lower = 1.0
 	if _exec_t >= 0.0:
 		_tick_execution(pdt)
 		blocked = true
@@ -609,6 +651,22 @@ func _end_execution() -> void:
 	_melee_cd = melee_cooldown * 0.5
 
 
+## Left arm raised in front of the chest, fist toward the middle, blade retracted.
+func _pose_hold() -> void:
+	_blade_root.visible = true
+	for mi: MeshInstance3D in _trail:
+		mi.visible = false
+	var e: Vector3 = Vector3(hold_euler.x, hold_euler.y, hold_euler.z)
+	var b: Basis = Basis.from_euler(Vector3(deg_to_rad(e.x), deg_to_rad(e.y), deg_to_rad(e.z)), EULER_ORDER_YXZ)
+	_blade_root.transform = Transform3D(b, blade_pivot + hold_offset)
+	if _blade_holder != null:
+		_blade_holder.visible = false
+	var hand: Node3D = _blade_root.find_child("HandM", true, false) as Node3D
+	if hand != null and _camera != null and is_instance_valid(_held):
+		var at: Vector3 = _camera.global_transform.affine_inverse() * hand.global_position
+		_held.global_transform = _camera.global_transform * Transform3D(_held_basis, at + hold_item_offset)
+
+
 ## Blade arm for the execution: drawn back, driven straight forward, held, pulled free.
 func _pose_execution_blade() -> void:
 	_blade_root.visible = true
@@ -794,6 +852,11 @@ func _pose_blade() -> void:
 	if _exec_t >= 0.0:
 		_pose_execution_blade()
 		return
+	if is_holding():
+		_pose_hold()
+		return
+	if _blade_holder != null:
+		_blade_holder.visible = true
 	var active: bool = _melee_t >= 0.0
 	_blade_root.visible = active
 	if active:
