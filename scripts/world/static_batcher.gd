@@ -16,6 +16,10 @@ extends Node3D
 
 const FACE_BAKED: Material = preload("res://assets/materials/neon_face_baked.tres")
 const LINE_BAKED: Material = preload("res://assets/materials/neon_line_baked.tres")
+## Alpha of line-batch colours = readability tier (ReadabilityGrade, neon_line.gdshaderinc).
+const TIER_ARCH: float = 0.0
+const TIER_PROP: float = 0.5
+const TIER_GLOW: float = 1.0
 
 ## Root whose NeonBox descendants get batched. Defaults to the parent.
 @export var target: NodePath = ^".."
@@ -78,8 +82,11 @@ func batch() -> void:
 			continue
 		var col: Color = box.line_color.srgb_to_linear()
 		# Solid-glow faces are emissive: they go in the line (emissive) batch.
-		var face_bucket: Dictionary = c["lines"] if box.solid_glow else c["faces"]
-		_append(face_bucket, faces_mi.mesh, inv * faces_mi.global_transform, Color(col, box.panel_lines))
+		# Line-batch alpha marks the readability tier (neon_line.gdshaderinc): 0 architecture, 1 glow.
+		if box.solid_glow:
+			_append(c["lines"], faces_mi.mesh, inv * faces_mi.global_transform, Color(col, TIER_GLOW))
+		else:
+			_append(c["faces"], faces_mi.mesh, inv * faces_mi.global_transform, Color(col, box.panel_lines))
 		_append(c["lines"], lines_mi.mesh, inv * lines_mi.global_transform, Color(col, 0.0))
 		to_hide.append(box)
 
@@ -159,11 +166,11 @@ func _batch_props(props: Array[NeonProp], inv: Transform3D) -> void:
 		var col: Color = p.line_color.srgb_to_linear()
 		var parts: Array = [
 			[faces_mi, FACE_BAKED, Color(col, p.panel_lines)],
-			[lines_mi, LINE_BAKED, Color(col, 0.0)],
+			[lines_mi, LINE_BAKED, Color(col, TIER_PROP)],
 		]
 		var glow_mi: MeshInstance3D = p.get_glow_instance()
 		if glow_mi != null:
-			parts.append([glow_mi, LINE_BAKED, Color(p.glow_color.srgb_to_linear(), 0.0)])
+			parts.append([glow_mi, LINE_BAKED, Color(p.glow_color.srgb_to_linear(), TIER_GLOW)])
 		for part: Array in parts:
 			var mi: MeshInstance3D = part[0]
 			if mi.mesh == null:

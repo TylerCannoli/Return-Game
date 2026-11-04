@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
 [ext_resource type="Script" path="res://scripts/main.gd" id="5_main"]
 [ext_resource type="Script" path="res://scripts/story/alley_story.gd" id="6_story"]
+[ext_resource type="Script" path="res://scripts/world/readability_grade.gd" id="7_grade"]
 
 [node name="AlleyMain" type="Node3D"]
 script = ExtResource("5_main")
@@ -29,3 +30,6 @@ grenades = 0
 
 [node name="AlleyStory" type="Node" parent="."]
 script = ExtResource("6_story")
+
+[node name="ReadabilityGrade" type="Node" parent="."]
+script = ExtResource("7_grade")

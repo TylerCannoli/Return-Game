@@ -13,6 +13,7 @@ uniform float face_roughness : hint_range(0.0, 1.0) = 0.35;
 uniform vec2 panel_size = vec2(2.0, 3.0); // horizontal, vertical metres
 uniform float panel_line_width = 0.03;
 uniform float panel_energy : hint_range(0.0, 8.0) = 0.6;
+global uniform vec4 neon_tiers; // readability grade: w scales the panel lines
 
 varying vec3 world_pos;
 varying vec3 world_normal;
@@ -65,5 +66,5 @@ void fragment() {
 	ALBEDO = base_color;
 	ROUGHNESS = face_roughness;
 	SPECULAR = 0.3;
-	EMISSION = col * panel_energy * panel;
+	EMISSION = col * panel_energy * panel * neon_tiers.w;
 }

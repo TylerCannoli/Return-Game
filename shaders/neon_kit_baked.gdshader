@@ -16,10 +16,18 @@ uniform float face_roughness : hint_range(0.0, 1.0) = 0.35;
 uniform float energy : hint_range(0.0, 16.0) = 1.8;
 uniform float line_half_width = 0.011;
 
+global uniform vec4 neon_tiers; // readability grade, see neon_line.gdshaderinc
+global uniform vec4 neon_fade;
+
 varying vec3 v_emit;
 
 void vertex() {
-	v_emit = COLOR.rgb + INSTANCE_CUSTOM.rgb * COLOR.a;
+	float arch = neon_tiers.x;
+	if (neon_fade.w > 0.5) {
+		float d = length(VERTEX - CAMERA_POSITION_WORLD);
+		arch *= mix(1.0, neon_fade.z, smoothstep(neon_fade.x, neon_fade.y, d));
+	}
+	v_emit = COLOR.rgb * arch + INSTANCE_CUSTOM.rgb * COLOR.a * neon_tiers.z;
 	if (UV.x != 0.0) {
 		vec3 dir = normalize(NORMAL);
 		vec3 to_cam = normalize(CAMERA_POSITION_WORLD - VERTEX);

@@ -159,6 +159,18 @@ beat={
 "type": "float",
 "value": 0.0
 }
+neon_tiers={
+"type": "vec4",
+"value": Vector4(1, 1, 1, 1)
+}
+neon_fade={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 0)
+}
+neon_vm={
+"type": "float",
+"value": 1.0
+}
 
 [physics]
 

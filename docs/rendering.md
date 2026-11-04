@@ -204,3 +204,24 @@ floors); they belong to the deferred performance pass.
 Captures: `tools/capture_screenshot.gd` (see CLAUDE.md). Look at each floor from eye height at
 2–3 angles, one view toward a lamp (the streak), one toward a sign (the reflection), one long view
 (shimmer/moiré), and compare against `docs/reference/`.
+
+## 4. Readability grade (test, 2026-11-03, Alley only)
+
+The user found the neon "too much and hard to tell apart": every line glowed at the same strength.
+`ReadabilityGrade` (`scripts/world/readability_grade.gd`, a node in `scenes/levels/alley.tscn`) ranks
+brightness through global shader uniforms whose defaults leave every other scene unchanged:
+
+| Uniform | Meaning | Alley test value |
+|---|---|---|
+| `neon_tiers.x` | architecture lines (batched NeonBox lines, kit lines) | 0.35 |
+| `neon_tiers.y` | prop outlines (batched NeonProp lines) | 0.15 |
+| `neon_tiers.z` | glow parts (signs, lamps, solid-glow boxes, kit glow) | 1.0 |
+| `neon_tiers.w` | panel lines on faces | 0.5 |
+| `neon_fade` | distance fade for architecture + props: near 12 m, far 45 m, floor 0.3 (glow exempt) | on |
+| `neon_vm` | first-person model brightness | 0.6 |
+
+Bloom threshold rises from 1.0 to 1.3 while the grade is on, so only the bright tiers bloom.
+Unbatched lines (doors, tubes, anything `dynamic`), enemies, crowds and VFX are untouched, so enemies
+become the brightest saturated thing in the frame. The tier is carried in the alpha of the
+StaticBatcher's line colours (`TIER_ARCH/PROP/GLOW`). Pass `nograde` as a user arg to capture the old
+look. Cost: none measurable (225 fps either way at the Alley start, 1080p).
