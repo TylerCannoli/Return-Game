@@ -461,7 +461,7 @@ for s_ in (-1, 1):
     glass("Bridge", "SideGlass", ((BX0 + BX1) / 2, Y_BR + RIB_H / 2, s_ * BW), (BX1 - BX0, RIB_H, 0.03), collide=False)
 for s in (-1, 1):
     collider("SideGlassCol", "Bridge", ((BX0 + BX1) / 2, Y_BR + 2.0, s * (BW + 0.05)), (BX1 - BX0, 4.0, 0.12))
-    box("Bridge", "Handrail", ((BX0 + BX1) / 2, Y_BR + 1.0, s * (BW - 0.12)), (BX1 - BX0, 0.06, 0.08), PALE,
+    box("Bridge", "Handrail", ((BX0 + BX1) / 2, Y_BR + 1.0, s * (BW - 0.12)), (BX1 - BX0, 0.06, 0.08), STEEL,
         collide=False)
     box("Bridge", "KickStrip", ((BX0 + BX1) / 2, Y_BR + 0.05, s * (BW - 0.05)), (BX1 - BX0, 0.04, 0.04), VIOLET,
         glow=True, collide=False)
@@ -1561,7 +1561,8 @@ for i, n in enumerate(S.nodes):
     elif "groups=" not in head and (f'instance=ExtResource("{BOX}")' in head):
         head = head[:-1] + ' groups=["dynamic"]]'
     S.nodes[i] = head + ("\n" + rest if rest else "")
-S.node("Batcher", parent="City", instance=BATCH, props={"exclude_group": '&"no_such_group"', "kit_range": 160.0,
+S.node("Batcher", parent="City", instance=BATCH, props={"exclude_group": '&"no_such_group"', "cell_size": 100.0,
+                                                         "kit_range": 160.0,
                                                          "prop_range": 400.0})
 S.node("NavRegion", parent=".", instance=NAV)
 S.node("StaticBatcher", parent=".", instance=BATCH, props={
