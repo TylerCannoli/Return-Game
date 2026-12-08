@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rhett Turn Her Visual Baselines</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* one visual world: the game's own night. Layout: single reading column, tables and swatch rows break out wider. */
+  --bg: #0a0912;
+  --panel: #13111f;
+  --line: #2a2640;
+  --text: #e6e3f0;
+  --muted: #9a94b3;
+  --accent: #ff3df2;
+  --cyan: #2fe6ff;
+  --warn: #ff7a2f;
+  --display: "Chakra Petch", "Segoe UI", sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body { font: 16px/1.6 var(--body); padding: 32px 18px 80px; }
+main { max-width: 760px; margin: 0 auto; display: grid; gap: 40px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h1 { font-size: 2.1rem; letter-spacing: .02em; }
+h1 span { color: var(--accent); text-shadow: 0 0 18px #ff3df288; }
+h2 { font-size: 1.4rem; color: var(--cyan); border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+h3 { font-size: 1.05rem; margin-top: 4px; }
+section { display: grid; gap: 14px; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 22px; display: grid; gap: 6px; }
+.lede { color: var(--muted); font-size: 1.05rem; }
+.note { background: var(--panel); border-left: 3px solid var(--accent); padding: 12px 16px; border-radius: 4px; }
+.note.warn { border-color: var(--warn); }
+code, .mono { font-family: var(--mono); font-size: .88em; color: #c9c2ff; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--display); color: var(--muted); font-weight: 500; }
+tr.pick td { background: #ff3df214; }
+tr.pick td:first-child { border-left: 3px solid var(--accent); }
+.bar { height: 10px; background: var(--cyan); border-radius: 2px; box-shadow: 0 0 8px #2fe6ff88; }
+.tiers { display: grid; gap: 10px; }
+.tier { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display: grid; gap: 6px; }
+.tier.pick { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.tag { font-family: var(--display); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.tier.pick .tag { color: var(--accent); }
+.swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.sw { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px; display: grid; gap: 6px; font-size: .85rem; }
+.chip { height: 34px; border-radius: 4px; }
+.split { display: flex; height: 22px; border-radius: 4px; overflow: hidden; }
+.split div { height: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .85rem; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.prompt { background: #07060d; border: 1px solid var(--line); border-radius: 6px; padding: 14px; font-family: var(--mono); font-size: .85rem; white-space: pre-wrap; color: #d8d2ff; }
+.checks li::marker { color: var(--cyan); }
+</style>
+</head>
+<body>
+<main>
+
+<header style="display:grid;gap:10px">
+  <div class="tag">Rhett Turn Her · art direction · 3 Nov 2026</div>
+  <h1>Visual baselines <span>before you generate</span></h1>
+  <p class="lede">How much detail the game can actually carry, where colour does gameplay work, what animation needs from a design, and a list of image experiments to run. The concept images are a target I build towards in scripted Blender and Godot shaders, so it helps if they ask for things that can exist at 200 fps.</p>
+</header>
+
+<section>
+  <h2>1. What sets the ceiling</h2>
+  <ul>
+    <li><b>200 fps at 1080p on the RTX 2070</b> (75 in the chase). That means no shadows, few overlapping lights, and two or three draw calls per character, with dozens on screen in the market and the club.</li>
+    <li><b>Everything is made by script.</b> Blender Python builds the models; there is no hand sculpting and no painted textures. Detail comes from <i>shape</i> (panels, bevels, folds made of geometry), <i>shaders</i> (patterns, glow, wear computed on the GPU) and <i>baked maps</i> (a detailed version baked down to a normal map, which scripts can do).</li>
+    <li><b>Six areas plus story scenes in four and a half weeks.</b> Whatever level of detail we pick has to be applied to every enemy type, the civilians, Rhett, Rena, Garett and the arms in first person.</li>
+  </ul>
+  <div class="note warn">Generated images invent detail that has nothing behind it: thousands of tiny lights, legible signs everywhere, volumetric fog in every shaft, perfect reflections on every surface, fabric with individual stitches. Treat those as mood, not as a spec. Look at the <b>shapes, colour layout and how bright things are</b>.</div>
+</section>
+
+<section>
+  <h2>2. How big things are on screen</h2>
+  <p>The camera has an 80° vertical field of view. This is how tall a 1.8 m person is at 1080p, at the distances where you actually fight:</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Distance</th><th>Height on screen</th><th style="width:40%"></th><th>What reads</th></tr>
+    <tr><td>30 m (far end of a street)</td><td>39 px</td><td><div class="bar" style="width:5%"></div></td><td>Silhouette and one glowing colour. Nothing else.</td></tr>
+    <tr><td>15 m (typical gunfight)</td><td>77 px</td><td><div class="bar" style="width:10%"></div></td><td>Silhouette, accent placement, visor, weapon type, armour bulk.</td></tr>
+    <tr><td>8 m</td><td>145 px</td><td><div class="bar" style="width:19%"></div></td><td>Coat or suit, hat, armour plates, limb motion.</td></tr>
+    <tr><td>3 m (shotgun, claw)</td><td>386 px</td><td><div class="bar" style="width:50%"></div></td><td>Hands, panel lines, face or visor shape, belts, wear.</td></tr>
+    <tr><td>1.5 m (execution, dialogue)</td><td>772 px</td><td><div class="bar" style="width:100%"></div></td><td>Everything: faces, fingers, fabric, small glowing details.</td></tr>
+  </table>
+  </div>
+  <p>Most of the time an enemy is under 150 px tall. So spend the detail in this order: <b>silhouette, then where the glow sits, then big shapes, then surface detail</b>. Fine detail only pays off in executions, dialogue and on the first-person arms, which are on screen 100 % of the time.</p>
+</section>
+
+<section>
+  <h2>3. The detail ladder</h2>
+  <div class="tiers">
+    <div class="tier">
+      <div class="tag">Tier 0 · where we started</div>
+      <h3>Wireframe figures</h3>
+      <p>Every edge glows, faces are dim. Reads instantly at any distance but looks like a debug view up close. It's the original art target.</p>
+    </div>
+    <div class="tier">
+      <div class="tag">Tier 1 · chosen 3 Nov</div>
+      <h3>Dark solid + selected glow</h3>
+      <p>Matte dark bodies, a rim of light around the silhouette, glow only on chosen seams, visors and trims. Low triangle count, flat shading. Cheap, clean and very readable.</p>
+    </div>
+    <div class="tier pick">
+      <div class="tag">Tier 2 · realistic ceiling for this deadline</div>
+      <h3>Tier 1 plus real surface</h3>
+      <p>Bevelled armour plates and panel seams in geometry, cloth folds on the coat, baked normal maps, shader materials that tell fabric from metal from skin (roughness, a faint sheen, wet highlights from the neon), small glowing decals (faction marks, ammo counters, LEDs). Hands with fingers. 8–15k triangles per character, still two draw calls.</p>
+    </div>
+    <div class="tier">
+      <div class="tag">Tier 3 · not by 4 Dec</div>
+      <h3>Fully textured, near-realistic</h3>
+      <p>Painted or scanned textures, realistic faces, hair, cloth simulation everywhere, shadows from every neon sign. Needs hand-made art per character and a lower frame rate. A good place to aim generated images <i>only for mood</i>, not for models.</p>
+    </div>
+  </div>
+  <p><b>My recommendation:</b> generate at Tier 2. If an image you love is clearly Tier 3, keep it and tell me which parts you love; I'll say which of those survive the trip down to Tier 2.</p>
+</section>
+
+<section>
+  <h2>4. Colour is a gameplay system</h2>
+  <p>In a black world, light is information. Every bright pixel tells the player something, so colours need jobs, and those jobs can't change between areas.</p>
+
+  <h3>Reserve colours by role</h3>
+  <div class="swatches">
+    <div class="sw"><div class="chip" style="background:#ff5a1a;box-shadow:0 0 12px #ff5a1a"></div><b>Enemies</b>Brightest, most saturated thing in the frame. Picked per area to <i>contrast</i> the area's palette.</div>
+    <div class="sw"><div class="chip" style="background:linear-gradient(90deg,#2fe6ff,#9b5cff)"></div><b>Rhett / your arms</b>Cyan hands, violet sleeves. The same in every area so the player always knows "that's me".</div>
+    <div class="sw"><div class="chip" style="background:#3a3550"></div><b>Civilians</b>Dim and desaturated. No glowing eyes. They should never be mistaken for a target.</div>
+    <div class="sw"><div class="chip" style="background:linear-gradient(90deg,#3a3550 50%,#ff5a1a 50%)"></div><b>Neutrals</b>Dim until they turn hostile, then they <i>ignite</i> into enemy colour. The switch is the warning.</div>
+    <div class="sw"><div class="chip" style="background:#fff4d6;box-shadow:0 0 12px #fff4d6"></div><b>Interactables</b>Pickups, doors, shop counters: one consistent warm white or a pulse.</div>
+    <div class="sw"><div class="chip" style="background:#ffe066"></div><b>Rena</b>Soft yellow, her motif. Use it nowhere else so it always means her.</div>
+  </div>
+
+  <h3>The 60 / 30 / 10 frame</h3>
+  <div class="split" aria-label="60 percent dark, 30 percent area colour, 10 percent hot accents">
+    <div style="width:60%;background:#13111f"></div>
+    <div style="width:30%;background:linear-gradient(90deg,#9b2cff,#ff3df2)"></div>
+    <div style="width:10%;background:#ff5a1a"></div>
+  </div>
+  <div class="legend"><span><i style="background:#13111f;outline:1px solid #2a2640"></i>~60 % dark faces and void</span><span><i style="background:#c43cff"></i>~30 % the area's 2 hues (lines, signs, reflections)</span><span><i style="background:#ff5a1a"></i>~10 % hot: enemies, muzzle flashes, interactables</span></div>
+  <p>If an image is mostly bright, enemies vanish into it. Check this by eye on every generated image.</p>
+
+  <h3>Each area gets two hues and an enemy contrast</h3>
+  <ul>
+    <li>Pick the area's two hues first, then the enemy colour from the opposite side of the colour wheel (the Alley's magenta and cyan, orange-red enemies).</li>
+    <li>Vary the areas by <b>temperature</b> too, not only hue: the market warm and busy, the hotel cool and clean, the club saturated and on the beat. A run through the game should feel like a playlist.</li>
+    <li>Surge is a palette state: it can drain the area colour and keep enemies hot, so the slowed world becomes a target picture.</li>
+  </ul>
+
+  <h3>The greyscale test</h3>
+  <p>Desaturate any image you generate (any phone photo editor can). If you can still find every enemy and Rhett's hands instantly, the design works. If they blend into the walls, colour was doing all the work and it will fail for colour-blind players and in busy fights.</p>
+</section>
+
+<section>
+  <h2>5. What animation needs from a design</h2>
+  <ul>
+    <li><b>Glow on the limbs shows motion.</b> A dark body on a dark background is invisible while it moves unless the light follows the arms and legs: stripes down the sleeves and trousers, glowing gloves, knee and boot trims. A glowing chest panel alone makes a running figure look like a sliding box.</li>
+    <li><b>Don't put glow lines across joints.</b> Lines that cross the elbow, knee or shoulder stretch and kink when the limb bends. Put them along the limb and break them at the joint.</li>
+    <li><b>Loose things cost animation.</b> The duster's tails, scarves, long hair, cables and capes each need extra bones or simulation. One loose element on Rhett (the coat) is fine. Keep enemies tight-fitting.</li>
+    <li><b>Visors and masks save a lot of work.</b> No lip sync, no eye blinks, and the glowing visor doubles as the "enemy" signal. Save real faces for Rhett, Rena, Garett, Dez and bosses in dialogue.</li>
+    <li><b>Hands are on screen all game.</b> The first-person arms need the most detail of anything in the game. Generate them on their own: gloves, cyberware seams, the claw housing, how the glow wraps the wrist.</li>
+    <li><b>Telegraph with light.</b> A brightening visor before an enemy fires, a charging glow on a boss before a dash, and armour that flickers before it breaks off. Animation timing plus a light cue reads at 77 px; animation alone doesn't.</li>
+    <li><b>Design how things die.</b> Deaths shatter into facets. Bodies with clear plates and panels shatter more nicely than smooth ones, so plates are good.</li>
+    <li><b>Silhouette per role.</b> Grunt, armoured, heavy, melee thug, boss: each should be recognisable from its outline alone, mid-run, at 30 m.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>6. What to try generating</h2>
+  <p>Each experiment answers one question. A dozen focused images beat a hundred mood shots.</p>
+  <ol>
+    <li><b>Detail ladder, one scene.</b> The same alley gunfight at Tier 1, Tier 2 and Tier 3. Tells us where your taste sits.</li>
+    <li><b>Enemy lineup in silhouette.</b> Grunt, armoured, heavy, melee thug, boss, side by side, solid black on grey. Can you tell them apart?</li>
+    <li><b>The same lineup lit.</b> Now the glow placement only: which lines, where. This is the most useful image you can give me for modelling.</li>
+    <li><b>Distance test.</b> An enemy at about 3 m, 10 m and 30 m in one alley shot. Does it still read when tiny?</li>
+    <li><b>Turnaround sheets.</b> Rhett, a Silva soldier, a civilian, Garett: front, side, back, arms slightly out, flat even lighting, plain background. I can model from these.</li>
+    <li><b>First-person arms.</b> Close-up of Rhett's hands holding the pistol, then the claw out. Gloves, cyberware, glow at the wrist.</li>
+    <li><b>Area palette boards.</b> For each area: a street shot plus a strip of 2 area hues and the enemy colour. Then run the greyscale test on it.</li>
+    <li><b>Surge vs normal.</b> The same frame twice, once with Surge on. How does the palette change?</li>
+    <li><b>Telegraph and death frames.</b> An enemy about to fire (visor brightening), then mid-shatter.</li>
+    <li><b>Civilian vs neutral vs enemy.</b> Three figures in a market crowd. Is it obvious at a glance who is safe?</li>
+  </ol>
+
+  <h3>A prompt skeleton</h3>
+  <div class="prompt">first-person cyberpunk shooter screenshot, night alley, [AREA HUES] neon,
+characters with matte dark armour and selected glowing seams and visor,
+[ENEMY COLOUR] glowing enemy accents, wet asphalt reflecting neon,
+low-poly stylised, clean bevelled plates, sharp silhouettes, dark background,
+mostly black frame with bright accents, game art, no text
+
+-- for model sheets --
+character turnaround sheet, front side and back views, arms slightly out,
+[CHARACTER], matte dark body, glowing trim lines along the limbs, glowing visor,
+flat even lighting, plain grey background, orthographic, stylised low-poly game character</div>
+  <p>Avoid "photorealistic", "8k", "volumetric", "intricate details" and "ray tracing": they push towards Tier 3 detail with nothing usable behind it.</p>
+</section>
+
+<section>
+  <h2>7. Bringing images back</h2>
+  <ul class="checks">
+    <li>Drop them in <code>docs/reference/concepts/</code> (or send them in chat) with a line each: <i>"love the coat shape"</i>, <i>"this palette for the hotel"</i>, <i>"ignore the background"</i>. Your notes matter more than the images.</li>
+    <li>For characters, turnarounds beat action shots. For areas, palette and light layout beat detail.</li>
+    <li>I'll answer each batch with: what we can reach, what changes, a quick render of it in the engine, and the frame-rate cost.</li>
+    <li>Style changes that replace a locked decision (like #22) get a dated DECISIONS entry once you approve them.</li>
+  </ul>
+</section>
+
+</main>
+</body>
+</html>
