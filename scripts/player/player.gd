@@ -119,8 +119,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			-deg_to_rad(pitch_limit_deg),
 			deg_to_rad(pitch_limit_deg)
 		)
-	elif event.is_action_pressed("ui_cancel"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	# Esc opens the PauseMenu autoload (spec 24), which frees the mouse.
 	elif event is InputEventMouseButton and event.pressed \
 			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

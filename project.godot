@@ -26,6 +26,7 @@ Ambience="*res://scripts/autoload/ambience.gd"
 WorldClock="*res://scripts/autoload/world_clock.gd"
 Progression="*res://scripts/autoload/progression.gd"
 Story="*res://scenes/ui/story_overlay.tscn"
+PauseMenu="*res://scenes/ui/pause_menu.tscn"
 
 [display]
 

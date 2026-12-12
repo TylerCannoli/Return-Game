@@ -2,6 +2,9 @@
 
 Running notes for the Week 5 documentary. Newest first. Screenshots are in `docs/screenshots/`.
 
+## 2026-12-12: pause menu
+- Esc now pauses anywhere (`PauseMenu` autoload, spec 24): Resume, Restart checkpoint, Quit to desktop, drawn in the shop's neon style. The world, physics and the player freeze; music ducks. 185 tests passing.
+
 ## 2026-11-02 (evening): the full Blender rebuild, five agents at once
 - Character style locked by the user after five iterations (faceted realism → smooth → lined → outline → angular): **angular clean**, an even low-poly body with glowing polygon edges, a dim fill and a bright outline.
 - Five parallel agents, each in its own git worktree, then merged: shoot-off armour + hats (grunt / armored / heavy tiers); a modular facade kit on every building (270–318 fps); a 51-prop library (park rebuilt); every vehicle, including a car interior and the wreck; Rhett's cyber hands with slide, reload and inspect animations. 69 tests passing after the merge.
